@@ -1,0 +1,15 @@
+data*/
+scans/
+backup/
+__pycache__/
+.snakemake/
+Ks/
+*.png
+*.svg
+*.json
+.~*
+stp_fit/best/
+stp_fit/fitness/
+stp_fit/log/
+sg*/
+*/make_notes.sh

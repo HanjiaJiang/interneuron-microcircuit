@@ -1,0 +1,558 @@
+# Plot functions
+import os
+import sys
+import copy
+
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib
+import matplotlib.pyplot as plt
+import matplotlib.colors as mplcolors
+import matplotlib.patches as patches
+from scipy.signal import savgol_filter
+from matplotlib.ticker import FuncFormatter
+
+
+def set_frame_width(ax, lw):
+    for axis in ["top", "bottom", "left", "right"]:
+        ax.spines[axis].set_linewidth(lw)
+
+
+def set_sns_style(
+    figsize=(8, 8), linewidth=3, style="ticks", context="poster", font_scale=1.5
+):
+    sns.set_theme(rc={"figure.figsize": figsize, "lines.linewidth": linewidth})
+    sns.set_style(style, {"legend.frameon": False})
+    sns.set_context(context, font_scale=font_scale)
+
+
+def label_replace(label_in):
+    label_out = copy.deepcopy(label_in)
+    if isinstance(label_out, str):
+        label_out = label_out.replace("L23_", "L2/3 ")
+        label_out = label_out.replace("L4_", "L4 ")
+        label_out = label_out.replace("L5_", "L5 ")
+        label_out = label_out.replace("L6_", "L6 ")
+    return label_out
+
+
+def plotthlatency(
+    xs,
+    ys,
+    labels,
+    colors,
+    spath="",
+    suffix="",
+    xlims=(0.0, 40.0),
+    ylims=(0.0, 0.4),
+    lw=1,
+    figsize=(2, 1.5),
+    alpha=1.0,
+    lstyles=None,
+    smwindow=10,
+    smorder=3,
+    normalize=True,
+    plabel="",
+):
+    # set_sns_style()
+    ys = ys.astype(float)
+    if normalize:
+        for i in range(len(ys)):
+            ys[i] = ys[i] / ys[i].sum()
+    ys = savgol_filter(ys, smwindow, smorder)
+    fig, ax = plt.subplots(figsize=figsize)
+    lstyles = ["-", "-", "-", "--"] if lstyles is None else lstyles
+    for i, label in enumerate(labels):
+        plt.plot(
+            xs,
+            ys[i],
+            color=colors[i],
+            linewidth=lw,
+            label=label.replace("L23", "L2/3"),
+            zorder=len(labels) - i,
+            alpha=alpha,
+            linestyle=lstyles[i],
+        )
+    plt.xlabel("Mean spike latency (ms)", fontsize="small")
+    plt.ylabel("Fraction", fontsize="small")
+    plt.xlim(xlims)
+    plt.ylim(ylims)
+    ax.tick_params(axis="both", labelsize="x-small")
+    plt.legend(fontsize="xx-small", frameon=False)
+    plt.tight_layout()
+    pname = os.path.join(spath, "th-latency" + suffix)
+    plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
+
+
+def plotpsthlayer(
+    xs,
+    ys,
+    pop_names,
+    pop_lyrs,
+    colors,
+    cri_df=None,
+    suffix="",
+    ys_high=None,
+    ys_low=None,
+    lw=1,
+    alpha=0.2,
+    plabel="",
+    xlims=(-5.0, 45.0),
+    ylims=(-20.0, 310.0),
+    figsize=(2, 4),
+    spath="",
+    smwindow=10,
+    smorder=3,
+    vpm=False,
+):
+    # Set figure
+    # set_sns_style()
+    fig, axs = plt.subplots(4, 1, figsize=figsize, sharex=True, sharey=True)
+    for i, pop_name in enumerate(pop_names):
+        color, lyr_idx = colors[i], pop_lyrs[i]
+        pname = label_replace(pop_name)
+        ys_i = savgol_filter(ys[i], smwindow, smorder)
+        axs[lyr_idx].plot(
+            xs, ys_i, color=color, linewidth=lw, label=pname, zorder=13 - i
+        )
+        axs[lyr_idx].legend(loc="upper right", fontsize=5, frameon=False)
+        axs[lyr_idx].set_ylabel("Spikes/s", fontsize="small")
+        axs[lyr_idx].tick_params(axis="both", labelsize="x-small")
+        # Mark criteria
+        try:
+            if "VIP" not in cri_df["subtype"][i]:
+                cri_x, cri_y = cri_df["time"][i], cri_df["fr"][i]
+                axs[lyr_idx].scatter(
+                    cri_x, cri_y, s=8, c=color, marker="x", linewidth=lw, zorder=13
+                )
+        except:
+            print("plotpsthlayer(): scatter cri_df failed!")
+        # Shaded area
+        try:
+            axs[lyr_idx].fill_between(
+                xs,
+                ys_high[i],
+                ys_low[i],
+                color=color,
+                alpha=alpha,
+                linewidth=0,
+                zorder=1,
+            )
+        except:
+            pass
+        # VPM course
+        if vpm:
+            try:
+                vpm = pd.read_csv(os.path.join(spath, "vpm.csv"))
+                axs[lyr_idx].plot(
+                    vpm["time"],
+                    vpm["rate"],
+                    color="gray",
+                    alpha=0.3,
+                    linewidth=lw,
+                    linestyle=":",
+                    zorder=0,
+                )
+            except:
+                print("plotpsthlayer(): thalamic input plot failed!")
+    # Others
+    if isinstance(xlims, tuple):
+        plt.xlim(xlims)
+    if isinstance(ylims, tuple):
+        plt.ylim(ylims)
+    plt.xlabel("Time from\nstimulus onset (ms)", fontsize="small")
+    plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
+    plt.tight_layout()
+    pname = os.path.join(spath, "psth{}".format(suffix))
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
+
+
+def plotpsthgrand(
+    xs,
+    ys,
+    colors,
+    names,
+    cri_df=None,
+    figsize=(2, 2.5),
+    xlims=(-10.0, 40.0),
+    ylims=(-10.0, 200.0),
+    lw=1.2,
+    suffix="",
+    spath="",
+    plabel="",
+    smwindow=10,
+    smorder=3,
+):
+    fig, axs = plt.subplots(1, 1, figsize=figsize)
+    for i, y in enumerate(ys):
+        y_i = savgol_filter(y, smwindow, smorder)
+        axs.plot(xs, y_i, color=colors[i], linewidth=lw, label=names[i])
+        axs.tick_params(axis="both", labelsize="x-small")
+        # Mark criteria
+        try:
+            if "VIP" not in cri_df["subtype"][i]:
+                cri_x, cri_y = cri_df["time"][i], cri_df["fr"][i]
+                axs.scatter(
+                    cri_x, cri_y, s=12, c=colors[i], marker="x", linewidth=lw, zorder=3
+                )
+        except:
+            print("plotpsthgrand(): no criteria for subtype {}!".format(i))
+    if isinstance(xlims, tuple):
+        plt.xlim(xlims)
+    if isinstance(ylims, tuple):
+        plt.ylim(ylims)
+    plt.xlabel("Time from\nstimulus onset (ms)", fontsize="small")
+    plt.ylabel("Spikes/s", fontsize="small")
+    plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
+    plt.legend(fontsize="xx-small", frameon=False)
+    plt.tight_layout()
+    pname = os.path.join(spath, "psth_grand{}".format(suffix))
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
+
+
+def get_rounded_str(value, level=0):
+    """Return a string for the given value and rounding level.
+    <0: in %
+    0: in integer
+    1~4: in decimal
+    others: default.
+    """
+    if level < 0:
+        # text = '{:.1f}'.format(value*100)
+        text = (
+            "{:.1f}".format(value * 100)
+            if value >= 0.001
+            else "{:.2f}".format(value * 100)
+        )
+    elif level == 0:
+        text = "{:.0f}".format(value)
+    elif level == 1:
+        text = "{:.1f}".format(value)
+    elif level == 2:
+        text = "{:.2f}".format(value)
+    elif level == 3:
+        text = "{:.3f}".format(value)
+    elif level == 4:
+        text = "{:.4f}".format(value)
+    else:
+        text = "{}".format(value)
+    return text
+
+
+def plotgrid(
+    data,
+    sources,
+    targets,
+    variable,
+    bounds=(-1, 1),
+    anno_exclude=0.0,
+    anno_abs_thr=0.0,
+    anno_round=0,
+    anno_size=5,
+    cmap="RdBu",
+    figsize=(3.3, 3.3),
+    alpha=0.5,
+    cbar_shrink=0.65,
+    layers=["L2/3", "L4", "L5", "L6"],
+    layer_pos=[2.0, 5.5, 8.5, 11.5],
+    fpath="",
+    spath="",
+    pname="grid",
+    stds=None,
+    plabel="",
+    tight=True,
+    cbar_fmt=None,
+    dpi=300,
+    lw=0.5,
+):
+    plt.figure(figsize=figsize)
+
+    # Plot heatmap
+    if bounds[0] > 0 and bounds[1] > 0:
+        norm = mplcolors.LogNorm(bounds[0], bounds[1])
+    else:
+        norm = mplcolors.Normalize(bounds[0], bounds[1])
+    cx = plt.imshow(
+        data,
+        interpolation="none",
+        cmap=cmap,
+        extent=[0, len(data[0]), 0, len(data)],
+        norm=norm,
+        alpha=alpha,
+    )
+    set_frame_width(plt.gca(), lw)
+
+    # Colorbar
+    formatter = None if cbar_fmt is None else FuncFormatter(cbar_fmt)
+    cbar = plt.colorbar(cx, shrink=cbar_shrink, format=formatter)
+    cbar.ax.tick_params(labelsize="xx-small")
+    cbar.outline.set_linewidth(lw)
+
+    # Set colorbar label
+    if isinstance(variable, str):
+        cbar.set_label(variable, rotation=270, labelpad=8, fontsize="small")
+
+    # Annotation filter flags
+    flags = np.full(data.shape, 0)
+    try:
+        tmp = np.loadtxt(fpath, delimiter=",")
+        flags[: tmp.shape[0], : tmp.shape[1]] = tmp
+    except:
+        pass
+
+    # Add annotation text
+    for i in range(len(data)):
+        for j in range(len(data[0])):
+            value = data[i, j]
+            weight = "regular"
+            # Filtering
+            if np.isnan(value) or np.abs(value) < anno_abs_thr or value == anno_exclude:
+                continue
+            # Set text
+            text = get_rounded_str(value, level=anno_round)
+            ## Mark flags with *
+            try:
+                if flags[i, j] == 1:
+                    text += "*"
+                elif flags[i, j] == 2:
+                    text += "**"
+            except:
+                pass
+            ## Standard deviations
+            try:
+                std = get_rounded_str(stds[i, j], level=anno_round)
+                text += f"\n({std})"
+            except:
+                pass
+            # Add text
+            plt.text(
+                j + 0.5,
+                len(data) - i - 0.5,
+                text,
+                fontsize=anno_size,
+                ha="center",
+                va="center",
+                weight=weight,
+            )
+
+    # Set axis
+    ax = plt.gca()
+    ax.xaxis.set_ticks_position("top")
+
+    # Set lines
+    plt.vlines([4, 7, 10, 13], 0, ax.get_ylim()[1], color="k", lw=lw)
+    plt.hlines([3, 6, 9], 0, ax.get_xlim()[1], color="k", lw=lw)
+
+    # Labeling
+    ## Presynaptic and postsynaptic
+    plt.text(
+        0.5,
+        1.22,
+        "Presynaptic",
+        ha="center",
+        va="center",
+        transform=ax.transAxes,
+        fontsize="small",
+    )
+    plt.text(
+        -0.2,
+        0.5,
+        "Postsynaptic",
+        ha="center",
+        va="center",
+        transform=ax.transAxes,
+        fontsize="small",
+        rotation=90,
+    )
+
+    ## Layers
+    space = 1.8
+    llp = layer_pos
+    for i in range(len(llp)):
+        # X-axis
+        plt.text(
+            llp[i],
+            plt.ylim()[1] + space,
+            layers[i],
+            ha="center",
+            va="center",
+            fontsize="small",
+        )
+        # Y-axis
+        plt.text(
+            -space,
+            plt.ylim()[1] - llp[i],
+            layers[i],
+            ha="center",
+            va="center",
+            fontsize="small",
+            rotation=90,
+        )
+
+    ## Populations
+    plt.xticks(np.arange(0.5, len(data[0]), 1.0), sources)
+    plt.gca().tick_params(pad=0)
+    plt.yticks(np.arange(0.5, len(data), 1.0), targets)
+    plt.setp(
+        ax.get_xticklabels(),
+        rotation=30,
+        ha="left",
+        rotation_mode="anchor",
+        fontsize="xx-small",
+    )
+    plt.setp(
+        ax.get_yticklabels(),
+        rotation=30,
+        ha="right",
+        rotation_mode="anchor",
+        fontsize="xx-small",
+    )
+
+    # Save
+    pname = os.path.join(spath, pname)
+    if tight:
+        plt.tight_layout(pad=0.2)
+    plt.figtext(0.0, 0.95, plabel, ha="left", va="top")
+    plt.savefig(pname + ".png", dpi=dpi)
+    plt.close()
+
+
+def plotfr(
+    df,
+    colors,
+    dkey="fr_data_mu",
+    dekey="fr_data_se",
+    ckey="fr_cri_mu",
+    cekey="fr_cri_se",
+    figsize=(2, 1.5),
+    spath="",
+    suffix="",
+    xlims=None,
+    ylims=None,
+    ftag="A2",
+    yscale="linear",
+    plot_cri=True,
+    lw=0.6,
+):
+    # Preparation
+    # set_sns_style(figsize=figsize, font_scale=1.0)
+    df = df.groupby(["layer", "subtype"]).mean().reset_index()
+    fig, ax = plt.subplots(figsize=figsize)
+    plt.yscale(yscale)
+    xs = list(range(len(df[dkey].values)))
+    if not isinstance(ylims, tuple):
+        xlims = (-0.5, 12.5)
+    if not isinstance(ylims, tuple):
+        ylims = (-1.0, 39.0)
+
+    # Mark layers
+    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, 44.0, color="lightgray"))
+    ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, 44.0, color="lightgray"))
+    plt.text(1.5, 40.0, "L2/3", ha="center", fontsize="xx-small")
+    plt.text(5.0, 40.0, "L4", ha="center", fontsize="xx-small")
+    plt.text(8.0, 40.0, "L5", ha="center", fontsize="xx-small")
+    plt.text(11.0, 40.0, "L6", ha="center", fontsize="xx-small")
+
+    # Plot data (bar)
+    hs_d = df[dkey].values
+    errs_d = df[dekey].values
+    for x, y, err, color in zip(xs, hs_d, errs_d, colors):
+        ax.bar(x, y, color=color, edgecolor="none", width=0.7)
+        ax.errorbar(x, y, err, color=color, lw=lw, mew=lw, capsize=1.5, marker="")
+
+    # Plot criteria (cross)
+    if plot_cri:
+        hs_c = df[ckey].values
+        errs_c = df[cekey].values
+        for x, y, err in zip(xs, hs_c, errs_c):
+            ax.errorbar(
+                x, y, err, color="k", marker="x", lw=0.5, ms=3, mew=0.5, capsize=1
+            )
+
+    # Mark percentages
+    ps = (df[dkey].values / df[ckey].values).round(4)
+    xlabels = df["subtype"].values
+    np.savetxt(
+        os.path.join(spath, "fr_dev.txt"),
+        np.concatenate(([xlabels], [ps]), axis=0),
+        fmt="%s",
+        delimiter=",",
+    )
+    # labels = [f'{x}\n({ps[i]:.0%}' for i,x in enumerate(df['subtype'].values)]
+
+    # Label xticks
+    plt.xticks(ticks=[])
+    # plt.xticks(ticks=xs, labels=xlabels, fontsize='xx-small', rotation=45, ha='right')
+    plt.yticks(ticks=np.arange(0.0, 40.1, 5.0), fontsize="xx-small")
+    ax.tick_params(axis="x", which="major")
+    for tick in ax.xaxis.get_major_ticks():
+        tick.tick1line.set_visible(False)
+        tick.tick2line.set_visible(False)
+
+    # Tweak plot and save
+    ax.spines["right"].set_visible(False)
+    ax.spines["top"].set_visible(False)
+    plt.ylabel("spikes/s", fontsize="x-small")
+    plt.xlim(xlims)
+    plt.ylim(ylims)
+    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+    plt.tight_layout(pad=0.8)
+    pname = os.path.join(spath, "fr{}".format(suffix))
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
+
+
+def plotai(
+    ys,
+    errs,
+    subject,
+    title="",
+    criteria=None,
+    figsize=(1.5, 1.5),
+    ftag="",
+    spath="",
+    suffix="",
+    xlabels=["L2/3", "L4", "L5", "L6"],
+    lw=0.6,
+):
+    # set_sns_style(figsize=figsize)
+    fig, ax = plt.subplots(1, figsize=figsize)
+    # AI data
+    xs = list(range(len(ys)))
+    # plt.scatter(xs, ys, marker='X', s=400, color='k', linewidth=0.0)
+    plt.bar(xs, ys, width=0.5, color="k", edgecolor="none")
+    plt.errorbar(
+        xs, ys, errs, color="k", lw=lw, mew=lw, capsize=1.5, marker="", fmt="none"
+    )
+    plt.xticks(ticks=xs, labels=xlabels, fontsize="xx-small")
+    plt.yticks(fontsize="xx-small")
+    for tick in ax.xaxis.get_major_ticks():
+        tick.tick1line.set_visible(False)
+        tick.tick2line.set_visible(False)
+    try:
+        for cri, text in criteria:
+            ax.axhline(y=cri, c="k", linestyle="dotted", lw=1)
+            ax.text(x=ax.get_xlim()[1], y=cri, s=text, va="center", fontsize=5)
+    except:
+        print("plotai(): No criteria data.")
+    # Figure tag
+    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+    # Settings and save
+    if subject == "corr":
+        title = "Spike count corr."
+        ax.set_ylim((0.0, 0.015))
+    elif subject == "cvisi":
+        title = "CV ISI"
+        ax.set_ylim((0.5, 1.25))
+    ax.set_title(title, fontsize="x-small")
+    ax.spines["right"].set_visible(False)
+    ax.spines["top"].set_visible(False)
+    plt.tight_layout(pad=0.8)
+    pname = os.path.join(spath, "{}{}".format(subject, suffix))
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
