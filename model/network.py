@@ -69,9 +69,11 @@ class Network:
 
     def w_mod_by_key(self, key):
         """Modify weights specified by key."""
-        if key in self.net_dict and isinstance(self.net_dict[key], np.ndarray) and self.net_dict[key].shape == self.net_dict["psp_means"].shape:
-            self.net_dict["psp_means"] *= self.net_dict[key]
-            print(f"Weight modification: {key}")
+        if key in self.net_dict:
+            w_mod_mtx = np.array(self.net_dict[key])
+            if w_mod_mtx.shape == self.net_dict["psp_means"].shape:
+                self.net_dict["psp_means"] *= self.net_dict[key]
+                print(f"Weight modification: {key}")
 
     def setup_nest(self):
         nest.ResetKernel()
@@ -291,99 +293,6 @@ class Network:
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
         return syn_dict
-
-    # def connect_multi(
-    #     self,
-    #     multi,
-    #     source,
-    #     target,
-    #     conn_dict,
-    #     syn_dict,
-    #     rtypes=None,
-    #     factors=None,
-    #     taus=None,
-    #     source_type="Exc",
-    #     target_type=None,
-    # ):
-    #     # Get given multisynapse parameters
-    #     if (
-    #         isinstance(rtypes, list)
-    #         and isinstance(factors, list)
-    #         and isinstance(taus, list)
-    #         and len(rtypes) == len(factors) == len(taus)
-    #     ):
-    #         pass
-    #     # Get default multisynapse parameters
-    #     else:
-    #         exc_taus = self.net_dict["multisynapse"]["exc_taus"]
-    #         inh_taus = self.net_dict["multisynapse"]["inh_taus"]
-    #         if "Exc" in source_type:
-    #             rtypes = list(range(1, len(exc_taus) + 1))
-    #             factors = self.net_dict["multisynapse"]["exc_scale_factors"]
-    #             taus = exc_taus
-    #         else:
-    #             rtypes = list(
-    #                 range(len(exc_taus) + 1, len(exc_taus) + len(inh_taus) + 1)
-    #             )
-    #             factors = self.net_dict["multisynapse"]["inh_scale_factors"]
-    #             taus = inh_taus
-    #     # Do multisynapse
-    #     if multi:
-    #         for i, (rtype, factor, tau) in enumerate(zip(rtypes, factors, taus)):
-    #             # Copy
-    #             syn_dict_tmp = copy.deepcopy(syn_dict)
-    #             syn_dict_tmp.update({"receptor_type": rtype})
-    #             # Weight
-    #             if isinstance(syn_dict_tmp["weight"], float):
-    #                 syn_dict_tmp["weight"] *= factor
-    #             elif isinstance(syn_dict_tmp["weight"], dict):
-    #                 try:
-    #                     syn_dict_tmp["weight"]["mu"] *= factor
-    #                     syn_dict_tmp["weight"]["sigma"] *= factor
-    #                 except KeyError:
-    #                     print("connect_multi(): 'weight' KeyError")
-    #                     continue
-    #             else:
-    #                 print("connect_multi(): 'weight' is not float or dict")
-    #                 continue
-    #             # STP
-    #             if (
-    #                 "synapse_model" in syn_dict_tmp
-    #                 and syn_dict_tmp["synapse_model"] == "tsodyks_synapse"
-    #             ):
-    #                 syn_dict_tmp["tau_psc"] = tau
-    #             # Connect
-    #             nest.Connect(source, target, conn_spec=conn_dict, syn_spec=syn_dict_tmp)
-    #     # Do single synapse
-    #     else:
-    #         # STP
-    #         if (
-    #             "synapse_model" in syn_dict
-    #             and syn_dict["synapse_model"] == "tsodyks_synapse"
-    #         ):
-    #             if isinstance(taus, float):
-    #                 syn_dict["tau_psc"] = taus
-    #             elif isinstance(taus, list):
-    #                 syn_dict["tau_psc"] = taus[0]
-    #             else:
-    #                 print("connect_multi(): 'tau_psc' not given")
-    #                 print("source, target={},{}".format(source, target))
-    #                 print("syn_dict[tau_psc]={}".format(syn_dict["tau_psc"]))
-    #             # print(f'STP: source = {source_type}')
-    #             if "weight_recorder" in self.net_dict["rec_dev"]:
-    #                 # print(f"{source_type} to {target_type} is with weight_recorder")
-    #                 self.add_wr_copysynapse(
-    #                     "tsodyks_synapse", "tsodyks_synapse_wr", self.weight_recorder
-    #                 )
-    #                 syn_dict["synapse_model"] = "tsodyks_synapse_wr"
-    #         # Connect
-    #         # conns = nest.Connect(
-    #         nest.Connect(source, target, conn_spec=conn_dict, syn_spec=syn_dict)
-    #         # return_synapsecollection=True)
-    #         # try:
-    #         #     print(f"{len(source)}=>{len(target)}: {len(conns)} connections.")
-    #         # except:
-    #         #     print(f"{len(source)}=>{len(target)}: No connections!")
 
     def connect_cortex(self, inter_laminar_delay=1.0):
         if nest.Rank() == 0:

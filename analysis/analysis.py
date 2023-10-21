@@ -1,0 +1,371 @@
+import os
+import copy
+import time
+import pickle
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from .tools import *
+from .ai import AI
+from .thalamus import Thalamus
+from .perturb import Perturb
+from .vm import Vm
+import plots
+
+
+class Analysis:
+    def __init__(
+        self,
+        network,
+        run_sim=True,
+        load=True,
+        suffix="",
+        args=None,
+        pop_fn="populations.csv",
+        lyr_fn="layers.csv",
+    ):
+        self.net_dict = network.net_dict
+        self.sim_dict = network.sim_dict
+        if "E" in self.net_dict["stp_dict"]:
+            self.has_stp = True
+        else:
+            self.has_stp = False
+        self.setup(run_sim, suffix, args, pop_fn, lyr_fn)
+        if load:
+            self.load()
+
+    def run(self, start, stop):
+        self.wrap_raster((start, start + 200.0))
+        self.calc_frs(start, stop)
+        self.calc_pop(plot=True)
+        self.ai.calc_ai(start, stop, plot=True)
+        self.save_results()
+
+    def load(self):
+        # Read files and load data
+        self.read_name()
+        self.load_data()
+        # Initialize different analysis objects
+        self.ai = AI(self)
+        self.th = Thalamus(self)
+        self.ptb = Perturb(self)
+        self.vm = Vm(self)
+
+    def setup(self, run_sim, suffix, args, pop_fn, lyr_fn):
+        # Data path
+        self.path = self.sim_dict["data_path"]
+        # Devices
+        self.device_filenames = {}
+        # Data
+        self.df = {}
+        # Parameters
+        self.populations = pd.read_csv(pop_fn)
+        self.layers = pd.read_csv(lyr_fn)
+        # Parameter dict
+        self.pdict = {
+            # basic
+            "run_sim": run_sim,
+            "gids": None,
+            # AI state criteria
+            "AI_cri": {
+                "spike count corr.": {"awake\nmin.": 0.0001, "awake\nmax.": 0.008},
+                "CV(ISI)": {
+                    "anesth.\nUp state": 0.76,
+                    "awake\nmin": 0.95,
+                    "awake\nmax": 1.2,
+                },
+            },
+            # colors for plots
+            "colors": self.populations["colors"].values.tolist(),
+            # default figure size
+            "figsize": (10, 8),
+            # for error bar plotting
+            "err_kw": dict(capsize=6, capthick=2, elinewidth=2, ecolor="gray"),
+            # suffic for plot filenames, args for scan analysis
+            "suffix": "",
+            "args": [],
+        }
+        # Results dict
+        self.rdict = {
+            # New format
+            "results_pop": copy.deepcopy(self.populations),
+            "results_lyr": copy.deepcopy(self.layers),
+            "results_frs": {},
+            "results_vmc": {},
+            "results_tha-psth": {},
+            "results_tha-lat": {},
+        }
+        # Suffix for plot filenames
+        if isinstance(suffix, str):
+            self.pdict["suffix"] = suffix
+        # Args for scan analysis
+        if isinstance(args, list):
+            self.pdict["args"] = args
+
+    def calc_frs(self, begin, end):
+        data_all = self.get_data(begin, end)
+        n_total = np.max(self.pdict["gids"])
+        df = pd.DataFrame()
+        for i, (head_id, tail_id) in enumerate(self.pdict["gids"]):
+            data = data_all[i]
+            counts = np.bincount(data[:, 0].astype(int), minlength=tail_id + 1)[
+                head_id : tail_id + 1
+            ]
+            frs = counts * 1000.0 / (end - begin)  # S/ms = 1000.
+            df_i = dict(
+                id=list(range(head_id, tail_id + 1)),
+                pop_idx=[self.populations["pop_idx"][i]] * len(frs),
+                layer=[self.populations["layer"][i]] * len(frs),
+                subtype=[self.populations["subtype"][i]] * len(frs),
+                fr=frs.tolist(),
+                fr_cri_mu=[self.populations["fr_cri_mu"][i]] * len(frs),
+                fr_cri_se=[self.populations["fr_cri_se"][i]] * len(frs),
+            )
+            df = pd.concat((df, pd.DataFrame(df_i)), ignore_index=True)
+        self.rdict["results_frs"] = df
+
+    def calc_pop(self, plot=False):
+        df_frs = self.rdict["results_frs"]
+        df_pop = self.rdict["results_pop"]
+        if len(df_frs) == 0:
+            print("no firing rate data in self.rdict!")
+            return
+        pop_fr = []
+        for i, (head_id, tail_id) in enumerate(self.pdict["gids"]):
+            df_i = df_frs[df_frs["pop_idx"] == i]
+            fr_std = df_i["fr"].std()
+            pop_fr.append(
+                [df_i["fr"].mean(), fr_std, fr_std / np.sqrt(len(df_i)), len(df_i)]
+            )
+        df_pop_ = pd.DataFrame(
+            data=np.array(pop_fr),
+            columns=["fr_data_mu", "fr_data_sig", "fr_data_se", "fr_data_n"],
+        )
+        # for i, pop_name in enumerate(self.net_dict['populations']):
+        #     df_pop_['rbg_{}'.format(i)] = self.net_dict['K_ext'][i]
+        df_pop = pd.concat((df_pop, df_pop_), axis=1)
+        self.rdict["results_pop"] = df_pop
+        if plot:
+            df_tmp = self.rdict["results_pop"]
+            ftag = "A2" if "no-stp" in self.net_dict["stp_dict"].values() else "B2"
+            suffix = (
+                "_static" if "no-stp" in self.net_dict["stp_dict"].values() else "_stp"
+            )
+            plots.plotfr(
+                df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
+            )
+
+    def wrap_raster(self, bounds):
+        ftag = "A1" if "no-stp" in self.net_dict["stp_dict"].values() else "B1"
+        self.plotraster(
+            self.get_data(bounds[0], bounds[1]),
+            self.pdict["gids"],
+            self.rdict["results_lyr"].layer.values,
+            self.pdict["colors"],
+            ftag=ftag,
+            suffix="_" + str(int(bounds[0])) + "," + str(int(bounds[1])),
+        )
+
+    def plotraster(
+        self, data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", s=5
+    ):
+        gids_ = abs(np.asarray(gids) - gids[-1][-1]) + 1
+        label_pos = [
+            (gids_[0, 0] + gids_[3, 1]) / 2,
+            (gids_[4, 0] + gids_[6, 1]) / 2,
+            (gids_[7, 0] + gids_[9, 1]) / 2,
+            (gids_[10, 0] + gids_[12, 1]) / 2,
+        ]
+        fig, ax = plt.subplots(figsize=figsize)
+        ctype_labels = ["Exc", "PV", "SOM", "VIP"]
+        for i, tmp in enumerate(data):
+            if len(tmp) > 0:
+                times = tmp[:, 1]
+                pos = np.abs(tmp[:, 0] - gids[-1, -1]) + 1
+                # label = ctype_labels[i] if i < 4 else None
+                plt.scatter(times, pos, marker=".", color=colors[i], s=s, lw=0)
+        ax.set_xlabel("Time (ms)", fontsize="xx-small")
+        set_legend(
+            ["Exc", "PV", "SOM", "VIP"], colors[:4], fontsize=5, ncol=4, y=1.2, s=4
+        )
+        # set top and right frames invisible
+        set_frame_invisible(ax)
+        # tag
+        plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+        plt.xticks(fontsize="xx-small")
+        plt.yticks(label_pos, ylabels, rotation=10, fontsize="xx-small")
+        plt.tight_layout(pad=0.5)
+        pname = os.path.join(self.path, "{}{}".format("plotraster", suffix))
+        if self.has_stp:
+            pname += "_stp"
+        else:
+            pname += "_static"
+        plt.savefig(pname + ".png", dpi=300)
+        plt.close()
+
+    def save_results(self):
+        # Loop by keys
+        for key in self.rdict.keys():
+            # Only save "results_..."
+            if "results" not in key:
+                continue
+            # Change to DataFrame
+            if not isinstance(self.rdict[key], pd.DataFrame):
+                try:
+                    self.rdict[key] = pd.DataFrame(self.rdict[key])
+                except:
+                    print("self.rdict[{}] error!".format(key))
+                    continue
+            # Assign scan parameters, if any
+            if isinstance(self.pdict["args"], list):
+                for i, arg in enumerate(self.pdict["args"]):
+                    self.rdict[key]["var{}".format(i)] = arg
+            # Save
+            self.rdict[key].to_csv(os.path.join(self.path, key + ".csv"), index=False)
+
+    def get_data(self, begin=0.0, end=None, dev_type="spike_recorder"):
+        if dev_type not in self.df:
+            return []
+        data_all, df = [], self.df[dev_type]
+        columns = df.columns.tolist()
+        end = end if isinstance(end, float) else self.sim_dict["t_sim"]
+        df = df[(df.time >= begin) & (df.time < end)]
+        # get data by population
+        for i in range(len(self.rdict["results_pop"])):
+            data = df[df.population == i].values[:, :-2]
+            # sort by time
+            if "time" in columns:
+                data = data[np.argsort(data[:, columns.index("time")])]
+            data_all.append(data)
+        return data_all
+
+    def read_name(self):
+        # Import all recording files of each device type
+        for file in os.listdir(self.path):
+            for i, name in enumerate(self.net_dict["rec_dev"]):
+                if name not in self.device_filenames:
+                    self.device_filenames[name] = []
+                if file.startswith(name):
+                    device = file.split("-")[0] + "-" + file.split("-")[1]
+                    if device not in self.device_filenames[name]:
+                        self.device_filenames[name].append(device)
+        for key, value in self.device_filenames.items():
+            self.device_filenames[key] = sorted(self.device_filenames[key])
+
+        # Import GIDs
+        gidfile = open(os.path.join(self.path, "population_GIDs.dat"), "r")
+        self.pdict["gids"] = np.loadtxt(gidfile).astype(int)
+        # self.pdict['gids'] = self.pdict['gids'][:-2] # excluding thalamic network
+
+    def get_threadfns(self, device_type, device):
+        all_fns = os.listdir(self.path)
+        thread_fns = [
+            all_fns[x]
+            for x in list(range(len(all_fns)))
+            if all_fns[x].startswith(device_type)
+            and (all_fns[x].split("-")[0] + "-" + all_fns[x].split("-")[1]) == device
+        ]
+        return thread_fns
+
+    def load_data(self):
+        t0 = time.time()
+        # population: 0~12
+        df_columns = {
+            "spike_recorder": ["id", "time", "population", "layer_idx"],
+            "voltmeter": ["id", "time", "Vm", "population", "layer_idx"],
+            "weight_recorder": [
+                "sender",
+                "time_ms",
+                "weights",
+                "targets",
+                "receptors",
+                "ports",
+                "population",
+                "layer_idx",
+            ],
+        }
+        # Loop device type
+        for i, dev_type in enumerate(self.net_dict["rec_dev"]):
+            # Load from pickle file, if already there
+            pkl = os.path.join(self.path, "load-{}.pkl".format(dev_type))
+            if self.pdict["run_sim"] is False and os.path.isfile(pkl):
+                self.df[dev_type] = pd.read_pickle(pkl, compression="gzip")
+                continue
+            # Skip if no recording file
+            if (
+                dev_type not in self.device_filenames
+                or len(self.device_filenames[dev_type]) == 0
+                or len(self.pdict["gids"]) == 0
+            ):
+                print("load_data(): {} devices or gids not found".format(i))
+                continue
+            if dev_type not in self.df:
+                self.df[dev_type] = pd.DataFrame(columns=df_columns[dev_type])
+            # Loop device/population
+            for j, device in enumerate(self.device_filenames[dev_type]):
+                data, thread_fns = [], self.get_threadfns(dev_type, device)
+                for k, fn in enumerate(thread_fns):
+                    data_thread, abs_fn = [], os.path.join(self.path, fn)
+                    if os.path.isfile(abs_fn) and os.stat(abs_fn).st_size > 0:
+                        data_thread = np.loadtxt(abs_fn, skiprows=3)
+                    if isinstance(data_thread, np.ndarray) and len(data_thread) > 0:
+                        if data_thread.ndim == 1:
+                            data.append(np.array([data_thread]))
+                        elif data_thread.ndim == 2:
+                            data.append(data_thread)
+                        else:
+                            print("bug: data_thread.ndim != 1 or 2")
+                if len(data) > 0:
+                    data = np.concatenate(data)
+                if isinstance(data, np.ndarray) and data.ndim == 2:
+                    # lyr = self.rdict['results_pop'].layer_idx.values[j%13]
+                    lyr = self.rdict["results_pop"].layer_idx.values[j]
+                    data = np.concatenate(
+                        (
+                            data,
+                            np.full((len(data), 1), j),
+                            np.full((len(data), 1), lyr),
+                        ),
+                        axis=1,
+                    )
+                    df = pd.DataFrame(data=data, columns=df_columns[dev_type])
+                    self.df[dev_type] = self.df[dev_type].append(df, ignore_index=True)
+            self.df[dev_type].to_pickle(pkl, compression="gzip")
+        print("load_data() running time = {:.3f} s".format(time.time() - t0))
+
+    def calc_stp_steady_weight(self):
+        if not self.net_dict["stp_dict"] or "weight_recorder" not in self.df:
+            print("No STP steady weights to report!")
+            return
+        # get data from self.df
+        df = self.df["weight_recorder"]
+        df["spop"] = 0
+        df["tpop"] = 0
+        for i, gids in enumerate(self.pdict["gids"]):
+            df["spop"][(df["sender"] >= gids[0]) & (df["sender"] <= gids[1])] = i
+            df["tpop"][(df["targets"] >= gids[0]) & (df["targets"] <= gids[1])] = i
+        # calculate and save the means of weights
+        df_means = df.groupby(["spop", "tpop"]).mean().reset_index()
+        df_means.to_csv(
+            os.path.join(self.sim_dict["data_path"], "stp_steady_weight.csv"),
+            index=False,
+        )
+        # plot
+        subtypes = self.populations["subtype"]
+        arr = np.full((len(subtypes), len(subtypes)), 0.0)
+        for i, (s, t) in enumerate(zip(df_means["spop"], df_means["tpop"])):
+            arr[t, s] = df_means["weights"][i]
+        plots.plotgrid(
+            arr,
+            subtypes,
+            subtypes[::-1],
+            "PSC (pA)",
+            bounds=(-500.0, 500),
+            anno_round=1,
+            anno_size=3,
+            pname="psc_stp",
+            spath=self.sim_dict["data_path"],
+            plabel="B",
+        )

@@ -6,15 +6,12 @@ import time
 import numpy as np
 
 from model.network import Network
-#from microcircuit.sim_params import sim_dict
-#from microcircuit.network_params import net_dict
-#from microcircuit.network_params import update_pop_params
-#from microcircuit.stimulus_params import stim_dict
-#from customize import Customize
-# from analysis.analysis import Analysis
+from analysis.analysis import Analysis
 import plots
 
 # from helper import Helper
+
+SIMULATE = True
 
 def save_rtf(spath, btime, stime, mtime):
     print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
@@ -37,12 +34,12 @@ if __name__ == "__main__":
     rt_prebuild = time.time()
     network.build()
     rt_presim = time.time()
-    network.simulate()
+    if SIMULATE:
+        network.simulate()
     rt_postsim = time.time()
     spath = os.path.join(network.sim_dict["data_path"], "rtf.csv")
     save_rtf(spath, rt_presim - rt_prebuild, rt_postsim - rt_presim, network.sim_dict["t_sim"])
 
-    # analysis = Analysis(network)
-    # analysis.run()
-    # analysis.save()
+    analysis = Analysis(network, run_sim=SIMULATE)
+    analysis.run(10000.0, 15000.0)
     # analysis.clean()

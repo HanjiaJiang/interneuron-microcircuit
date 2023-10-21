@@ -1,5 +1,5 @@
 {
-    "t_sim": 1000.0,
+    "t_sim": 15000.0,
     "sim_resolution": 0.1,
     "data_path": "scans/0,0,0,0/",
     "master_seed": 55,
