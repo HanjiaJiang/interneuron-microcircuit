@@ -62,8 +62,7 @@ class Analysis:
             subtypes + [r"$\mathrm{Exc_{th}}$"],
             subtypes[::-1],
             "Connection probability (%)",
-            bounds=(0.0, 1.0),
-            # bounds=(5e-4, 1),
+            bounds=(5e-4, 1),  # Just for better visualizing
             anno_round=-1,
             anno_size=3.5,
             figsize=(3.3, 2.8),

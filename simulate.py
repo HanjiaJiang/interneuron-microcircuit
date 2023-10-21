@@ -7,11 +7,12 @@ import numpy as np
 
 from model.network import Network
 from analysis.analysis import Analysis
+from STP.set_stp import SetSTP
 import plots
 
 # from helper import Helper
 
-SIMULATE = True
+SIMULATE = False
 
 def save_rtf(spath, btime, stime, mtime):
     print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
@@ -28,6 +29,7 @@ def save_rtf(spath, btime, stime, mtime):
 if __name__ == "__main__":
     network = Network()
 
+    # setstp = SetSTP(network, "STP/stp.json", network.sim_dict["data_path"])
     # helper = Helper(network)
     # helper.help()
 

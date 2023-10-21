@@ -292,6 +292,8 @@ class Network:
                         syn_dict["tau_psc"] = tau_syn
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
+                        syn_dict["synapse_model"] = "tsodyks_synapse"
+                        del syn_dict["model"]
         return syn_dict
 
     def connect_cortex(self, inter_laminar_delay=1.0):
@@ -423,6 +425,8 @@ class Network:
                             w_mu /= stp["U"]
                             w_sigma /= stp["U"]
                             # print(f'connect_thalamus(): U compensate = {1/stp["U"]} (Eth=>{key})')
+                        syn_dict_th["synapse_model"] = "tsodyks_synapse"
+                        del syn_dict_th["model"]
             # Calculate weights and delays
             w_mu_, w_sigma_ = tools.get_lognormal(abs(w_mu), w_sigma)
             d_mu_, d_sigma_ = tools.get_lognormal(d_mu, d_sigma)
