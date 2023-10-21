@@ -11,7 +11,6 @@ from .tools import *
 from .ai import AI
 from .thalamus import Thalamus
 from .perturb import Perturb
-from .vm import Vm
 import plots
 
 
@@ -26,8 +25,10 @@ class Analysis:
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
     ):
+        self.network = network
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict
+        self.stim_dict = network.stim_dict
         if "E" in self.net_dict["stp_dict"]:
             self.has_stp = True
         else:
@@ -41,7 +42,21 @@ class Analysis:
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)
         self.ai.calc_ai(start, stop, plot=True)
+        self.th.calc_th(self.stim_dict["times"], plot=True)
         self.save_results()
+        subtypes = self.populations["subtype"].values.tolist()
+        plots.plotgrid(
+            self.network.psc_means,
+            subtypes + [r"$\mathrm{Exc_{th}}$"],
+            subtypes[::-1],
+            "PSC (pA)",
+            bounds=(-500.0, 500),
+            anno_round=1,
+            anno_size=3,
+            pname="psc_static",
+            spath=self.sim_dict["data_path"],
+            plabel="A",
+        )
 
     def load(self):
         # Read files and load data
@@ -51,7 +66,6 @@ class Analysis:
         self.ai = AI(self)
         self.th = Thalamus(self)
         self.ptb = Perturb(self)
-        self.vm = Vm(self)
 
     def setup(self, run_sim, suffix, args, pop_fn, lyr_fn):
         # Data path
@@ -353,7 +367,7 @@ class Analysis:
             index=False,
         )
         # plot
-        subtypes = self.populations["subtype"]
+        subtypes = self.populations["subtype"].values.tolist()
         arr = np.full((len(subtypes), len(subtypes)), 0.0)
         for i, (s, t) in enumerate(zip(df_means["spop"], df_means["tpop"])):
             arr[t, s] = df_means["weights"][i]

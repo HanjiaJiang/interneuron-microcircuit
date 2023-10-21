@@ -1,3 +1,4 @@
+# (caution)
 # Building main model
 import os
 import copy
@@ -30,24 +31,23 @@ class Network:
         self.connect_cortex()
         if self.net_dict["poisson_input"]:
             self.connect_background()
-        # if self.stim_dict["thalamic_input"]:
-        #     self.create_thalamic_input()
-        #     self.connect_thalamus()
+        if self.stim_dict["thalamic_input"]:
+            self.create_thalamic_input()
+            self.connect_thalamus()
         self.connect_devices()
 
     def read_params_from_json(self):
         """Read parameters from .json files"""
         for file_name in os.listdir("model"):
-            print(file_name)
-            file_name_ = os.path.join("model", file_name)
-            if "net_dict.json" in file_name_:
-                with open(file_name_, "r") as jf:
+            fn = os.path.join("model", file_name)
+            if "net_dict.json" in fn:
+                with open(fn, "r") as jf:
                     self.net_dict = json.load(jf)
-            elif "sim_dict.json" in file_name_:
-                with open(file_name_, "r") as jf:
+            elif "sim_dict.json" in fn:
+                with open(fn, "r") as jf:
                     self.sim_dict = json.load(jf)
-            elif "stim_dict.json" in file_name_:
-                with open(file_name_, "r") as jf:
+            elif "stim_dict.json" in fn:
+                with open(fn, "r") as jf:
                     self.stim_dict = json.load(jf)
 
     def setup_psp_and_delay(self):

@@ -88,7 +88,7 @@ class Thalamus:
         L23_peak_sim = df["time"].values[df["L23_Exc"].argmax()]
         L4_peak_sim = df["time"].values[df["L4_Exc"].argmax()]
         L5_peak_sim = df["time"].values[df["L5_Exc"].argmax()]
-        df_exp_peaks = pd.read_csv("microcircuit/thalamic/latency/peaks.csv").values[0]
+        df_exp_peaks = pd.read_csv("biology/peaks.csv").values[0]
         L23_peak_exp = df_exp_peaks[0]
         L4_peak_exp = df_exp_peaks[1]
         L5_peak_exp = df_exp_peaks[2]
@@ -164,8 +164,8 @@ class Thalamus:
         self.main.rdict["results_tha-psth"].update(psth_ctypes)
 
         # Plot
-        tfl = pd.read_csv("microcircuit/thalamic/cortex/data_cortex-layer_manual.csv")
-        tfg = pd.read_csv("microcircuit/thalamic/cortex/data_cortex-grand_manual.csv")
+        tfl = pd.read_csv("biology/data_cortex-layer_manual.csv")
+        tfg = pd.read_csv("biology/data_cortex-grand_manual.csv")
         pp = self.main.populations
         if plot:
             plots.plotpsthlayer(
