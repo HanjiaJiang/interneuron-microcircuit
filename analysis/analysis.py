@@ -44,9 +44,43 @@ class Analysis:
         self.ai.calc_ai(start, stop, plot=True)
         self.th.calc_th(self.stim_dict["times"], plot=True)
         self.save_results()
+        self.make_plots()
+
+    def make_plots(self):
         subtypes = self.populations["subtype"].values.tolist()
+        # Connection probability
+        prob_grid = np.concatenate(
+            (
+                self.net_dict["conn_probs"],
+                np.array([self.stim_dict["conn_probs_th"]]).T,
+            ),
+            axis=1,
+        )
+        formatter = lambda x, pos: f"{100*x:.1f}"
         plots.plotgrid(
-            self.network.psc_means,
+            prob_grid,
+            subtypes + [r"$\mathrm{Exc_{th}}$"],
+            subtypes[::-1],
+            "Connection probability (%)",
+            bounds=(0.0, 1.0),
+            # bounds=(5e-4, 1),
+            anno_round=-1,
+            anno_size=3.5,
+            figsize=(3.3, 2.8),
+            pname="conn_probs",
+            cmap="binary",
+            fpath="biology/flg_S1.csv",
+            spath=self.sim_dict["data_path"],
+            cbar_fmt=formatter,
+            dpi=600,
+            logscale=True
+        )
+
+        # PSC
+        weight_grid = copy.deepcopy(self.network.psc_means)
+        weight_grid[prob_grid==0.0] = 0.0
+        plots.plotgrid(
+            weight_grid,
             subtypes + [r"$\mathrm{Exc_{th}}$"],
             subtypes[::-1],
             "PSC (pA)",
@@ -57,6 +91,25 @@ class Analysis:
             spath=self.sim_dict["data_path"],
             plabel="A",
         )
+
+        # STP weight modification (scaling factors)
+        if "w_mod_stp" in self.net_dict:
+            plots.plotgrid(
+                np.array(self.net_dict["w_mod_stp"]),
+                subtypes + [r"$\mathrm{Exc_{th}}$"],
+                subtypes[::-1],
+                None,  # scaling factor has no unit
+                bounds=(0.0, 20.0),
+                anno_exclude=1.0,
+                anno_round=2,
+                anno_size=4,
+                plabel="C",
+                figsize=(3.4, 3.4),
+                cmap="Greens",
+                pname="w_mod_stp",
+                spath=self.sim_dict["data_path"],
+                logscale=True
+            )
 
     def load(self):
         # Read files and load data

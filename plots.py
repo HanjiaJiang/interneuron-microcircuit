@@ -269,11 +269,12 @@ def plotgrid(
     cbar_fmt=None,
     dpi=300,
     lw=0.5,
+    logscale=False
 ):
     plt.figure(figsize=figsize)
 
     # Plot heatmap
-    if bounds[0] > 0 and bounds[1] > 0:
+    if logscale:
         norm = mplcolors.LogNorm(bounds[0], bounds[1])
     else:
         norm = mplcolors.Normalize(bounds[0], bounds[1])
