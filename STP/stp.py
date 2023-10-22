@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-class SetSTP():
+class STP():
     def __init__(self, network, stp_path, spath):
         with open(stp_path, "r") as jf:
             self.stp_dict = json.load(jf)
@@ -152,4 +152,4 @@ def set_frame_width(ax, lw):
         ax.spines[axis].set_linewidth(lw)
 
 if __name__ == "__main__":
-    setstp = SetSTP(None, "stp.json", "")
+    stp = STP(None, "stp.json", "")

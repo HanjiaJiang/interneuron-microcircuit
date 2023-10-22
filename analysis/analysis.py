@@ -95,10 +95,11 @@ class Analysis:
         if "w_mod_stp" in self.net_dict:
             plots.plotgrid(
                 np.array(self.net_dict["w_mod_stp"]),
-                subtypes + [r"$\mathrm{Exc_{th}}$"],
+                subtypes,
+                # subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 None,  # scaling factor has no unit
-                bounds=(0.0, 20.0),
+                bounds=(0.1, 20.0),
                 anno_exclude=1.0,
                 anno_round=2,
                 anno_size=4,

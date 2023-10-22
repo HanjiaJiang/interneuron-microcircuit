@@ -16,7 +16,6 @@ class Network:
         self.setup_psp_and_delay()
         self.data_path = self.sim_dict["data_path"]
         self.w_mod_by_key("w_mod_custom")
-        self.w_mod_by_key("w_mod_stp")
         if nest.Rank() == 0:
             os.system(f"mkdir -p {self.data_path}")
             print("Data will be written to %s" % self.data_path)
@@ -122,6 +121,11 @@ class Network:
                     "tau_m":  ctsp["tau_m"][i],
                     "V_reset":  ctsp["V_reset"][i],
                     "t_ref": self.net_dict["neuron_params"]["t_ref"],
+                },
+            )
+            nest.SetStatus(
+                population,
+                {
                     "tau_syn_ex": self.net_dict["neuron_params"]["tau_syn_ex"],
                     "tau_syn_in": self.net_dict["neuron_params"]["tau_syn_in"],
                 },
@@ -292,8 +296,6 @@ class Network:
                         syn_dict["tau_psc"] = tau_syn
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
-                        syn_dict["synapse_model"] = "tsodyks_synapse"
-                        del syn_dict["model"]
         return syn_dict
 
     def connect_cortex(self, inter_laminar_delay=1.0):
@@ -338,7 +340,6 @@ class Network:
                 syn_dict = self.assign_stp(
                     syn_dict, stp_dict, source_name, target_name, tau_syn
                 )
-                multi = "multisynapse" in self.net_dict["neuron_model"]
                 # STP
                 if syn_dict["synapse_model"] == "tsodyks_synapse":
                     syn_dict["tau_psc"] = tau_syn
@@ -424,9 +425,6 @@ class Network:
                         if self.stim_dict["STP"]["compensate"]:
                             w_mu /= stp["U"]
                             w_sigma /= stp["U"]
-                            # print(f'connect_thalamus(): U compensate = {1/stp["U"]} (Eth=>{key})')
-                        syn_dict_th["synapse_model"] = "tsodyks_synapse"
-                        del syn_dict_th["model"]
             # Calculate weights and delays
             w_mu_, w_sigma_ = tools.get_lognormal(abs(w_mu), w_sigma)
             d_mu_, d_sigma_ = tools.get_lognormal(d_mu, d_sigma)
@@ -459,7 +457,6 @@ class Network:
 
     def simulate(self, t_sim=None):
         """Simulates the microcircuit."""
-        # tools.verify_print(self.data_path)
         if isinstance(t_sim, float):
             nest.Simulate(t_sim)
         else:
