@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from .tools import *
 from .ai import AI
 from .thalamus import Thalamus
-from .perturb import Perturb
+from .ctypestim import CtypeStim
 import plots
 
 
@@ -43,6 +43,7 @@ class Analysis:
         self.calc_pop(plot=True)
         self.ai.calc_ai(start, stop, plot=True)
         self.th.calc_th(self.stim_dict["times"], plot=True)
+        self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"], plot=True)
         self.save_results()
         self.make_plots()
 
@@ -118,7 +119,7 @@ class Analysis:
         # Initialize different analysis objects
         self.ai = AI(self)
         self.th = Thalamus(self)
-        self.ptb = Perturb(self)
+        self.ctype_stim = CtypeStim(self)
 
     def setup(self, run_sim, suffix, args, pop_fn, lyr_fn):
         # Data path

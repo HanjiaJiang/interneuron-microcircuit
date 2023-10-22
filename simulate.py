@@ -11,7 +11,7 @@ from STP.stp import STP
 from STP.stpwfit import STPwfit
 import plots
 
-# from helper import Helper
+from helper import Helper
 
 SIMULATE = True
 
@@ -51,10 +51,11 @@ if __name__ == "__main__":
 
     stp = STP(network, "STP/stp.json", network.sim_dict["data_path"])
     stpwfit = STPwfit(network, Analysis(network, load=False))
-    # print(network.net_dict["w_mod_stp"])
     for x in [2, 6, 9, 12]:
         network.net_dict["K_ext"][x] = 2250
-    # helper = Helper(network)
+
+    helper = Helper(network)
+    helper.set_ctype_stim(3)
     # helper.help()
 
     rt_prebuild = time.time()

@@ -26,7 +26,7 @@ class Network:
         self.create_populations()
         self.create_devices()
         self.create_background()
-        # self.create_perturbs()
+        self.create_ctype_stim()
         self.connect_cortex()
         if self.net_dict["poisson_input"]:
             self.connect_background()
@@ -233,37 +233,39 @@ class Network:
                 nest.SetStatus(poisson, {"rate": rate_ext[i]})
                 self.poisson.append(poisson)
 
-    def create_perturbs(self):
-        ptb_dict = self.stim_dict["perturbs"]
-        if ptb_dict["n_repeat"] > 0:
-            self.perturbs = []
-            duration = ptb_dict["duration"]
-            perturbs_type = ptb_dict["type"]
-            generator_type = "{}_generator".format(perturbs_type)
+    def create_ctype_stim(self):
+        """For cell-type-specific stimulation."""
+        # if "ctype_stims" not in self.stim_dict:
+        #     return
+        ctype_stim_dict = self.stim_dict["ctype_stims"]
+        if ctype_stim_dict["n_repeat"] > 0:
+            self.ctype_stims = []
+            duration = ctype_stim_dict["duration"]
+            ctype_stims_type = ctype_stim_dict["type"]
+            generator_type = "{}_generator".format(ctype_stims_type)
             ctsp = self.net_dict["ctsp"]
-            for i, level in enumerate(ptb_dict["levels"]):
+            for i, level in enumerate(ctype_stim_dict["levels"]):
                 print(
-                    "perturbs: {:.0f} spikes/s, {}".format(
-                        level, ptb_dict["starts"][str(level)]
+                    "cell-type-specific stimulation: {:.0f} spikes/s, {}".format(
+                        level, ctype_stim_dict["starts"][str(level)]
                     )
                 )
                 if level <= 0:
                     continue
-                for j, start in enumerate(ptb_dict["starts"][str(level)]):
+                for j, start in enumerate(ctype_stim_dict["starts"][str(level)]):
                     params = {"start": start, "stop": start + duration}
-                    if perturbs_type == "dc":
+                    if ctype_stims_type == "dc":
                         params["amplitude"] = level
-                    elif perturbs_type == "ac":
-                        params["amplitude"] = ptb_dict["ac"]["amplitude"]
-                        params["frequency"] = ptb_dict["ac"]["frequency"]
-                        params["phase"] = ptb_dict["ac"]["phase"]
-                    elif perturbs_type == "poisson":
+                    elif ctype_stims_type == "ac":
+                        params["amplitude"] = ctype_stim_dict["ac"]["amplitude"]
+                        params["frequency"] = ctype_stim_dict["ac"]["frequency"]
+                        params["phase"] = ctype_stim_dict["ac"]["phase"]
+                    elif ctype_stims_type == "poisson":
                         params["rate"] = level
-                    # print(params)
                     gen = nest.Create(generator_type, params=params)
-                    self.perturbs.append(gen)
-                    for k in ptb_dict["targets"]:
-                        if perturbs_type == "poisson":
+                    self.ctype_stims.append(gen)
+                    for k in ctype_stim_dict["targets"]:
+                        if ctype_stims_type == "poisson":
                             w = tools.calc_psc(
                                 self.net_dict["PSP_ext"],
                                 ctsp["C_m"][k],
@@ -273,16 +275,6 @@ class Network:
                             nest.Connect(gen, self.populations[k], syn_spec={"weight": w})
                         else:
                             nest.Connect(gen, self.populations[k])
-            # step current suppress
-            if "suppress_current" in ptb_dict:
-                curr_gen = nest.Create(
-                    "step_current_generator",
-                    params={
-                        "amplitude_times": [ptb_dict["start"], ptb_dict["end"]],
-                        "amplitude_values": [ptb_dict["suppress_current"], 0.0],
-                    },
-                )
-                nest.Connect(curr_gen, self.populations[ptb_dict["suppress_pop"]])
 
     def assign_stp(self, syn_dict, stp_dict, source, target, tau_syn, tau_rec_0=1e-10): # caution
         """Assign STPs according to the connection."""
