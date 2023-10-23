@@ -11,11 +11,12 @@ from . import tools
 
 
 class Network:
-    def __init__(self, w_mod_mtx=None):
+    def __init__(self, w_mod_mtx=None, gs_window=(10000.0, 15000.0)):
         self.read_params_from_json()
         self.setup_psp_and_delay()
         self.data_path = self.sim_dict["data_path"]
         self.w_mod_by_key("w_mod_custom")
+        self.gs_window = gs_window
         if nest.Rank() == 0:
             os.system(f"mkdir -p {self.data_path}")
             print("Data will be written to %s" % self.data_path)
@@ -235,8 +236,6 @@ class Network:
 
     def create_ctype_stim(self):
         """For cell-type-specific stimulation."""
-        # if "ctype_stims" not in self.stim_dict:
-        #     return
         ctype_stim_dict = self.stim_dict["ctype_stims"]
         if ctype_stim_dict["n_repeat"] > 0:
             self.ctype_stims = []

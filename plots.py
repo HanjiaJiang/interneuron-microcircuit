@@ -19,14 +19,6 @@ def set_frame_width(ax, lw):
         ax.spines[axis].set_linewidth(lw)
 
 
-def set_sns_style(
-    figsize=(8, 8), linewidth=3, style="ticks", context="poster", font_scale=1.5
-):
-    sns.set_theme(rc={"figure.figsize": figsize, "lines.linewidth": linewidth})
-    sns.set_style(style, {"legend.frameon": False})
-    sns.set_context(context, font_scale=font_scale)
-
-
 def label_replace(label_in):
     label_out = copy.deepcopy(label_in)
     if isinstance(label_out, str):

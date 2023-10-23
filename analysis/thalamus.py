@@ -9,7 +9,7 @@ from scipy import stats, interpolate, signal, fftpack
 import matplotlib
 import matplotlib.pyplot as plt
 
-import tools
+from .tools import *
 import plots
 
 
@@ -25,7 +25,7 @@ class Thalamus:
         if len(self.data) > 0 and len(stims) > 1:
             interval = stims[1] - stims[0]
             self.interval = interval
-            self.segs = tools.gen_segs(
+            self.segs = gen_segs(
                 stims[0] - interval / 2, stims[-1] + interval / 2, interval
             )
             self.OKflag = True
@@ -33,16 +33,6 @@ class Thalamus:
             self.calc_latency(stims, bw=bw, plot=plot)
         else:
             print("class Thalamus: No thalamic input!")
-
-    # Old
-    def setup(self, stims):
-        if len(self.data) > 0 and len(stims) > 1:
-            interval = stims[1] - stims[0]
-            self.interval = interval
-            self.segs = tools.gen_segs(
-                stims[0] - interval / 2, stims[-1] + interval / 2, interval
-            )
-            self.OKflag = True
 
     def calc_latency(self, stims, bw=1, roi=50.0, suffix="", plot=False):
         if self.OKflag == False:

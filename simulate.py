@@ -7,72 +7,45 @@ import numpy as np
 
 from model.network import Network
 from analysis.analysis import Analysis
-from STP.stp import STP
-from STP.stpwfit import STPwfit
-import plots
-
+# from STP.stp import STP
+# from STP.stpwfit import STPwfit
 from helper import Helper
+import plots
+import tools
 
 SIMULATE = True
-
-def save_rtf(spath, btime, stime, mtime):
-    print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
-    print(f"Simulate time & RTF: {stime:.3f} & {1000*stime/mtime:.3f}")
-    print(f"Total time & RTF: {btime+stime:.3f} & {1000*(btime+stime)/mtime:.3f}")
-    with open(spath, "w") as f:
-        f.write(
-            "build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n"
-        )
-        f.write(
-            f"{btime},{stime},{btime+stime},{1000*btime/mtime},{1000*stime/mtime},{1000*(btime+stime)/mtime}\n"
-        )
-
-# Helpers for recording parameters that include arrays
-class NumpyEncoder(json.JSONEncoder):
-    def default(self, obj):
-        if isinstance(obj, np.ndarray):
-            return obj.tolist()
-        return json.JSONEncoder.default(self, obj)
-
-
-def record_params(params, data_path, fnames):
-    for i, fname in enumerate(fnames):
-        fpath = os.path.join(data_path, fname)
-        out_file = open(fpath, "w")
-        json.dump(params[i], out_file, indent=4, cls=NumpyEncoder)
-        out_file.close()
-
-def cp_files(data_path):
-    os.system(f"rsync -a *.py {data_path}")
-    os.system(f"rsync -a model analysis {data_path}")
+USE_STP = True
+THALAMUS = True
+CTYPE_STIM = False
 
 if __name__ == "__main__":
+    # Initialize the network
     network = Network()
 
-    stp = STP(network, "STP/stp.json", network.sim_dict["data_path"])
-    stpwfit = STPwfit(network, Analysis(network, load=False))
-    for x in [2, 6, 9, 12]:
-        network.net_dict["K_ext"][x] = 2250
+    # Helper to set STP, thalamic input, cell-type-specific stimulation
+    helper = Helper(network, use_stp=USE_STP, thalamus=THALAMUS, ctype_stim=CTYPE_STIM)
+    helper.help()
 
-    helper = Helper(network)
-    helper.set_ctype_stim(3)
-    # helper.help()
+    # Save parameters and code actually used
+    tools.save_params(
+        [network.net_dict, network.sim_dict, network.stim_dict],
+        ["net_dict.json", "sim_dict.json", "stim_dict.json"],
+        network.data_path
+    )
+    tools.save_code(network.data_path)
 
-    rt_prebuild = time.time()
+    # Build the network
+    prebuild = time.time()
     network.build()
-    rt_presim = time.time()
+    postbuild = time.time()
     if SIMULATE:
-        record_params(
-            [network.net_dict, network.sim_dict, network.stim_dict],
-            network.data_path,
-            ["net_dict.json", "sim_dict.json", "stim_dict.json"]
-        )
-        cp_files(network.data_path)
+        # Run simulation
         network.simulate()
-    rt_postsim = time.time()
-    spath = os.path.join(network.sim_dict["data_path"], "rtf.csv")
-    save_rtf(spath, rt_presim - rt_prebuild, rt_postsim - rt_presim, network.sim_dict["t_sim"])
+        postsim = time.time()
+        # Save real time factor
+        spath = os.path.join(network.sim_dict["data_path"], "rtf.csv")
+        tools.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
 
     analysis = Analysis(network, run_sim=SIMULATE)
-    analysis.run(10000.0, 15000.0)
+    analysis.run(network.gs_window)
     # analysis.clean()

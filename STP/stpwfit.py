@@ -77,7 +77,7 @@ class STPwfit:
         # self.analysis = Analysis(
         #     self.net_dict, self.sim_dict, suffix="_static", run_sim=run_sim
         # )
-        self.analysis.run(GS_START, GS_END)
+        self.analysis.run((GS_START, GS_END))
         # self.analysis.calc_frs(GS_START, GS_END)
         # self.analysis.calc_pop(plot=True)
         self.stat_frs = self.analysis.rdict["results_pop"]["fr_data_mu"].values

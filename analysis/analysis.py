@@ -37,7 +37,8 @@ class Analysis:
         if load:
             self.load()
 
-    def run(self, start, stop):
+    def run(self, window):
+        (start, stop) = window
         self.wrap_raster((start, start + 200.0))
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)

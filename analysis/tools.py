@@ -7,19 +7,6 @@ import matplotlib.pyplot as plt
 default_fontsize = 20.0
 
 
-def set_sns_style(
-    theme="poster", style="ticks", figsize=(8, 8), font_scale=1.5, linewidth=3
-):
-    sns.set(rc={"figure.figsize": figsize})
-    sns.set_context(theme, font_scale=font_scale, rc={"lines.linewidth": linewidth})
-    sns.set_style(style, {"legend.frameon": False})
-
-
-def color_shift(hexcode, shift=0x141414):
-    """Shifting the hex code of plotting color."""
-    return "#" + hex(int(hexcode.lstrip("#"), 16) + shift).lstrip("0x").zfill(6)
-
-
 def gen_segs(begin, end, seg_len):
     return list(
         zip(np.arange(begin, end, seg_len), np.arange(begin, end, seg_len) + seg_len)

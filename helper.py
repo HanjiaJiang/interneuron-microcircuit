@@ -3,24 +3,46 @@ import copy
 import json
 import numpy as np
 
-CTYPE_STIM_N = 4
+from analysis.analysis import Analysis
+from STP.stp import STP
+from STP.stpwfit import STPwfit
+
+CTYPE_STIM_TARGET = 0
+CTYPE_STIM_N_REPEAT = 4
 CTYPE_STIM_N_LEVELS = 4
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
 class Helper():
-    def __init__(self, network):
+    def __init__(self, network, use_stp=False, thalamus=False, ctype_stim=False):
         self.network = network
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
+        self.use_stp = use_stp
+        self.thalamus = thalamus
+        self.ctype_stim = ctype_stim
+
+    def help(self):
+        if self.use_stp:
+            stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
+            stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
+            for x in [2, 6, 9, 12]:
+                self.network.net_dict["K_ext"][x] = 2250
+        if self.thalamus:
+            self.stim_dict["thalamic_input"] = True
+            self.sim_dict["t_sim"] = 20000.0
+            self.network.gs_window = (5000.0, 10000.0)
+        if self.ctype_stim:
+            self.set_ctype_stim(CTYPE_STIM_TARGET)
+            self.network.gs_window = (5000.0, 10000.0)
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
-        if CTYPE_STIM_N == 0:
+        if CTYPE_STIM_N_REPEAT == 0:
             return
         max_rate = CTYPE_STIM_RATES[target]
         if dict_in is None:
             dict_in = {
                 "type": "poisson",
-                "n_repeat": CTYPE_STIM_N,
+                "n_repeat": CTYPE_STIM_N_REPEAT,
                 "start": self.sim_dict["t_sim"],
                 "duration": 1000.0,
                 "interval": 1000.0,
