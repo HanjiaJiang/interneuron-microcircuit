@@ -13,7 +13,7 @@ from helper import Helper
 import plots
 import tools
 
-SIMULATE = True
+SIMULATE = True # (debug)
 USE_STP = True
 THALAMUS = True
 CTYPE_STIM = False
@@ -24,9 +24,8 @@ if __name__ == "__main__":
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation
     helper = Helper(network, use_stp=USE_STP, thalamus=THALAMUS, ctype_stim=CTYPE_STIM)
-    helper.help()
 
-    # Save parameters and code actually used
+    # Save parameters and code actually used (debug)
     tools.save_params(
         [network.net_dict, network.sim_dict, network.stim_dict],
         ["net_dict.json", "sim_dict.json", "stim_dict.json"],
@@ -48,4 +47,6 @@ if __name__ == "__main__":
 
     analysis = Analysis(network, run_sim=SIMULATE)
     analysis.run(network.gs_window)
-    # analysis.clean()
+
+    # (debug)
+    tools.clean(network.data_path, network.net_dict["rec_dev"])

@@ -45,3 +45,11 @@ def interpol(xs, ys, gain=5, kind="quadratic"):
     xs = np.linspace(np.min(xs), np.max(xs), int(len(xs) * gain))
     ys = func(xs)
     return xs, ys
+
+# (debug)
+def clean(dpath, dev_list):
+    if os.path.isdir(dpath):
+        for dev in dev_list:
+            dev_fname = f"{dev}*.dat"
+            os.system(f"rm -f {os.path.join(dpath, dev_fname)}")
+            os.system(f"rm -f {os.path.join(dpath, 'static', dev_fname)}")

@@ -7,6 +7,8 @@ from random import sample
 import nest
 import numpy as np
 
+import tools
+
 SPIKE_TYPE = 0  # 0: constant ISIs, 1: neuron ISIs, 2: pooled ISIs, 3: Poisson
 DO_WFIT_ANYWAY = False
 MS_PER_S = 1000.0
@@ -22,40 +24,42 @@ class NumpyEncoder(json.JSONEncoder):
 
 class STPwfit:
     def __init__(self, network, analysis, test_time_length=5000.0):
+        # Skip if already done
+        data_path = os.path.join(network.sim_dict["data_path"], "static")
+        w_mod_stp_fn = os.path.join(data_path, "w_mod_stp.csv")
+        if os.path.isfile(w_mod_stp_fn) and not DO_WFIT_ANYWAY:
+            print("STPwfit: Fitting has been done already.")
+            network.net_dict["w_mod_stp"] = np.loadtxt(w_mod_stp_fn, delimiter=",")
+            network.w_mod_by_key("w_mod_stp")
+            return
+        else:
+            print(f"STPwfit: Fitting started.")
+
         # Prepare
         self.log = ""
         self.test_time_length = test_time_length
         self.itr_dict = {"itr_limit": 1000, "step": 10.0, "dev_cri": 0.1}
         self.network = copy.deepcopy(network)
-        self.network.data_path = os.path.join(self.network.data_path, "static")
         self.network.net_dict["stp_dict"] = {}
+
+        self.network.data_path = data_path
+        self.network.sim_dict["data_path"] = data_path
         self.network.sim_dict["t_sim"] = GS_END
-        self.network.sim_dict["data_path"] = self.network.data_path
-        os.system("mkdir -p {}".format(self.network.data_path))
+        os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
         self.network.build()
         self.net_dict = self.network.net_dict
         self.sim_dict = self.network.sim_dict
         self.stim_dict = self.network.stim_dict
 
-        # Record net_dict used for fitting
-        net_dict_path = os.path.join(self.network.data_path, "net_dict_for_stp.json")
-        with open(net_dict_path, "w") as json_file:
-            json.dump(self.network.net_dict, json_file, indent=4, cls=NumpyEncoder)
-
-        # Skip if already done
-        w_mod_stp_fn = os.path.join(self.network.data_path, "w_mod_stp.csv")
-        if os.path.isfile(w_mod_stp_fn) and not DO_WFIT_ANYWAY:
-            print("STPwfit: Fitting has been done already!!")
-            network.net_dict["w_mod_stp"] = np.loadtxt(w_mod_stp_fn, delimiter=",")
-            network.w_mod_by_key("w_mod_stp")
-            return
-        else:
-            print(f"STPwfit: Data of STP weight fitting will be written to {self.network.data_path}")
+        # Save parameters and code actually used (debug)
+        tools.save_params(
+            [self.net_dict, self.sim_dict, self.stim_dict],
+            ["net_dict.json", "sim_dict.json", "stim_dict.json"],
+            self.network.data_path
+        )
 
         # Simulate
         print(f'STPwfit: K_ext = {self.net_dict["K_ext"]}')
-        # self.network = Network(self.sim_dict, self.net_dict, self.stim_dict)
-        # self.network.setup()
         self.static_weights = copy.deepcopy(self.network.psc_means[:, :13])
         self.stp_weights = copy.deepcopy(self.static_weights)
         if os.path.isfile(
@@ -74,12 +78,7 @@ class STPwfit:
         self.analysis.pdict["suffix"] = "_static"
         self.analysis.pdict["run_sim"] = run_sim
         self.analysis.load()
-        # self.analysis = Analysis(
-        #     self.net_dict, self.sim_dict, suffix="_static", run_sim=run_sim
-        # )
         self.analysis.run((GS_START, GS_END))
-        # self.analysis.calc_frs(GS_START, GS_END)
-        # self.analysis.calc_pop(plot=True)
         self.stat_frs = self.analysis.rdict["results_pop"]["fr_data_mu"].values
         print(f"Original model firing rates:\n{self.stat_frs}")
 
@@ -126,7 +125,7 @@ class STPwfit:
                 + 1
             )
             pop_fr = 1000 * (len(data_pop) / n_pop) / (stop - start)
-            print(f"{pop_name} firing rate = {pop_fr:.3f}")
+            # print(f"{pop_name} firing rate = {pop_fr:.3f}")
 
     # Get the last weight during the recording period
     def get_weight_record(self, wr):

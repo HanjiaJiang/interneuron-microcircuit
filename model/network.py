@@ -190,7 +190,7 @@ class Network:
                 "parrot_neuron", self.stim_dict["n_thal"]
             )
             if "thalamic_inhomogeneous" in self.stim_dict:
-                print("thalamic: inhomogeneous poisson")
+                print("Thalamic input is inhomogeneous Poisson spikes")
                 for x in range(len(self.stim_dict["times"])):
                     generator = nest.Create("inhomogeneous_poisson_generator")
                     nest.SetStatus(
@@ -206,7 +206,7 @@ class Network:
                     )
                     nest.Connect(generator, self.thalamic_population)
             else:
-                print("thalamic: homogeneous poisson")
+                print("Thalamic input is homogeneous Poisson spikes")
                 for i, time in enumerate(self.stim_dict["times"]):
                     generator = nest.Create("poisson_generator")
                     nest.SetStatus(
@@ -235,9 +235,10 @@ class Network:
                 self.poisson.append(poisson)
 
     def create_ctype_stim(self):
-        """For cell-type-specific stimulation."""
         ctype_stim_dict = self.stim_dict["ctype_stims"]
         if ctype_stim_dict["n_repeat"] > 0:
+            if nest.Rank() == 0:
+                print("Cell-type-specific stimulation created")
             self.ctype_stims = []
             duration = ctype_stim_dict["duration"]
             ctype_stims_type = ctype_stim_dict["type"]
@@ -291,7 +292,7 @@ class Network:
 
     def connect_cortex(self, inter_laminar_delay=1.0):
         if nest.Rank() == 0:
-            print("Intracortical connections are established")
+            print("Intracortical connections established")
         # Get constant multi-synapse parameters
         tau_syn_ex = self.net_dict["neuron_params"]["tau_syn_ex"]
         tau_syn_in = self.net_dict["neuron_params"]["tau_syn_in"]
@@ -353,7 +354,7 @@ class Network:
         # cell-type-specific parameters
         ctsp = self.net_dict["ctsp"]
         if nest.Rank() == 0:
-            print("Background input is connected")
+            print("Background input connected")
         for i, target_pop in enumerate(self.populations):
             # population specific weights
             w = tools.calc_psc(
@@ -381,7 +382,7 @@ class Network:
         ctsp = self.net_dict["ctsp"]
         probs = self.stim_dict["conn_probs_th"]
         if nest.Rank() == 0:
-            print("Thalamus connection established")
+            print("Thalamic connections established")
         for i, target_pop in enumerate(self.populations):
             if i >= len(probs) or probs[i] == 0.0:
                 continue

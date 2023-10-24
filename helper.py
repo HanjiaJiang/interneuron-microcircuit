@@ -1,4 +1,5 @@
 import os
+import sys
 import copy
 import json
 import numpy as np
@@ -17,21 +18,35 @@ class Helper():
         self.network = network
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
+        # assert
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
+        self.set_model_by_argv()
+        self.set_model()
 
-    def help(self):
+    def set_model_by_argv(self):
+        if len(sys.argv) < 4:
+            return
+        # assert
+        self.use_stp = bool(int(sys.argv[1]))
+        self.thalamus = bool(int(sys.argv[2]))
+        self.ctype_stim = bool(int(sys.argv[3]))
+
+    def set_model(self):
         if self.use_stp:
+            print("Use STP.")
             stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
             stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
             for x in [2, 6, 9, 12]:
                 self.network.net_dict["K_ext"][x] = 2250
         if self.thalamus:
+            print("Use thalamic input.")
             self.stim_dict["thalamic_input"] = True
             self.sim_dict["t_sim"] = 20000.0
             self.network.gs_window = (5000.0, 10000.0)
         if self.ctype_stim:
+            print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(CTYPE_STIM_TARGET)
             self.network.gs_window = (5000.0, 10000.0)
 

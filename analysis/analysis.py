@@ -43,8 +43,11 @@ class Analysis:
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)
         self.ai.calc_ai(start, stop, plot=True)
-        self.th.calc_th(self.stim_dict["times"], plot=True)
-        self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"], plot=True)
+        if self.stim_dict["thalamic_input"] == True:
+            self.th.calc_th(self.stim_dict["times"], plot=True)
+            self.wrap_raster((stop + 400, stop + 600.0))
+        if self.stim_dict["ctype_stims"]["n_repeat"] > 0:
+            self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"], plot=True)
         self.save_results()
         self.make_plots()
 
@@ -71,7 +74,7 @@ class Analysis:
             pname="conn_probs",
             cmap="binary",
             fpath="biology/flg_S1.csv",
-            spath=self.sim_dict["data_path"],
+            spath=self.path,
             cbar_fmt=formatter,
             dpi=600,
             logscale=True
@@ -89,19 +92,27 @@ class Analysis:
             anno_round=1,
             anno_size=3,
             pname="psc_static",
-            spath=self.sim_dict["data_path"],
+            spath=self.path,
             plabel="A",
         )
 
         # STP weight modification (scaling factors)
         if "w_mod_stp" in self.net_dict:
+            w_mod_stp = self.net_dict["w_mod_stp"]
+            w_mod_stp = np.concatenate(
+                (np.array(w_mod_stp),
+                # To be improved
+                np.array([[2.5, 1.43, 1.0, 1.0, 2.5, 1.43, 20.0, 2.5, 1.43, 1.0, 2.5, 1.43, 1.0]]).T),
+                axis=1
+            )
             plots.plotgrid(
-                np.array(self.net_dict["w_mod_stp"]),
-                subtypes,
-                # subtypes + [r"$\mathrm{Exc_{th}}$"],
+                w_mod_stp,
+                # np.array(self.net_dict["w_mod_stp"]),
+                # subtypes,
+                subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 None,  # scaling factor has no unit
-                bounds=(0.1, 20.0),
+                bounds=(1.0, 20.0),
                 anno_exclude=1.0,
                 anno_round=2,
                 anno_size=4,
@@ -109,7 +120,7 @@ class Analysis:
                 figsize=(3.4, 3.4),
                 cmap="Greens",
                 pname="w_mod_stp",
-                spath=self.sim_dict["data_path"],
+                spath=self.path,
                 logscale=True
             )
 
