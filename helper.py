@@ -14,7 +14,7 @@ CTYPE_STIM_N_LEVELS = 4
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
 class Helper():
-    def __init__(self, network, use_stp=False, thalamus=False, ctype_stim=False):
+    def __init__(self, network, use_stp, thalamus, ctype_stim, seed):
         self.network = network
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
@@ -22,16 +22,20 @@ class Helper():
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
+        self.seed = seed
         self.set_model_by_argv()
         self.set_model()
 
     def set_model_by_argv(self):
-        if len(sys.argv) < 4:
+        if len(sys.argv) < 6:
             return
         # assert
         self.use_stp = bool(int(sys.argv[1]))
         self.thalamus = bool(int(sys.argv[2]))
-        self.ctype_stim = bool(int(sys.argv[3]))
+        self.ctype_stim = int(sys.argv[3])
+        self.seed = int(sys.argv[4])
+        self.network.sim_dict["data_path"] = sys.argv[5].split("touched")[0]
+        self.network.data_path = self.network.sim_dict["data_path"]
 
     def set_model(self):
         if self.use_stp:
@@ -45,10 +49,11 @@ class Helper():
             self.stim_dict["thalamic_input"] = True
             self.sim_dict["t_sim"] = 20000.0
             self.network.gs_window = (5000.0, 10000.0)
-        if self.ctype_stim:
+        if self.ctype_stim > 0 and self.ctype_stim <= 7:
             print("Use cell-type-specific stimulation.")
-            self.set_ctype_stim(CTYPE_STIM_TARGET)
+            self.set_ctype_stim(self.ctype_stim)
             self.network.gs_window = (5000.0, 10000.0)
+        self.sim_dict["master_seed"] = self.seed
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
         if CTYPE_STIM_N_REPEAT == 0:

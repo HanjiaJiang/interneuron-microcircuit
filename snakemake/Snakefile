@@ -1,0 +1,33 @@
+# variables: STP,thalamus,ctype_stim,master_seed
+A = [0]
+B = [0]
+C = [0]
+D = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a},{b},{c},{d}.out', a=A, b=B, c=C, d=D)
+    shell:
+        '''
+        mkdir -p result
+        cd ..
+        bash cp2home.sh
+        '''
+
+rule simulate:
+    input: 'scans/{a},{b},{c},{d}/touched'
+    output: 'scans/{a},{b},{c},{d}.out'
+    shell:
+        '''
+        python -W ignore simulate.py {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {input}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=A, b=B, c=C, d=D))
+    shell:
+       '''
+       cat notes.txt
+       '''

@@ -16,14 +16,15 @@ import tools
 SIMULATE = True # (debug)
 USE_STP = True
 THALAMUS = True
-CTYPE_STIM = False
+CTYPE_STIM = 0
+SEED = 55
 
 if __name__ == "__main__":
     # Initialize the network
     network = Network()
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation
-    helper = Helper(network, use_stp=USE_STP, thalamus=THALAMUS, ctype_stim=CTYPE_STIM)
+    helper = Helper(network, USE_STP, THALAMUS, CTYPE_STIM, SEED)
 
     # Save parameters and code actually used (debug)
     tools.save_params(
