@@ -38,7 +38,7 @@ class Helper():
         self.ctype_stim = int(sys.argv[3])
         self.seed = int(sys.argv[4])
         self.network.sim_dict["data_path"] = sys.argv[5].split("touched")[0]
-        self.network.data_path = self.network.sim_dict["data_path"]
+        os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
     def set_model(self):
         if self.use_stp:
@@ -120,10 +120,6 @@ class Helper():
         # save to stim_dict
         self.stim_dict["ctype_stims"] = copy.deepcopy(dict_in)
         self.stim_dict["ctype_stims"]["starts"] = starts_dict
-        # for AC stimulus
-        if dict_in["type"] == "ac":
-            self.stim_dict["ctype_stims"]["ac"]["amplitude"] = amp
-            self.stim_dict["ctype_stims"]["ac"]["frequency"] = freq
 
         # set t_sim and suppress current
         self.sim_dict["t_sim"] += dict_in["n_repeat"] * n_levels * seg

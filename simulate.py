@@ -7,8 +7,6 @@ import numpy as np
 
 from model.network import Network
 from analysis.analysis import Analysis
-# from STP.stp import STP
-# from STP.stpwfit import STPwfit
 from helper import Helper
 import plots
 import tools
@@ -30,9 +28,9 @@ if __name__ == "__main__":
     tools.save_params(
         [network.net_dict, network.sim_dict, network.stim_dict],
         ["net_dict.json", "sim_dict.json", "stim_dict.json"],
-        network.data_path
+        network.sim_dict["data_path"]
     )
-    tools.save_code(network.data_path)
+    tools.save_code(network.sim_dict["data_path"])
 
     # Build the network
     prebuild = time.time()
@@ -50,4 +48,4 @@ if __name__ == "__main__":
     analysis.run(network.gs_window)
 
     # (debug)
-    tools.clean(network.data_path, network.net_dict["rec_dev"])
+    tools.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])

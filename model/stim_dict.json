@@ -16,21 +16,6 @@
         0.49,
         0.0
     ],
-    "PSP_sd": [
-        0.27,
-        0.27,
-        0.0,
-        0.0,
-        0.27,
-        0.27,
-        0.27,
-        0.27,
-        0.27,
-        0.0,
-        0.27,
-        0.27,
-        0.0
-    ],
     "conn_probs_th": [
         0.062,
         0.062,
@@ -94,16 +79,11 @@
     ],
     "weight_distribution": "lognormal",
     "delay_distribution": "lognormal_clipped",
-    "STP": {
-        "enabled": true,
-        "compensate": true
-    },
     "thalamic_homogeneous": {
         "duration": 10.0,
         "rate": 100.0
     },
     "ctype_stims": {
-        "type": "dc",
         "levels": [
             0.0
         ],
@@ -117,11 +97,6 @@
             "0.0": [
                 2000.0
             ]
-        },
-        "ac": {
-            "amplitude": 0.1,
-            "frequency": 100.0,
-            "phase": 0.0
         }
     },
     "thalamic_inhomogeneous": {

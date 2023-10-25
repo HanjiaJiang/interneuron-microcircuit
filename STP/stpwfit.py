@@ -42,7 +42,7 @@ class STPwfit:
         self.network = copy.deepcopy(network)
         self.network.net_dict["stp_dict"] = {}
 
-        self.network.data_path = data_path
+        self.network.sim_dict["data_path"] = data_path
         self.network.sim_dict["data_path"] = data_path
         self.network.sim_dict["t_sim"] = GS_END
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
@@ -55,7 +55,7 @@ class STPwfit:
         tools.save_params(
             [self.net_dict, self.sim_dict, self.stim_dict],
             ["net_dict.json", "sim_dict.json", "stim_dict.json"],
-            self.network.data_path
+            self.network.sim_dict["data_path"]
         )
 
         # Simulate
@@ -63,7 +63,7 @@ class STPwfit:
         self.static_weights = copy.deepcopy(self.network.psc_means[:, :13])
         self.stp_weights = copy.deepcopy(self.static_weights)
         if os.path.isfile(
-            os.path.join(self.network.data_path, "load-spike_recorder.pkl")
+            os.path.join(self.network.sim_dict["data_path"], "load-spike_recorder.pkl")
         ):
             run_sim = False
         else:
@@ -74,7 +74,7 @@ class STPwfit:
         # Analyze
         self.analysis = copy.deepcopy(analysis)
         self.analysis.network = self.network
-        self.analysis.path = self.network.data_path
+        self.analysis.path = self.network.sim_dict["data_path"]
         self.analysis.pdict["suffix"] = "_static"
         self.analysis.pdict["run_sim"] = run_sim
         self.analysis.load()
@@ -100,7 +100,7 @@ class STPwfit:
         )
 
         # Log
-        log_path = os.path.join(self.network.data_path, "STPwfit.log")
+        log_path = os.path.join(self.network.sim_dict["data_path"], "STPwfit.log")
         with open(log_path, "w") as f:
             f.write(self.log)
             f.close()

@@ -347,9 +347,7 @@
     },
     "weight_distribution": "lognormal",
     "delay_distribution": "lognormal_clipped",
-    "stp_dict": {
-        "source": "no-stp"
-    },
+    "stp_dict": {},
     "multisynapse": {
         "exc_scale_factors": [
             0.8881,
@@ -366,12 +364,6 @@
             4.0
         ]
     },
-    "vm_pops": [
-        "L23_Exc",
-        "L23_PV",
-        "L23_SOM",
-        "L23_VIP"
-    ],
     "w_mod_custom": [
         [
             0.5,
