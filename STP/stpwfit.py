@@ -188,7 +188,7 @@ class STPwfit:
         post_idx,
         stat_weight,
         stat_fr,
-        tau_rec_0=1e-10,
+        tau_rec_0=1e-100,
         pre_type="Exc",
         spk_ts=None,
     ):

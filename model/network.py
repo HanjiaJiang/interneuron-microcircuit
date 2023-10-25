@@ -11,11 +11,11 @@ from . import tools
 
 
 class Network:
-    def __init__(self, w_mod_mtx=None, gs_window=(10000.0, 15000.0)):
+    def __init__(self, w_mod_mtx=None, rs_window=(10000.0, 15000.0)):
         self.read_params_from_json()
         self.setup_psp_and_delay()
         self.w_mod_by_key("w_mod_custom")
-        self.gs_window = gs_window
+        self.rs_window = rs_window  # window for resting state analysis
         if nest.Rank() == 0:
             os.system(f"mkdir -p {self.sim_dict['data_path']}")
             print(f"Data will be written to {self.sim_dict['data_path']}")
@@ -48,7 +48,7 @@ class Network:
         n_pops = len(self.net_dict["populations"])
         # PSPs
         psp_means = np.full((n_pops, n_pops), self.net_dict["PSP_E"][0])
-        psp_stds = np.full((n_pops, n_pops), self.net_dict["PSP_E"][1])
+        psp_relative_stds = np.full((n_pops, n_pops), self.net_dict["PSP_E"][1])
         # Delays
         delay_means = np.full((n_pops, n_pops), self.net_dict["delays_E"][0])
         delay_stds = np.full((n_pops, n_pops), self.net_dict["delays_E"][1])
@@ -58,7 +58,7 @@ class Network:
                 psp_means[:, i] *= self.net_dict["g"]
                 delay_means[:, i] = self.net_dict["delays_I"][0]
                 delay_stds[:, i] = self.net_dict["delays_I"][1]
-        self.net_dict.update({"psp_means": psp_means, "psp_stds": psp_stds, "delay_means": delay_means, "delay_stds": delay_stds})
+        self.net_dict.update({"psp_means": psp_means, "psp_relative_stds": psp_relative_stds, "delay_means": delay_means, "delay_stds": delay_stds})
 
     def w_mod_by_key(self, key):
         """Modify weights specified by key."""
@@ -81,9 +81,8 @@ class Network:
             np.random.RandomState(s)
             for s in list(range(master_seed, master_seed + N_tp))
         ]
-        self.sim_resolution = self.sim_dict["sim_resolution"]
         kernel_dict = {
-            "resolution": self.sim_resolution,
+            "resolution": self.sim_dict["sim_resolution"],
             "rng_seed": master_seed,
             "overwrite_files": self.sim_dict["overwrite_files"],
             "print_time": self.sim_dict["print_time"],
@@ -94,10 +93,10 @@ class Network:
         """Create cortical populations."""
         # set intracortical PSCs
         self.psc_means = tools.get_weight_mtx(self.net_dict)
-        self.psc_stds = self.net_dict["psp_stds"]
+        self.psc_relative_stds = self.net_dict["psp_relative_stds"]
         # add spaces for thalamocortical PSCs
         self.psc_means = np.hstack((self.psc_means, np.zeros((len(self.psc_means), 1))))
-        self.psc_stds = np.hstack((self.psc_stds, np.zeros((len(self.psc_stds), 1))))
+        self.psc_relative_stds = np.hstack((self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1))))
         # cell-type-specific parameters
         ctsp = self.net_dict["ctsp"]
         # delete remaining GID file
@@ -136,7 +135,7 @@ class Network:
                 local_nodes,
                 "V_m",
                 self.pyrngs[vp].normal(
-                    self.net_dict["neuron_params"]["V0_mean"], # caution
+                    self.net_dict["neuron_params"]["V0_mean"],
                     self.net_dict["neuron_params"]["V0_sd"],
                     len(local_nodes),
                 ),
@@ -202,14 +201,11 @@ class Network:
         """Create background input to each neuron."""
         if nest.Rank() == 0:
             print("Background input created")
-        if self.net_dict["poisson_input"]:
-            # firing rates
-            rate_ext = np.array(self.net_dict["K_ext"])
-            self.poisson = []
-            for i, target_pop in enumerate(self.populations):
-                poisson = nest.Create("poisson_generator")
-                nest.SetStatus(poisson, {"rate": rate_ext[i]})
-                self.poisson.append(poisson)
+        self.poisson = []
+        for i, target_pop in enumerate(self.populations):
+            poisson = nest.Create("poisson_generator")
+            nest.SetStatus(poisson, {"rate": self.net_dict["K_ext"][i]})
+            self.poisson.append(poisson)
 
     def create_ctype_stim(self):
         """Crate cell-type-specific stimulation."""
@@ -237,7 +233,7 @@ class Network:
                         )
                         nest.Connect(gen, self.populations[k], syn_spec={"weight": w})
 
-    def assign_stp(self, syn_dict, stp_dict, source, target, tau_syn, tau_rec_0=1e-10): # caution
+    def assign_stp(self, syn_dict, stp_dict, source, target, tau_syn, tau_rec_0=1e-100): # caution
         """Assign projection-specific STPs."""
         if isinstance(stp_dict, dict):
             for k1, v1 in stp_dict.items():
@@ -268,7 +264,7 @@ class Network:
                 if p <= 0.0:
                     continue
                 w_mu = self.psc_means[i][j]
-                w_sigma = abs(w_mu * self.psc_stds[i][j])
+                w_sigma = abs(w_mu * self.psc_relative_stds[i][j])
                 d_mu = self.net_dict["delay_means"][i][j]
                 d_sigma = self.net_dict["delay_stds"][i][j]
                 tau_syn = tau_syn_ex if "Exc" in source_name else tau_syn_in
@@ -283,7 +279,7 @@ class Network:
                     * nest.random.lognormal(mean=w_mu_ln, std=w_sigma_ln),
                     "delay": nest.math.redraw(
                         nest.random.lognormal(mean=d_mu_ln, std=d_sigma_ln),
-                        min=self.sim_resolution,
+                        min=nest.resolution,
                         max=np.Inf,
                     ),
                 }
@@ -315,12 +311,12 @@ class Network:
                 self.net_dict["PSP_ext"],
                 ctsp["C_m"][i],
                 ctsp["tau_m"][i],
-                self.net_dict["neuron_params"]["tau_syn_ex"],
+                self.net_dict["neuron_params"]["tau_syn_ex"], # excitatory only
             )
             syn_dict = {
                 "synapse_model": "static_synapse",
                 "weight": w,
-                "delay": self.sim_resolution,
+                "delay": nest.resolution,
             }
             # Connect poisson->parrot
             parrots = nest.Create("parrot_neuron", self.net_dict["N_full"][i])
@@ -334,7 +330,7 @@ class Network:
         ctsp = self.net_dict["ctsp"]
         probs = self.stim_dict["conn_probs_th"]
         tau_syn = self.net_dict["neuron_params"]["tau_syn_ex"]  # excitatory only
-        ratio_psp_sd_mean = (0.13/0.49) # ratio of SD/mean of thalamocortical PSP, from Bruno & Sakmann (2006)
+        ratio_sd_mean = (0.13/0.49) # ratio of SD/mean of thalamocortical PSP, from Bruno & Sakmann (2006)
         if nest.Rank() == 0:
             print("Thalamic input connected")
         for i, target_pop in enumerate(self.populations):
@@ -347,9 +343,8 @@ class Network:
             # Get projection-specific parameters
             C_m, tau_m = ctsp["C_m"][i], ctsp["tau_m"][i]
             w_mu = tools.calc_psc(self.stim_dict["PSP_th"][i], C_m, tau_m, tau_syn)
-            w_sigma = w_mu * ratio_psp_sd_mean
+            w_sigma = w_mu * ratio_sd_mean
             self.psc_means[i, -1] = w_mu  # (for plotting only)
-            self.psc_stds[i, -1] = self.stim_dict["PSP_th"][i]*ratio_psp_sd_mean
             d_mu = self.stim_dict["delay_th"][i]
             d_sigma = self.stim_dict["delay_th_sd"][i]
             # Get STP
@@ -368,7 +363,7 @@ class Network:
                     "weight": nest.random.lognormal(mean=w_mu_ln, std=w_sigma_ln),
                     "delay": nest.math.redraw(
                         nest.random.lognormal(mean=d_mu_ln, std=d_sigma_ln),
-                        min=self.sim_resolution,
+                        min=nest.resolution,
                         max=np.Inf,
                     ),
                 }
@@ -385,7 +380,7 @@ class Network:
                 nest.Connect(target_pop, self.spike_recorder[i])
 
     def simulate(self, t_sim=None):
-        """Simulates the microcircuit."""
+        """Simulates the network."""
         if isinstance(t_sim, float):
             nest.Simulate(t_sim)
         else:

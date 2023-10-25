@@ -51,11 +51,11 @@ class Helper():
             print("Use thalamic input.")
             self.stim_dict["thalamic_input"] = True
             self.sim_dict["t_sim"] = 20000.0
-            self.network.gs_window = (5000.0, 10000.0)
+            self.network.rs_window = (5000.0, 10000.0)
         if self.ctype_stim > 0 and self.ctype_stim <= 7:
             print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(self.ctype_stim)
-            self.network.gs_window = (5000.0, 10000.0)
+            self.network.rs_window = (5000.0, 10000.0)
         self.sim_dict["master_seed"] = self.seed
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):

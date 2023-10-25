@@ -45,7 +45,7 @@ if __name__ == "__main__":
         tools.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
 
     analysis = Analysis(network, run_sim=SIMULATE)
-    analysis.run(network.gs_window)
+    analysis.run(network.rs_window)
 
     # (debug)
     tools.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])

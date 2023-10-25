@@ -251,7 +251,6 @@
         1.0
     ],
     "g": -4,
-    "bg_rate": 1.0,
     "poisson_input": true,
     "delays_E": [
         1.36,
@@ -348,22 +347,6 @@
     "weight_distribution": "lognormal",
     "delay_distribution": "lognormal_clipped",
     "stp_dict": {},
-    "multisynapse": {
-        "exc_scale_factors": [
-            0.8881,
-            0.2625
-        ],
-        "inh_scale_factors": [
-            1.0
-        ],
-        "exc_taus": [
-            1.97,
-            26.0
-        ],
-        "inh_taus": [
-            4.0
-        ]
-    },
     "w_mod_custom": [
         [
             0.5,
@@ -758,7 +741,7 @@
             -2.0
         ]
     ],
-    "psp_stds": [
+    "psp_relative_stds": [
         [
             1.0,
             1.0,
