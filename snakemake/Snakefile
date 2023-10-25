@@ -12,6 +12,7 @@ rule all:
     shell:
         '''
         mkdir -p result
+        python scans.py {input}
         cd ..
         bash cp2home.sh
         '''

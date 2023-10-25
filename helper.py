@@ -8,6 +8,8 @@ from analysis.analysis import Analysis
 from STP.stp import STP
 from STP.stpwfit import STPwfit
 
+MAX_NUM_THREADS = 24
+
 CTYPE_STIM_TARGET = 0
 CTYPE_STIM_N_REPEAT = 4
 CTYPE_STIM_N_LEVELS = 4
@@ -18,6 +20,7 @@ class Helper():
         self.network = network
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
+        self.network.sim_dict['local_num_threads'] = min(os.cpu_count(), MAX_NUM_THREADS)  # n of threads
         # assert
         self.use_stp = use_stp
         self.thalamus = thalamus

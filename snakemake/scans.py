@@ -16,28 +16,25 @@ import plots
 class Scan:
     def __init__(
         self,
-        svar_names=["A", "B", "C", "D"],
-        plot_only=False,
+        svar_names=["STP","thalamus","ctype_stim","master_seed"],
         rdir="result",
         stp=0,
         inputs=None,
     ):
         self.svar_names = svar_names
-        self.debug = ""
         self.results = {}
-        self.plot_only = plot_only
-        self.populations = pd.read_csv("microcircuit/populations_S1.csv")
+        self.populations = pd.read_csv("populations.csv")
         self.rdir = rdir
         self.stp = stp
         self.load_scan_dirs(inputs)
-        self.load_timer()
+#        self.load_timer()
 
     # Load scan directories
     def load_scan_dirs(self, inputs):
         assert isinstance(inputs, list), "inputs is not a list!"
         self.scan_dirs = []
         for input in inputs:
-            self.scan_dirs.append(input.replace(".txt", ""))
+            self.scan_dirs.append(input.replace(".out", ""))
 
     # Load timer data and print statistics
     def load_timer(self):
@@ -54,45 +51,38 @@ class Scan:
         print(self.timers.std())
 
     # Load result data
-    def load(self, svar_strs, fn):
+    def load(self, out_paths, fn):
         # File name
         try:
             key = fn.split(".")[0].split("_")[1]
         except:
             print("load(): File name wrong!")
             return
-        # Load
-        if self.plot_only and os.path.isfile(fn):
-            # Load if already read
-            self.results[key] = pd.read_csv(fn)
-        else:
-            # Read by files
-            self.results[key] = None
-            for svar_str in svar_strs:
-                # Get paths of different result files
-                fpath, read = os.path.join(svar_str.replace(".txt", ""), fn), None
-                # Get values from svar_str
-                svar_values = os.path.basename(svar_str).replace(".txt", "")
-                svar_values = svar_values.split(",")
-                try:
-                    read = pd.read_csv(fpath)
-                    for name, value in zip(svar_names, svar_values):
-                        read[name] = int(value)
-                except:
-                    print("{} reading failed!".format(fpath))
-                    continue
-                # Concatenate
-                if isinstance(self.results[key], pd.DataFrame):
-                    self.results[key] = pd.concat(
-                        [self.results[key], read], ignore_index=True
-                    )
-                else:
-                    self.results[key] = copy.deepcopy(read)
-            # Rename column keys
+        # Load by files
+        self.results[key] = None
+        for out_path in out_paths:
+            # Get paths of different result files
+            result_path, read = os.path.join(out_path.replace(".out", ""), fn), None
+            # Get values from out_path
+            svar_values = os.path.basename(out_path).replace(".out", "")
+            svar_values = svar_values.split(",")
+            read = pd.read_csv(result_path)
+            for name, value in zip(self.svar_names, svar_values):
+                read[name] = int(value)
+            # Concatenate
             if isinstance(self.results[key], pd.DataFrame):
-                self.results[key].to_csv(fn, index=False)
+                self.results[key] = pd.concat(
+                    [self.results[key], read], ignore_index=True
+                )
             else:
-                print("{} reading empty!".format(key))
+                self.results[key] = copy.deepcopy(read)
+            # STP
+            self.stp = int(svar_values[0])
+        # Save all to one .csv file
+        if isinstance(self.results[key], pd.DataFrame):
+            self.results[key].to_csv(fn, index=False)
+        else:
+            print("{} reading empty!".format(key))
 
     def heatmap_rmse(
         self,
@@ -320,9 +310,9 @@ class Scan:
         # Load data
         df = self.results["pop"]
         # Headers for firing rate
-        col_fr = list(filter(lambda k: "ptb_frs-norm_" in k, df.columns))
+        col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df.columns))
         # Headers for stimulation level
-        col_lvl = list(filter(lambda k: "ptb_levels_" in k, df.columns))
+        col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df.columns))
         # Headers for grouping
         groupby_len = min(len(groupby), len(self.svar_names))
         groupby_vars = [self.svar_names[x] for x in groupby[:groupby_len]]
@@ -350,7 +340,7 @@ class Scan:
             # Get target from results
             plabel = ""
             llabel = ""
-            target = int(group["ptb-target"].iloc[0])
+            target = int(group["ctypestim-target"].iloc[0])
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
@@ -475,40 +465,29 @@ class Scan:
 
 if __name__ == "__main__":
     # Prepare
-    stp = int(sys.argv[1])
-    Ks = np.array(sys.argv[2].split(",")).astype(int).tolist()
-    n_thalamic = int(sys.argv[3])
-    tasks = sys.argv[4]
-    rdir = sys.argv[5]  # 'result'
-    plot_only = bool(int(sys.argv[6]))
-    svar_names = sys.argv[7].split(",")  # 'a,b,c,master_seed'
-    inputs = sys.argv[8:]  # 'scans/{a},{b},{c},{d}.txt'
+    inputs = sys.argv[1:]  # 'scans/{a},{b},{c},{d}.out'
 
     # Initialize and load
-    scan = Scan(
-        svar_names=svar_names, plot_only=plot_only, rdir=rdir, stp=stp, inputs=inputs
-    )
+    scan = Scan(inputs=inputs)
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
-    scan.load(inputs, "results_tha-psth.csv")
-    scan.load(inputs, "results_tha-lat.csv")
+#    scan.load(inputs, "results_tha-psth.csv")
+#    scan.load(inputs, "results_tha-lat.csv")
 
     # Copy 5 simulations for reference
     for i in range(5):
-        os.system(f"cp -pr {scan.scan_dirs[i]} {rdir}")
+        os.system(f"cp -pr {scan.scan_dirs[i]} result")
 
     # Ground state
     scan.wrap_fr()
     scan.wrap_ai()
-    if "rmse" in tasks:
-        scan.heatmap_rmse(filter=[0, 1, 2, 4, 5, 6], filteriskeep=True)
+    # if "rmse" in tasks:
+    #     scan.heatmap_rmse(filter=[0, 1, 2, 4, 5, 6], filteriskeep=True)
 
     # Cell-type-specific stimulation
-    if "set_ptb" in svar_names:
-        scan.wrap_ptb(groupby=[0], ylim_dict=None)
+    # scan.wrap_ptb(groupby=[0], ylim_dict=None)
 
     # Thalamic stimulation
-    if n_thalamic > 0:
-        scan.wrap_psth()
-        scan.wrap_latency()
+    # scan.wrap_psth()
+    # scan.wrap_latency()
