@@ -1,6 +1,4 @@
-# Tool functions for network.py
 import os
-import copy
 
 import numpy as np
 
