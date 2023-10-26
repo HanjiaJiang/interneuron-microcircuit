@@ -30,7 +30,7 @@ class STPwfit:
         if os.path.isfile(w_mod_stp_fn) and not DO_WFIT_ANYWAY:
             print("STPwfit: Fitting has been done already.")
             network.net_dict["w_mod_stp"] = np.loadtxt(w_mod_stp_fn, delimiter=",")
-            network.w_mod_by_key("w_mod_stp")
+            network.w_scaling_by_key("w_mod_stp")
             return
         else:
             print(f"STPwfit: Fitting started.")
@@ -90,7 +90,7 @@ class STPwfit:
 
         # Output
         network.net_dict["w_mod_stp"] = self.stp_weights / self.static_weights
-        network.w_mod_by_key("w_mod_stp")
+        network.w_scaling_by_key("w_mod_stp")
         np.savetxt(w_mod_stp_fn, network.net_dict["w_mod_stp"], fmt="%22.20f", delimiter=",")
         np.savetxt(
             w_mod_stp_fn.replace(".csv", "_view.csv"),

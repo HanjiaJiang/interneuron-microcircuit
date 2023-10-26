@@ -1,5 +1,3 @@
-# (caution)
-# Building main model
 import os
 import copy
 import json
@@ -12,10 +10,16 @@ from . import tools
 
 class Network:
     def __init__(self, w_mod_mtx=None, rs_window=(10000.0, 15000.0)):
+        """Initialize the class instance."""
+        # Read network parameters from .json files
         self.read_params_from_json()
-        self.setup_psp_and_delay()
-        self.w_mod_by_key("w_mod_custom")
-        self.rs_window = rs_window  # window for resting state analysis
+        # Set weights and delays for network connections
+        self.set_weight_and_delay()
+        # Set weight scaling specified by key
+        self.w_scaling_by_key("w_mod_custom")
+        # Window for testing state analysis
+        self.rs_window = rs_window
+        # Set data path
         if nest.Rank() == 0:
             os.system(f"mkdir -p {self.sim_dict['data_path']}")
             print(f"Data will be written to {self.sim_dict['data_path']}")
@@ -29,45 +33,53 @@ class Network:
         self.create_ctype_stim()
         self.connect_cortex()
         self.connect_background()
-        if self.stim_dict["thalamic_input"]:
-            self.create_thalamus()
-            self.connect_thalamus()
+        self.create_thalamus()
+        self.connect_thalamus()
         self.connect_rec_devices()
 
     def read_params_from_json(self):
         """Read parameters from .json files"""
+        # Network
         with open("model/net_dict.json", "r") as jf:
             self.net_dict = json.load(jf)
+        # Simulation
         with open("model/sim_dict.json", "r") as jf:
             self.sim_dict = json.load(jf)
+        # Stimulations
         with open("model/stim_dict.json", "r") as jf:
             self.stim_dict = json.load(jf)
 
-    def setup_psp_and_delay(self):
-        """Setup arrays of means and standard deviations of PSP and delays."""
+    def set_weight_and_delay(self):
+        """Set arrays of means and standard deviations of weights and delays."""
         n_pops = len(self.net_dict["populations"])
-        # PSPs
+        # Determine PSPs according to net_dict
         psp_means = np.full((n_pops, n_pops), self.net_dict["PSP_E"][0])
         psp_relative_stds = np.full((n_pops, n_pops), self.net_dict["PSP_E"][1])
-        # Delays
+        # Determine delays according to net_dict
         delay_means = np.full((n_pops, n_pops), self.net_dict["delays_E"][0])
         delay_stds = np.full((n_pops, n_pops), self.net_dict["delays_E"][1])
-        # For inhibitory neurons
+        # Determine inhibitory PSPs according to specified g
         for i, pop_name in enumerate(self.net_dict["populations"]):
             if "Exc" not in pop_name:
                 psp_means[:, i] *= self.net_dict["g"]
                 delay_means[:, i] = self.net_dict["delays_I"][0]
                 delay_stds[:, i] = self.net_dict["delays_I"][1]
         self.net_dict.update({"psp_means": psp_means, "psp_relative_stds": psp_relative_stds, "delay_means": delay_means, "delay_stds": delay_stds})
+        # Calculate PSCs (actual weights in the model) accordingly
+        self.psc_means = tools.get_weight_mtx(self.net_dict)
+        self.psc_relative_stds = self.net_dict["psp_relative_stds"]
+        # Add spaces for thalamocortical PSCs (to be calculated if thalamic input is provided)
+        self.psc_means = np.hstack((self.psc_means, np.zeros((len(self.psc_means), 1))))
+        self.psc_relative_stds = np.hstack((self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1))))
 
-    def w_mod_by_key(self, key):
-        """Modify weights specified by key."""
+    def w_scaling_by_key(self, key):
+        """Scale weights specified by key."""
         if key in self.net_dict:
             w_mod_mtx = np.array(self.net_dict[key])
             if w_mod_mtx.shape == self.net_dict["psp_means"].shape:
                 self.net_dict["psp_means"] *= self.net_dict[key]
                 if nest.Rank() == 0:
-                    print(f"Weight modification: {key}")
+                    print(f"Weight scaling: {key}")
 
     def setup_nest(self):
         """Setup NEST configurations."""
@@ -91,19 +103,13 @@ class Network:
 
     def create_populations(self):
         """Create cortical populations."""
-        # set intracortical PSCs
-        self.psc_means = tools.get_weight_mtx(self.net_dict)
-        self.psc_relative_stds = self.net_dict["psp_relative_stds"]
-        # add spaces for thalamocortical PSCs
-        self.psc_means = np.hstack((self.psc_means, np.zeros((len(self.psc_means), 1))))
-        self.psc_relative_stds = np.hstack((self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1))))
-        # cell-type-specific parameters
+        # Cell-type-specific parameters
         ctsp = self.net_dict["ctsp"]
-        # delete remaining GID file
+        # Delete remaining GID file
         if os.path.isfile(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat")):
             os.remove(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat"))
-        # set populations and save GIDs to GID file
-        self.populations = []  # pointers to populations
+        # Set populations and save GIDs to GID file
+        self.populations = []
         gid_file = open(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat"), "w+")
         for i, name in enumerate(self.net_dict["populations"]):
             population = nest.Create(self.net_dict["neuron_model"], int(self.net_dict["N_full"][i]))
@@ -173,23 +179,18 @@ class Network:
                 print("weight_recorder created")
 
     def create_thalamus(self):
+        """Create thalamic input."""
         if self.stim_dict["thalamic_input"]:
             if nest.Rank() == 0:
                 print("Thalamic input created")
-            self.thalamic_population = nest.Create(
-                "parrot_neuron", self.stim_dict["n_thal"]
-            )
-            for x in range(len(self.stim_dict["times"])):
+            self.thalamic_population = nest.Create("parrot_neuron", self.stim_dict["n_thal"])
+            for i in range(len(self.stim_dict["times"])):
                 generator = nest.Create("inhomogeneous_poisson_generator")
                 nest.SetStatus(
                     generator,
                     {
-                        "rate_times": self.stim_dict["thalamic_inhomogeneous"][
-                            "rate_times"
-                        ][x],
-                        "rate_values": self.stim_dict["thalamic_inhomogeneous"][
-                            "rate_shape"
-                        ][x],
+                        "rate_times": self.stim_dict["thalamic_inhomogeneous"]["rate_times"][i],
+                        "rate_values": self.stim_dict["thalamic_inhomogeneous"]["rate_shape"][i],
                     },
                 )
                 nest.Connect(generator, self.thalamic_population)
@@ -233,7 +234,7 @@ class Network:
                         )
                         nest.Connect(gen, self.populations[k], syn_spec={"weight": w})
 
-    def assign_stp(self, syn_dict, stp_dict, source, target, tau_syn, tau_rec_0=1e-100): # caution
+    def assign_stp(self, syn_dict, stp_dict, source, target, tau_syn, tau_rec_0=1e-100):
         """Assign projection-specific STPs."""
         if isinstance(stp_dict, dict):
             for k1, v1 in stp_dict.items():
@@ -306,7 +307,7 @@ class Network:
         if nest.Rank() == 0:
             print("Background input connected")
         for i, target_pop in enumerate(self.populations):
-            # Get population specific weights
+            # Get population specific weight
             w = tools.calc_psc(
                 self.net_dict["PSP_ext"],
                 ctsp["C_m"][i],
@@ -326,6 +327,8 @@ class Network:
 
     def connect_thalamus(self):
         """Connect the thalamus population to the network."""
+        if not self.stim_dict["thalamic_input"]:
+            return
         # Get cell-type-specific and connectivity parameters
         ctsp = self.net_dict["ctsp"]
         probs = self.stim_dict["conn_probs_th"]
