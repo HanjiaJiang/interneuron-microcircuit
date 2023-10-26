@@ -65,10 +65,12 @@ class Network:
                 delay_means[:, i] = self.net_dict["delays_I"][0]
                 delay_stds[:, i] = self.net_dict["delays_I"][1]
         self.net_dict.update({"psp_means": psp_means, "psp_relative_stds": psp_relative_stds, "delay_means": delay_means, "delay_stds": delay_stds})
-        # Calculate PSCs (actual weights in the model) accordingly
+
+    def get_pscs(self):
+        """Calculate PSCs (actual weights used in the model)."""
         self.psc_means = tools.get_weight_mtx(self.net_dict)
         self.psc_relative_stds = self.net_dict["psp_relative_stds"]
-        # Add spaces for thalamocortical PSCs (to be calculated if thalamic input is provided)
+        # Add space for thalamocortical PSCs (to be calculated if thalamic input is provided)
         self.psc_means = np.hstack((self.psc_means, np.zeros((len(self.psc_means), 1))))
         self.psc_relative_stds = np.hstack((self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1))))
 
@@ -251,6 +253,8 @@ class Network:
         "Create intracortical connections."
         if nest.Rank() == 0:
             print("Intracortical connections created")
+        # Calculate PSCs according to PSPs and cell-type-specific parameters
+        self.get_pscs()
         # Get synaptic time constants (same across populations)
         tau_syn_ex = self.net_dict["neuron_params"]["tau_syn_ex"]
         tau_syn_in = self.net_dict["neuron_params"]["tau_syn_in"]
