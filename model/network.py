@@ -223,6 +223,8 @@ class Network:
             for i, level in enumerate(ctype_stim_dict["levels"]):
                 if nest.Rank() == 0:
                     print(f"cell-type-specific stimulation: {level:.0f} spikes/s, {ctype_stim_dict['starts'][str(level)]}")
+                if level == 0:
+                    continue
                 for j, start in enumerate(ctype_stim_dict["starts"][str(level)]):
                     params = {"start": start, "stop": start + duration, "rate": level}
                     gen = nest.Create("poisson_generator", params=params)

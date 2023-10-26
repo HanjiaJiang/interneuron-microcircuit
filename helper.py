@@ -10,9 +10,8 @@ from STP.stpwfit import STPwfit
 
 MAX_NUM_THREADS = 24
 
-CTYPE_STIM_TARGET = 0
-CTYPE_STIM_N_REPEAT = 4
-CTYPE_STIM_N_LEVELS = 4
+CTYPE_STIM_N_REPEAT = 20
+CTYPE_STIM_N_LEVELS = 8
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
 class Helper():
@@ -52,8 +51,9 @@ class Helper():
             self.stim_dict["thalamic_input"] = True
             self.sim_dict["t_sim"] = 20000.0
             self.network.rs_window = (5000.0, 10000.0)
-        if self.ctype_stim > 0 and self.ctype_stim <= 7:
+        if self.ctype_stim >= 0 and self.ctype_stim < 7:
             print("Use cell-type-specific stimulation.")
+            self.sim_dict["t_sim"] = 10000.0
             self.set_ctype_stim(self.ctype_stim)
             self.network.rs_window = (5000.0, 10000.0)
         self.sim_dict["master_seed"] = self.seed

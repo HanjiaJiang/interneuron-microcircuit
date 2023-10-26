@@ -299,14 +299,7 @@ class Scan:
         plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
-    def wrap_ptb(
-        self,
-        groupby=[0],
-        cross_dict=None,
-        assign=(None, None),
-        cross_var=None,
-        ylim_dict=None,
-    ):
+    def wrap_ptb(self, groupby=[2]):
         # Load data
         df = self.results["pop"]
         # Headers for firing rate
@@ -316,69 +309,54 @@ class Scan:
         # Headers for grouping
         groupby_len = min(len(groupby), len(self.svar_names))
         groupby_vars = [self.svar_names[x] for x in groupby[:groupby_len]]
-
-        # Filter
-        def take_median(df_in, crossed):
-            median = np.median(list(set(df_in[crossed].values)))
-            return df_in[df_in[crossed] == median]
-
         # Loop groups and plot
         for groupby_levels, group in df.groupby(groupby_vars):
             # X values: levels
             xlevels = group[col_lvl].iloc[0].values
             # Y values:
-            ## By assignment
-            if isinstance(assign[0], int) and isinstance(assign[1], int):
-                main = group[group[self.svar_names[assign[0]]] == assign[1]]
-            ## Median of "crossed"
-            elif isinstance(cross_var, int):
-                main = take_median(group, self.svar_names[cross_var])
-            ## Just mean, no further filter
-            else:
-                main = group
-            main_in = main.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+            y_data_in = group.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
             # Get target from results
-            plabel = ""
-            llabel = ""
+            plot_label = ""
+            layer_label = ""
             target = int(group["ctypestim-target"].iloc[0])
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
             else:
                 poi = [4, 5, 6]
-            main_in = main_in[poi]
-            # Shade between max and min values
+            y_data_in = y_data_in[poi]
+            # Shaded area for standard deviation
             stds = group.groupby(["pop_idx"]).std().reset_index()[col_fr].values
             stds = stds[poi]
-            maxs = main_in + stds
-            mins = main_in - stds
+            y_maxs = y_data_in + stds
+            y_mins = y_data_in - stds
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
             # Labels
             if target == 0:
-                plabel = "A" if self.stp == 0 else "B"
-                llabel = "L2/3"
+                plot_label = "A" if self.stp == 0 else "B"
+                layer_label = "L2/3"
             if target == 4:
-                llabel = "L4"
+                layer_label = "L4"
             target_in = poi.index(target)
             # Plot
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = self.get_suffix_from_vars(groupby_vars, groupby_levels) + stp_str
             self.plotptb(
                 xlevels,
-                main_in,
+                y_data_in,
                 target_in,
                 ctypes,
                 colors,
-                frs_max=maxs,
-                frs_min=mins,
+                frs_max=y_maxs,
+                frs_min=y_mins,
                 suffix=suffix,
-                plabel=plabel,
-                llabel=llabel,
+                plabel=plot_label,
+                llabel=layer_label,
             )
         # Calculate changes from basline
-        df = pd.read_csv("results_pop.csv")
+        # df = pd.read_csv("results_pop.csv")
         cols = []
         for col in df.columns:
             if "ctypestim_frs-norm" in col:
@@ -494,7 +472,7 @@ if __name__ == "__main__":
 
     # Cell-type-specific stimulation
     try:
-        scan.wrap_ptb(groupby=[0], ylim_dict=None)
+        scan.wrap_ptb()
     except:
         print("No cell-type-specific stimulation data.")
 

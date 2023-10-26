@@ -14,7 +14,7 @@ env=py38
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate ${env}
 
-cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py .
+cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py ../*.csv .
 mkdir -p out
 
 snakemake --unlock
