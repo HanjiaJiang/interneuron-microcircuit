@@ -67,7 +67,7 @@ class Network:
         self.net_dict.update({"psp_means": psp_means, "psp_relative_stds": psp_relative_stds, "delay_means": delay_means, "delay_stds": delay_stds})
 
     def get_pscs(self):
-        """Calculate PSCs (actual weights used in the model)."""
+        """Calculate PSCs (actual weights used in the model) according to PSPs and cell-type-specific parameters."""
         self.psc_means = tools.get_weight_mtx(self.net_dict)
         self.psc_relative_stds = self.net_dict["psp_relative_stds"]
         # Add space for thalamocortical PSCs (to be calculated if thalamic input is provided)

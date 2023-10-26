@@ -5,6 +5,7 @@ import copy
 import numpy as np
 
 def get_lognormal(mu_in, sigma_in):
+    """Calculate the mean and standard deviation of the underlying normal distribution of a lognormal distribution."""
     # var_out, mu_out: variance and mean of the underlying normal distribution
     var_out = np.log((mu_in**2 + sigma_in**2) / mu_in**2)
     mu_out = np.log(abs(mu_in)) - var_out / 2.0
@@ -12,6 +13,7 @@ def get_lognormal(mu_in, sigma_in):
 
 
 def calc_psc(psp_val, C_m, tau_m, tau_syn):
+    """Calculate PSC according to given PSP and membrane parameters."""
     if tau_m == tau_syn:
         PSC_right = calc_psc(psp_val, C_m, tau_m + 1e-8, tau_syn)
         PSC_left = calc_psc(psp_val, C_m, tau_m - 1e-8, tau_syn)
@@ -33,8 +35,8 @@ def calc_psc(psp_val, C_m, tau_m, tau_syn):
 
 
 def get_weight_mtx(net_dict, lyr_spe=False):
+    """Get the weights (PSCs) of the whole connectivity matrix."""
     ctsp = net_dict["ctsp"]
-    # ctsp_scr = ctsp['source']
     mtx_shape = (len(net_dict["populations"]), len(net_dict["populations"]))
     pscs, taus = np.zeros(mtx_shape), np.zeros(mtx_shape)
     for i, trg in enumerate(net_dict["populations"]):  # post
@@ -45,6 +47,5 @@ def get_weight_mtx(net_dict, lyr_spe=False):
             else:
                 tau_syn = net_dict["neuron_params"]["tau_syn_in"]
             pscs[i, j] = calc_psc(psp, ctsp["C_m"][i], ctsp["tau_m"][i], tau_syn)
-            # pscs[i, j] = calc_psc(psp, ctsp[ctsp_scr]['C_m'][i], ctsp[ctsp_scr]['tau_m'][i], tau_syn)
-            taus[i, j] = tau_syn  # verify
+            taus[i, j] = tau_syn
     return pscs
