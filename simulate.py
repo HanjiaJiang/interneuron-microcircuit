@@ -41,7 +41,7 @@ if __name__ == "__main__":
         network.simulate()
         postsim = time.time()
         # Save real time factor
-        spath = os.path.join(network.sim_dict["data_path"], "rtf.csv")
+        spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
         tools.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
 
     analysis = Analysis(network, run_sim=SIMULATE)

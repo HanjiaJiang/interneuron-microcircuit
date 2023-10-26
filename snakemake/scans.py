@@ -27,7 +27,7 @@ class Scan:
         self.rdir = rdir
         self.stp = stp
         self.load_scan_dirs(inputs)
-#        self.load_timer()
+        self.load_timer()
 
     # Load scan directories
     def load_scan_dirs(self, inputs):
@@ -362,11 +362,6 @@ class Scan:
             if target == 4:
                 llabel = "L4"
             target_in = poi.index(target)
-            # Get ylims
-            #            try:
-            #                ylims = ylim_dict[str(target_in)]
-            #            except:
-            #                ylims = (None, None)
             # Plot
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = self.get_suffix_from_vars(groupby_vars, groupby_levels) + stp_str
@@ -382,6 +377,21 @@ class Scan:
                 plabel=plabel,
                 llabel=llabel,
             )
+        # Calculate changes from basline
+        df = pd.read_csv("results_pop.csv")
+        cols = []
+        for col in df.columns:
+            if "ctypestim_frs-norm" in col:
+                cols.append(col)
+        df_mean = (
+            df[["ctypestim-target", "populations"] + cols]
+            .groupby(["ctypestim-target", "populations"])
+            .mean()
+            .reset_index()
+        )
+        df_mean[cols] -= 1.0
+        df_mean[cols] *= 100.0
+        df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
 
     def wrap_psth(self, groupby=[0, 1, 2]):
         # Load data
@@ -391,8 +401,8 @@ class Scan:
         cols_ctype = ["Exc", "PV", "SOM", "VIP"]
         colors = self.populations["colors"].values.tolist()
         lyrs = self.populations["layer_idx"].values.tolist()
-        tfl = pd.read_csv("microcircuit/thalamic/cortex/data_cortex-layer_manual.csv")
-        tfg = pd.read_csv("microcircuit/thalamic/cortex/data_cortex-grand_manual.csv")
+        tfl = pd.read_csv("biology/data_cortex-layer_manual.csv")
+        tfg = pd.read_csv("biology/data_cortex-grand_manual.csv")
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
         for levels, group in df.groupby(groupby):
@@ -447,12 +457,11 @@ class Scan:
                 ylims=(0.0, 0.2),
                 plabel=plabel,
             )
-        # Report peak gap of sim. vs. exp.
-        df_peak = self.results["pop"]
-        df_peak_mean = df_peak.groupby(["populations"]).mean().reset_index()
-        df_peak_std = df_peak.groupby(["populations"]).std().reset_index()
-        print(df_peak_mean)
-        print(df_peak_std)
+        # Calculate peak gaps
+        df = pd.read_csv("results_pop.csv")
+        df_peak_gap = df[["populations", "th-latency_peak_gap"]]
+        df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
+        df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
     def get_suffix_from_vars(self, vars, levels):
         return (
@@ -472,8 +481,6 @@ if __name__ == "__main__":
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
-#    scan.load(inputs, "results_tha-psth.csv")
-#    scan.load(inputs, "results_tha-lat.csv")
 
     # Copy 5 simulations for reference
     for i in range(5):
@@ -486,8 +493,16 @@ if __name__ == "__main__":
     #     scan.heatmap_rmse(filter=[0, 1, 2, 4, 5, 6], filteriskeep=True)
 
     # Cell-type-specific stimulation
-    # scan.wrap_ptb(groupby=[0], ylim_dict=None)
+    try:
+        scan.wrap_ptb(groupby=[0], ylim_dict=None)
+    except:
+        print("No cell-type-specific stimulation data.")
 
     # Thalamic stimulation
-    # scan.wrap_psth()
-    # scan.wrap_latency()
+    try:
+        scan.load(inputs, "results_tha-psth.csv")
+        scan.load(inputs, "results_tha-lat.csv")
+        scan.wrap_psth()
+        scan.wrap_latency()
+    except:
+        print("No thalamic stimulation data.")
