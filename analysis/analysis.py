@@ -1,3 +1,4 @@
+# To-do: use certain random seed for sampling!
 import os
 import copy
 import time

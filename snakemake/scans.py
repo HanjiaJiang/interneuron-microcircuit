@@ -223,7 +223,7 @@ class Scan:
             suffix=suffix_ai,
         )
 
-    def plotptb(
+    def plotctypestim(
         self,
         xs,
         frs,
@@ -274,7 +274,7 @@ class Scan:
             for i, (fmax, fmin) in enumerate(zip(frs_max, frs_min)):
                 ax.fill_between(xs, fmax, fmin, color=colors[i], alpha=0.2, linewidth=0)
         except:
-            print("plotptb(): fill_between() failed")
+            print("plotctypestim(): fill_between() failed")
         # Add legend
         ax.set_xlabel(
             "$r_\mathrm{stim}$" + f" on {ctypes[target]}\n(spikes/s)",
@@ -294,12 +294,12 @@ class Scan:
         plt.figtext(0.0, 0.6, llabel, ha="left", fontsize=7)
         # Tweak axes positions
         ax.set_position([0.44, 0.2, 0.5, 0.75])
-        pname = os.path.join(self.rdir, "ptb{}".format(suffix))
+        pname = os.path.join(self.rdir, f"{suffix}")
         # Save
         plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
-    def wrap_ptb(self, groupby=[2]):
+    def wrap_ctypestim(self, groupby=[2]):
         # Load data
         df = self.results["pop"]
         # Headers for firing rate
@@ -343,7 +343,7 @@ class Scan:
             # Plot
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = self.get_suffix_from_vars(groupby_vars, groupby_levels) + stp_str
-            self.plotptb(
+            self.plotctypestim(
                 xlevels,
                 y_data_in,
                 target_in,
@@ -472,7 +472,7 @@ if __name__ == "__main__":
 
     # Cell-type-specific stimulation
     try:
-        scan.wrap_ptb()
+        scan.wrap_ctypestim()
     except:
         print("No cell-type-specific stimulation data.")
 

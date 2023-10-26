@@ -30,16 +30,15 @@ rm $sdir/th-tmp*.png
 
 # Cell-type-specific stimulation
 # L2/3
-convert ptb_set_ptb_0_static.png ptb_set_ptb_1_static.png ptb_set_ptb_2_static.png ptb_set_ptb_3_static.png +append $sdir/ptb-L23-static.png
-convert ptb_set_ptb_0_stp.png ptb_set_ptb_1_stp.png ptb_set_ptb_2_stp.png ptb_set_ptb_3_stp.png +append $sdir/ptb-L23-stp.png
+convert ctypestim_0_static.png ctypestim_1_static.png ctypestim_2_static.png ctypestim_3_static.png +append $sdir/ctypestim-L23-static.png
+convert ctypestim_0_stp.png ctypestim_1_stp.png ctypestim_2_stp.png ctypestim_3_stp.png +append $sdir/ctypestim-L23-stp.png
 # L4
-convert ptb_set_ptb_4_static.png ptb_set_ptb_5_static.png ptb_set_ptb_6_static.png +append $sdir/ptb-L4-static.png
-convert ptb_set_ptb_4_stp.png ptb_set_ptb_5_stp.png ptb_set_ptb_6_stp.png +append $sdir/ptb-L4-stp.png
+convert ctypestim_4_static.png ctypestim_5_static.png ctypestim_6_static.png +append $sdir/ctypestim-L4-static.png
+convert ctypestim_4_stp.png ctypestim_5_stp.png ctypestim_6_stp.png +append $sdir/ctypestim-L4-stp.png
 # combined
-convert $sdir/ptb-L23-static.png $sdir/ptb-L4-static.png -append $sdir/ptb-static.png
-convert $sdir/ptb-L23-stp.png $sdir/ptb-L4-stp.png -append $sdir/ptb-stp.png
-rm $sdir/ptb-L23-static.png $sdir/ptb-L23-stp.png $sdir/ptb-L4-static.png $sdir/ptb-L4-stp.png
+convert $sdir/ctypestim-L23-static.png $sdir/ctypestim-L4-static.png -append $sdir/ctypestim-static.png
+convert $sdir/ctypestim-L23-stp.png $sdir/ctypestim-L4-stp.png -append $sdir/ctypestim-stp.png
+rm $sdir/ctypestim-L23-static.png $sdir/ctypestim-L23-stp.png $sdir/ctypestim-L4-static.png $sdir/ctypestim-L4-stp.png
 
 # Cell-type-specific stimulation (L4 SOM)
-convert ptb_set_ptb_6_static_original.png ptb_set_ptb_6_static_adjusted.png +append $sdir/L4_SOM.png
-
+convert ctypestim_6_static_original.png ctypestim_6_static_adjusted.png +append $sdir/L4_SOM.png
