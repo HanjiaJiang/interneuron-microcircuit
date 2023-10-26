@@ -15,4 +15,8 @@ ssh -J $proxy $host "mkdir -p ${dest}"
 
 rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" *.sh *.py *.csv model analysis biology STP snakemake $host:$dest
 
+rsync -auv -e "ssh -A -J ${proxy}" biology/*.png $host:$dest/biology
+
+rsync -auv -e "ssh -A -J ${proxy}" STP/*.png $host:$dest/STP
+
 echo "done!"
