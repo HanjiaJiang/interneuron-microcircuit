@@ -58,7 +58,7 @@ class CtypeStim:
             )
             g = sns.lineplot(data=tmp_df)
             g.set(ylim=ylims)
-            plt.savefig(os.path.join(self.main.path, "ctypestim.png"))
+            plt.savefig(os.path.join(self.main.path, "ctypestim.tif"))
             plt.close()
 
         # save data for scan analysis

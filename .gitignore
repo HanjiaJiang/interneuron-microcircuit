@@ -3,5 +3,6 @@ backup/
 __pycache__/
 .snakemake/
 *.png
+*.tif
 *.json
 .~*

@@ -1,4 +1,4 @@
-# Plot functions
+# caution: colors
 import os
 import sys
 import copy
@@ -75,7 +75,7 @@ def plotthlatency(
     plt.tight_layout()
     pname = os.path.join(spath, "th-latency" + suffix)
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".tif", dpi=300)
     plt.close()
 
 
@@ -159,7 +159,7 @@ def plotpsthlayer(
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
     plt.tight_layout()
     pname = os.path.join(spath, "psth{}".format(suffix))
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".tif", dpi=300)
     plt.close()
 
 
@@ -203,7 +203,7 @@ def plotpsthgrand(
     plt.legend(fontsize="xx-small", frameon=False)
     plt.tight_layout()
     pname = os.path.join(spath, "psth_grand{}".format(suffix))
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".tif", dpi=300)
     plt.close()
 
 
@@ -411,7 +411,7 @@ def plotgrid(
     if tight:
         plt.tight_layout(pad=0.2)
     plt.figtext(0.0, 0.95, plabel, ha="left", va="top")
-    plt.savefig(pname + ".png", dpi=dpi)
+    plt.savefig(pname + ".tif", dpi=dpi)
     plt.close()
 
 
@@ -496,7 +496,7 @@ def plotfr(
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr{}".format(suffix))
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".tif", dpi=300)
     plt.close()
 
 
@@ -547,5 +547,5 @@ def plotai(
     ax.spines["top"].set_visible(False)
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "{}{}".format(subject, suffix))
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".tif", dpi=300)
     plt.close()

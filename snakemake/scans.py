@@ -151,7 +151,7 @@ class Scan:
             self.rdir, "RMSE-by-{}_{}{}".format(by, dstr.replace("_", ""), fstr)
         )
         # plt.savefig(pname + '.svg')
-        plt.savefig(pname + ".png")
+        plt.savefig(pname + ".tif")
         plt.close()
         df_csv.to_csv(
             os.path.join(
@@ -296,7 +296,7 @@ class Scan:
         ax.set_position([0.44, 0.2, 0.5, 0.75])
         pname = os.path.join(self.rdir, f"{suffix}")
         # Save
-        plt.savefig(pname + ".png", dpi=300)
+        plt.savefig(pname + ".tif", dpi=300)
         plt.close()
 
     def wrap_ctypestim(self, groupby=[2]):
@@ -443,8 +443,7 @@ class Scan:
 
     def get_suffix_from_vars(self, vars, levels):
         return (
-            "_"
-            + str(vars).replace(" ", "").replace("['", "").replace("']", "")
+            str(vars).replace(" ", "").replace("['", "").replace("']", "")
             + "_"
             + str(levels).replace(" ", "")
         )

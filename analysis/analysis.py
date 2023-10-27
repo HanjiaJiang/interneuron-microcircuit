@@ -30,7 +30,7 @@ class Analysis:
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict
         self.stim_dict = network.stim_dict
-        if "E" in self.net_dict["stp_dict"]:
+        if len(self.net_dict["stp_dict"]) > 0:
             self.has_stp = True
         else:
             self.has_stp = False
@@ -82,20 +82,21 @@ class Analysis:
         )
 
         # PSC
-        weight_grid = copy.deepcopy(self.network.psc_means)
-        weight_grid[prob_grid==0.0] = 0.0
-        plots.plotgrid(
-            weight_grid,
-            subtypes + [r"$\mathrm{Exc_{th}}$"],
-            subtypes[::-1],
-            "PSC (pA)",
-            bounds=(-500.0, 500),
-            anno_round=1,
-            anno_size=3,
-            pname="psc_static",
-            spath=self.path,
-            plabel="A",
-        )
+        if not self.has_stp:
+            weight_grid = copy.deepcopy(self.network.psc_means)
+            weight_grid[prob_grid==0.0] = 0.0
+            plots.plotgrid(
+                weight_grid,
+                subtypes + [r"$\mathrm{Exc_{th}}$"],
+                subtypes[::-1],
+                "PSC (pA)",
+                bounds=(-500.0, 500),
+                anno_round=1,
+                anno_size=3,
+                pname="psc_static",
+                spath=self.path,
+                plabel="A",
+            )
 
         # STP weight modification (scaling factors)
         if "w_mod_stp" in self.net_dict:
@@ -230,16 +231,14 @@ class Analysis:
         self.rdict["results_pop"] = df_pop
         if plot:
             df_tmp = self.rdict["results_pop"]
-            ftag = "A2" if "no-stp" in self.net_dict["stp_dict"].values() else "B2"
-            suffix = (
-                "_static" if "no-stp" in self.net_dict["stp_dict"].values() else "_stp"
-            )
+            ftag = "B2" if self.has_stp else "A2"
+            suffix = "_stp" if self.has_stp else "_static"
             plots.plotfr(
                 df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
             )
 
     def wrap_raster(self, bounds):
-        ftag = "A1" if "no-stp" in self.net_dict["stp_dict"].values() else "B1"
+        ftag = "A1" if len(self.net_dict["stp_dict"]) == 0 else "B1"
         self.plotraster(
             self.get_data(bounds[0], bounds[1]),
             self.pdict["gids"],
@@ -283,7 +282,7 @@ class Analysis:
             pname += "_stp"
         else:
             pname += "_static"
-        plt.savefig(pname + ".png", dpi=300)
+        plt.savefig(pname + ".tif", dpi=300)
         plt.close()
 
     def save_results(self):

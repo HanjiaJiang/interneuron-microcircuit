@@ -189,12 +189,8 @@ class AI:
 
         # Plot
         if plot:
-            ftag = "A3" if "no-stp" in self.main.net_dict["stp_dict"].values() else "B3"
-            suffix = (
-                "_static"
-                if "no-stp" in self.main.net_dict["stp_dict"].values()
-                else "_stp"
-            )
+            ftag = "B3" if self.main.has_stp else "A3"
+            suffix = "_stp" if self.main.has_stp else "_static"
             plots.plotai(
                 corr_mu,
                 corr_se,
@@ -204,7 +200,7 @@ class AI:
                 ftag=ftag,
                 suffix=suffix,
             )
-            ftag = "A4" if "no-stp" in self.main.net_dict["stp_dict"].values() else "B4"
+            ftag = "B4" if self.main.has_stp else "A4"
             plots.plotai(
                 cv_mu,
                 cv_se,
