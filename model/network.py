@@ -152,7 +152,6 @@ class Network:
     def create_rec_devices(self):
         """Create recording devices."""
         self.spike_recorder = []
-        self.voltmeter = []
         for i, pop in enumerate(self.populations):
             if "spike_recorder" in self.net_dict["rec_dev"]:
                 recdict = {
@@ -162,12 +161,6 @@ class Network:
                 self.spike_recorder.append(
                     nest.Create("spike_recorder", params=recdict)
                 )
-            if "voltmeter" in self.net_dict["rec_dev"]:
-                recdictv = {
-                    "record_to": "ascii",
-                    "label": os.path.join(self.sim_dict["data_path"], "voltmeter"),
-                }
-                self.voltmeter.append(nest.Create("voltmeter", params=recdictv))
         if "weight_recorder" in self.net_dict["rec_dev"]:
             self.copysynapses = []
             wrdict = {
@@ -383,7 +376,7 @@ class Network:
     def connect_rec_devices(self):
         """Connect recording devices to the network."""
         if nest.Rank() == 0:
-            print("Spike recorders connected")
+            print("spike_recorder connected")
         for i, target_pop in enumerate(self.populations):
             if "spike_recorder" in self.net_dict["rec_dev"]:
                 nest.Connect(target_pop, self.spike_recorder[i])

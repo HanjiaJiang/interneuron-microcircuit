@@ -15,8 +15,9 @@ CTYPE_STIM_N_LEVELS = 8
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
 class Helper():
-    def __init__(self, network, use_stp, thalamus, ctype_stim, seed):
+    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record):
         self.network = network
+        self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
         self.network.sim_dict['local_num_threads'] = min(os.cpu_count(), MAX_NUM_THREADS)  # n of threads
@@ -25,18 +26,20 @@ class Helper():
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
         self.seed = seed
+        self.weight_record = weight_record
         self.set_model_by_argv()
         self.set_model()
 
     def set_model_by_argv(self):
-        if len(sys.argv) < 6:
+        if len(sys.argv) < 7:
             return
         # assert
         self.use_stp = bool(int(sys.argv[1]))
         self.thalamus = bool(int(sys.argv[2]))
         self.ctype_stim = int(sys.argv[3])
         self.seed = int(sys.argv[4])
-        self.network.sim_dict["data_path"] = sys.argv[5].split("touched")[0]
+        self.weight_record = bool(int(sys.argv[5]))
+        self.network.sim_dict["data_path"] = sys.argv[6].split("touched")[0]
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
     def set_model(self):
@@ -51,12 +54,25 @@ class Helper():
             self.stim_dict["thalamic_input"] = True
             self.sim_dict["t_sim"] = 20000.0
             self.network.rs_window = (5000.0, 10000.0)
-        if self.ctype_stim >= 0 and self.ctype_stim < 7:
+        if self.ctype_stim >= 0:
             print("Use cell-type-specific stimulation.")
             self.sim_dict["t_sim"] = 10000.0
-            self.set_ctype_stim(self.ctype_stim)
+            if self.ctype_stim < 7:
+                self.set_ctype_stim(self.ctype_stim)
+            # For L4 SOM test
+            elif self.ctype_stim > 100:
+                # Code 102: Half the L4_SOM=>L4_PV probability
+                if self.ctype_stim == 102:
+                    pre_index = self.net_dict["populations"].index("L4_SOM")
+                    post_index = self.net_dict["populations"].index("L4_PV")
+                    self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
+                self.set_ctype_stim(6)
+            else:
+                raise ValueError("Cell-type-specific stimulation code must be 0--6, 101, or 102")
             self.network.rs_window = (5000.0, 10000.0)
         self.sim_dict["master_seed"] = self.seed
+        if self.weight_record:
+            self.net_dict["rec_dev"] += ['weight_recorder']
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
         if CTYPE_STIM_N_REPEAT == 0:

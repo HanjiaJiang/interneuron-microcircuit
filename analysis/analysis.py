@@ -51,6 +51,7 @@ class Analysis:
             self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"], plot=True)
         self.save_results()
         self.make_plots()
+        self.calc_stp_steady_weight()
 
     def make_plots(self):
         subtypes = self.populations["subtype"].values.tolist()
@@ -354,7 +355,6 @@ class Analysis:
         # population: 0~12
         df_columns = {
             "spike_recorder": ["id", "time", "population", "layer_idx"],
-            "voltmeter": ["id", "time", "Vm", "population", "layer_idx"],
             "weight_recorder": [
                 "sender",
                 "time_ms",
@@ -416,8 +416,8 @@ class Analysis:
         print("load_data() running time = {:.3f} s".format(time.time() - t0))
 
     def calc_stp_steady_weight(self):
-        if not self.net_dict["stp_dict"] or "weight_recorder" not in self.df:
-            print("No STP steady weights to report!")
+        if len(self.net_dict["stp_dict"]) == 0 or "weight_recorder" not in self.df:
+            print("No STP steady weights to report.")
             return
         # get data from self.df
         df = self.df["weight_recorder"]

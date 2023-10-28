@@ -14,18 +14,12 @@ import plots
 
 
 class Scan:
-    def __init__(
-        self,
-        svar_names=["STP","thalamus","ctype_stim","master_seed"],
-        rdir="result",
-        stp=0,
-        inputs=None,
-    ):
-        self.svar_names = svar_names
+    def __init__(self, inputs=None):
+        self.svar_names = ["STP","thalamus","ctype_stim","master_seed"]
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
-        self.rdir = rdir
-        self.stp = stp
+        self.rdir = "result"
+        self.stp = 0
         self.load_scan_dirs(inputs)
         self.load_timer()
 
@@ -77,7 +71,8 @@ class Scan:
             else:
                 self.results[key] = copy.deepcopy(read)
             # STP
-            self.stp = int(svar_values[0])
+            if self.stp == 0:
+                self.stp = int(svar_values[0])
         # Save all to one .csv file
         if isinstance(self.results[key], pd.DataFrame):
             self.results[key].to_csv(fn, index=False)
@@ -150,7 +145,6 @@ class Scan:
         pname = os.path.join(
             self.rdir, "RMSE-by-{}_{}{}".format(by, dstr.replace("_", ""), fstr)
         )
-        # plt.savefig(pname + '.svg')
         plt.savefig(pname + ".tif")
         plt.close()
         df_csv.to_csv(
@@ -238,6 +232,7 @@ class Scan:
         normline=False,
         plabel="",
         llabel="",
+        legend=False
     ):
         # Data: x is dimension 0
         if len(frs) != len(xs) and len(frs[0]) == len(xs):
@@ -283,7 +278,7 @@ class Scan:
         )
         ax.set_ylabel("$r_\mathrm{norm}$", fontsize=6, labelpad=0)
         ax.set_ylim(ylims)
-        if plabel != "":
+        if legend:
             plt.legend(frameon=False, fontsize=5, loc="upper left")
         else:
             plt.legend().set_visible(False)
@@ -315,17 +310,22 @@ class Scan:
             xlevels = group[col_lvl].iloc[0].values
             # Y values:
             y_data_in = group.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+            # L4 SOM test code
+            l4_test_code = int(group["ctype_stim"].iloc[0])
             # Get target from results
-            plot_label = ""
-            layer_label = ""
             target = int(group["ctypestim-target"].iloc[0])
+            # Settings and labeling
+            legend = True if target == 0 else False
+            plot_label, layer_label = "", ""
+            normline = False
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
             else:
                 poi = [4, 5, 6]
             y_data_in = y_data_in[poi]
-            # Shaded area for standard deviation
+            target_in = poi.index(target)
+            # Standard deviation (shaded area)
             stds = group.groupby(["pop_idx"]).std().reset_index()[col_fr].values
             stds = stds[poi]
             y_maxs = y_data_in + stds
@@ -333,16 +333,21 @@ class Scan:
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
-            # Labels
+            # Tweak labeling
             if target == 0:
                 plot_label = "A" if self.stp == 0 else "B"
                 layer_label = "L2/3"
-            if target == 4:
+            elif target == 4:
                 layer_label = "L4"
-            target_in = poi.index(target)
-            # Plot
             stp_str = "_static" if self.stp == 0 else "_stp"
-            suffix = self.get_suffix_from_vars(groupby_vars, groupby_levels) + stp_str
+            suffix = f"ctype_stim_{target}" + stp_str
+            # L4 SOM test settings
+            if l4_test_code > 100:
+                normline = True
+                suffix += f"_adjust={l4_test_code-101}"
+                if l4_test_code == 101:
+                    legend = True
+            # Make plot
             self.plotctypestim(
                 xlevels,
                 y_data_in,
@@ -352,11 +357,12 @@ class Scan:
                 frs_max=y_maxs,
                 frs_min=y_mins,
                 suffix=suffix,
+                normline=normline,
                 plabel=plot_label,
                 llabel=layer_label,
+                legend=legend
             )
         # Calculate changes from basline
-        # df = pd.read_csv("results_pop.csv")
         cols = []
         for col in df.columns:
             if "ctypestim_frs-norm" in col:
@@ -440,13 +446,6 @@ class Scan:
         df_peak_gap = df[["populations", "th-latency_peak_gap"]]
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
-
-    def get_suffix_from_vars(self, vars, levels):
-        return (
-            str(vars).replace(" ", "").replace("['", "").replace("']", "")
-            + "_"
-            + str(levels).replace(" ", "")
-        )
 
 
 if __name__ == "__main__":
