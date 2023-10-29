@@ -75,7 +75,7 @@ class Analysis:
             figsize=(3.3, 2.8),
             pname="conn_probs",
             cmap="binary",
-            fpath="biology/flg_S1.csv",
+            fpath="biology/biology_conn-flags.csv",
             spath=self.path,
             cbar_fmt=formatter,
             dpi=600,

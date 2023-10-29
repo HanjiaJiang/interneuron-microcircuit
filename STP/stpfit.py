@@ -22,7 +22,7 @@ class STPfitHelper:
 
     def handle_argv(self, argv):
         # file name
-        print(argv)
+        # print(argv)
         self.exp_path = argv[0]
         self.exp_fn = os.path.splitext(os.path.basename(self.exp_path))[0]
         self.ulist = np.array([float(argv[1])])
@@ -335,7 +335,7 @@ class STPfit:
         log_fn = f"log/{self.conn_name}/{u}-{f}-{d}.log"
         with open(log_fn, "w") as h:
             h.write(self.log)
-        print(f"{self.conn_name}, fitness = {self.fitness}")
+        # print(f"{self.conn_name}, fitness = {self.fitness}")
         return self.fitness
 
     def handle_data(self):
