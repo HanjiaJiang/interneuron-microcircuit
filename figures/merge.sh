@@ -14,8 +14,8 @@ convert plotraster_10000*_stp.tif fr_stp.tif corr_stp.tif cvisi_stp.tif +append 
 convert $sdir/resting-state-static.tif $sdir/resting-state-stp.tif -append $sdir/resting-state.tif
 
 # STP parameters
-convert *L4E-L23E*.tif *L5E-L6E*.tif +append $sdir/stp-tmp1.tif
-convert *E-PV*.tif *E-SOM*.tif +append $sdir/stp-tmp2.tif
+convert *L4E-L23E.tif *L5E-L6E.tif +append $sdir/stp-tmp1.tif
+convert *E-PV.tif *E-SOM.tif +append $sdir/stp-tmp2.tif
 convert $sdir/stp-tmp1.tif $sdir/stp-tmp2.tif +append $sdir/stp-tmp3.tif
 convert stp.tif w_mod_stp.tif +append $sdir/stp-tmp4.tif
 convert $sdir/stp-tmp3.tif $sdir/stp-tmp4.tif -append $sdir/stp-abc.tif

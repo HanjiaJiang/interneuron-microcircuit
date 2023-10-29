@@ -1,5 +1,8 @@
 scans/
 backup/
+fitness/
+log/
+plot/
 __pycache__/
 .snakemake/
 *.png
