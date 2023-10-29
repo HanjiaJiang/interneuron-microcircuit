@@ -3,7 +3,7 @@
 result_dir="merged"
 mkdir -p $result_dir
 
-echo "merging ..."
+echo "Running merge.sh ..."
 
 # Resting state
 convert plotraster_10000*_static.tif fr_static.tif corr_static.tif cvisi_static.tif +append $result_dir/resting-state-static.tif
