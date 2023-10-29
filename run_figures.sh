@@ -18,4 +18,5 @@ echo "Merging all figures ..."
 cd figures
 bash merge.sh
 
+bash cp2home.sh
 echo "run_figures.sh done!"

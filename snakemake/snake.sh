@@ -10,9 +10,11 @@
 #SBATCH --mail-type=FAIL
 #SBATCH --mail-user=h.jiang@fz-juelich.de
 
+# env=interneuron
+# cp ../$env.yml .
 env=py38
 source ~/miniconda3/etc/profile.d/conda.sh
-conda activate ${env}
+conda activate $env
 
 cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py ../*.csv .
 mkdir -p out
@@ -29,7 +31,7 @@ snakemake --jobs 50\
                             --partition=blaustein \
                             --mail-type=FAIL \
                             --mail-user=h.jiang@fz-juelich.de" \
-          --configfile ${env}.yml\
+          --configfile $env.yml\
           --keep-incomplete\
           --latency-wait 120\
           --jobname "scan.{jobid}"

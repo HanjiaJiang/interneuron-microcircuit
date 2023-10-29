@@ -13,6 +13,6 @@ echo "rsync files to ${host}:${dest} ..."
 
 ssh -J $proxy $host "mkdir -p ${dest}"
 
-rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" *.sh *.py *.csv model analysis biology STP snakemake figures $host:$dest
+rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" *.sh *.py *.csv *.yml model analysis biology STP figures snake_* $host:$dest
 
 echo "done!"
