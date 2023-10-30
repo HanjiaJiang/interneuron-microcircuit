@@ -39,13 +39,6 @@ def save_code(data_path):
     os.system(f"rsync -a model analysis biology {data_path}")
 
 
-# Interpolation
-def interpol(xs, ys, gain=5, kind="quadratic"):
-    func = interpolate.interp1d(xs, ys, kind=kind)
-    xs = np.linspace(np.min(xs), np.max(xs), int(len(xs) * gain))
-    ys = func(xs)
-    return xs, ys
-
 # (debug)
 def clean(dpath, dev_list):
     if os.path.isdir(dpath):

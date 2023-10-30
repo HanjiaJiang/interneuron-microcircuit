@@ -29,15 +29,23 @@ please cite the publication.
 
 ## Structure
 
-| directory or file | description |
+| directory | description |
 |-------------------|-------------------|
-| [analysis](./analysis/)    | scripts for data analysis |
-| [biology](./biology/)    | biological data for creating figures or comparison with simulations|
-| [figures](./figures/)    | figures generated during simulation workflows |
-| [model](./model/)   | scripts and parameter files for model building and simulation |
-| [snakemake](./snakemake/)   | scripts for simulation workflows, including parameter scans |
-| [STP](./STP/)   | scripts and parameter files for synaptic short-term plasticity (STP) |
-| [simulate.py](./simulate.py)   | the main script for simulation |
+| [analysis](./analysis/)    | functions for data analysis |
+| [biology](./biology/)    | biological data for figures and comparisons|
+| [figures](./figures/)    | folder to contain result figures |
+| [model](./model/)   | functions and parameters for main model |
+| [snakemake](./snakemake/)   | template folder for simulation workflows |
+| [STP](./STP/)   | functions and parameters for synaptic short-term plasticity (STP) |
+
+| file | description |
+|-------------------|-------------------|
+| [simulate.py](simulate.py)   | Python main script for simulation |
+| [helper.py](helper.sh) | helper functions for model building |
+| [plots.py](plots.py) | plot functions |
+| [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
+| [run_figures.sh](run_figures.sh) | bash script to merge result figures |
+| [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis (in vivo criteria, colors, etc.) |
 
 ## User guide
 
@@ -72,10 +80,11 @@ This code runs under the Linux environment. These are the steps to run it:
     ```
 
 ## Software dependencies
-- Slurm (20.11)
-- Snakemake (7.6)
+- Slurm (20.11.4)
+- Snakemake (7.6.2)
 - NEST (3.3)
-- Python (3.8)
-- numpy (1.22)
-- pandas (1.4)
-- seaborn (0.11)
+- Python (3.8.13)
+- numpy (1.22.3)
+- pandas (1.4.2)
+- seaborn (0.11.2)
+- matplotlib (3.5.2)

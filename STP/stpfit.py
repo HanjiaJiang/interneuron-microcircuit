@@ -110,7 +110,7 @@ class STPfitHelper:
             for j, F in enumerate(self.flist):
                 for k, D in enumerate(self.dlist):
                     self.run_fit(U, F, D)
-        print("Scan finished, to csv file ...")
+        # print("Scan finished, to csv file ...")
         self.to_csv()
 
     def to_csv(self):
@@ -335,7 +335,7 @@ class STPfit:
         log_fn = f"log/{self.conn_name}/{u}-{f}-{d}.log"
         with open(log_fn, "w") as h:
             h.write(self.log)
-        # print(f"{self.conn_name}, fitness = {self.fitness}")
+        print(f"{self.conn_name}, fitness = {self.fitness}")
         return self.fitness
 
     def handle_data(self):
