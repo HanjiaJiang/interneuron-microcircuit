@@ -154,8 +154,8 @@ class Thalamus:
         self.main.rdict["results_tha-psth"].update(psth_ctypes)
 
         # Plot
-        tfl = pd.read_csv("biology/biology_psth-layer_yu2019.csv")
-        tfg = pd.read_csv("biology/biology_psth-grand_yu2019.csv")
+        tfl = pd.read_csv("biology/biology_psth-layer.csv")
+        tfg = pd.read_csv("biology/biology_psth-grand.csv")
         pp = self.main.populations
         if plot:
             plots.plotpsthlayer(

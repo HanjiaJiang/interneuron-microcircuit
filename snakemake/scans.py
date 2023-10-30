@@ -385,8 +385,8 @@ class Scan:
         cols_ctype = ["Exc", "PV", "SOM", "VIP"]
         colors = self.populations["colors"].values.tolist()
         lyrs = self.populations["layer_idx"].values.tolist()
-        tfl = pd.read_csv("biology/biology_psth-layer_yu2019.csv")
-        tfg = pd.read_csv("biology/biology_psth-grand_yu2019.csv")
+        tfl = pd.read_csv("biology/biology_psth-layer.csv")
+        tfg = pd.read_csv("biology/biology_psth-grand.csv")
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
         for levels, group in df.groupby(groupby):

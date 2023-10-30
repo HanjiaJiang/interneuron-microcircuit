@@ -80,7 +80,7 @@ t_peak_l23 = xs[0][xs[0] < 19][
 ]  # take data before 19 ms, for the 1st peak
 t_peak_l4 = xs[1][np.argmax(ys[1])]
 t_peak_l5 = xs[2][np.argmax(ys[2])]
-with open("peaks.csv", "w") as f:
+with open("biology_latency-peaks.csv", "w") as f:
     f.write("L2/3,L4,L5\n")
     f.write(f"{t_peak_l23},{t_peak_l4},{t_peak_l5}\n")
     f.write(f"{ys[0].max()},{ys[1].max()},{ys[2].max()}\n")

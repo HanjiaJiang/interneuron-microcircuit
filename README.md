@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 This code implements and simulates a model of mouse barrel cortex with three
 types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and
-vasoactive intestinal peptide-expressing (VIP) cells. This code serves as the
+vasoactive intestinal peptide-expressing (VIP) cells. This code is a
 supplementary material for the article [A Layered Microcircuit Model of
 Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific
 Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1).
