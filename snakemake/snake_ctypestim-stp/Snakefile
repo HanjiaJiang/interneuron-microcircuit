@@ -1,0 +1,37 @@
+# variables: STP,thalamus,ctype_stim,master_seed
+A = [1]
+B = [0]
+C = [0, 1, 2, 3, 4, 5, 6]  # (101, 102) for L4 test (original, half)
+D = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+
+WEIGHT_RECORD = 0
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a},{b},{c},{d}.out', a=A, b=B, c=C, d=D)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py {input}
+        cd ..
+        bash cp2home.sh
+        '''
+
+rule simulate:
+    input: 'scans/{a},{b},{c},{d}/touched'
+    output: 'scans/{a},{b},{c},{d}.out'
+    params: wr=WEIGHT_RECORD
+    shell:
+        '''
+        python -W ignore simulate.py {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr} {input}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=A, b=B, c=C, d=D))
+    shell:
+       '''
+       echo {output}
+       '''
