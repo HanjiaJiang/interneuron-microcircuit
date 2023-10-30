@@ -21,10 +21,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 This code implements and simulates a model of mouse barrel cortex with three
 types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and
 vasoactive intestinal peptide-expressing (VIP) cells. This code is a
-supplementary material for the article [A Layered Microcircuit Model of
+supplementary material for the publication [A Layered Microcircuit Model of
 Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific
-Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1).
-If you use this code, please refer to the mentioned article.
+Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1)
+and produces all the figures included in the article. If you use this code,
+please cite the publication.
 
 ## Structure
 
@@ -32,30 +33,30 @@ If you use this code, please refer to the mentioned article.
 |-------------------|-------------------|
 | [analysis](./analysis/)    | scripts for data analysis |
 | [biology](./biology/)    | biological data for criteria of comparison or figures|
-| [figures](./figures/)    | destination of figures generated during simulation workflows |
+| [figures](./figures/)    | figures generated during simulation workflows |
 | [model](./model/)   | scripts and parameter files for model building and simulation |
 | [snakemake](./snakemake/)   | scripts for simulation workflows, including parameter scans |
 | [STP](./STP/)   | scripts and parameter files for synaptic short-term plasticity (STP) |
-| [simulate.py](./simulate.py)   | the main script for running simulation |
+| [simulate.py](./simulate.py)   | the main script for simulation |
 
 ## User guide
 
 This code runs under the Linux environment. These are the steps to run it:
 
-- Create eight Snakemake workflows for simulations. Each workflow runs one of
-  these simulation tasks:
-  ```gs-static```, ```gs-stp``` (ground state),
-  ```th-static```, ```th-stp``` (thalamic stimulation),
-  ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4``` (cell-type-specific stimulation),
-  ```wr-stp``` (weight recording).
+- Create Snakemake workflows for simulations. These workflows are responsible
+  for the following simulation tasks (8 in total):
+  ```gs-static```, ```gs-stp```,
+  ```th-static```, ```th-stp```,
+  ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4```,
+  ```wr-stp```.
+  For each, a folder with the name ```snake_<task>``` is created (e.g. ```snake_gs-static```).
 
     ```bash
     bash run_snakes.sh
     ```
 
 - Enter each workflow folder created in the first step, and use Slurm to
-  initiate the Snakemake workflow. Put task names for &lt;task&gt;
-  (e.g. gs-static).
+  initiate the Snakemake workflow.
 
     ```bash
     cd snake_<task>
@@ -64,6 +65,7 @@ This code runs under the Linux environment. These are the steps to run it:
     ```
 
 - After all workflows are finished, collect and merge the generated figures.
+  The resultant figures will be saved to ```./figures/merged/```
 
     ```bash
     bash run_figures.sh
