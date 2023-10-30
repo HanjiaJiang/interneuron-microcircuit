@@ -18,14 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Microcircuit model with interneurons
 
-This code implements and simulates a model of mouse barrel cortex with three
-types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and
-vasoactive intestinal peptide-expressing (VIP) cells. This code is a
-supplementary material for the publication [A Layered Microcircuit Model of
-Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific
-Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1)
-and produces all the figures included in the article. If you use this code,
-please cite the publication.
+This code implements and simulates a model of mouse barrel cortex with three types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and vasoactive intestinal peptide-expressing (VIP) cells. This code is a supplementary material for the publication [A Layered Microcircuit Model of Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1) and produces all the results and figures in the article. If you use this code, please cite the publication.
 
 ## Structure
 
@@ -51,8 +44,7 @@ please cite the publication.
 
 This code runs under the Linux environment. These are the steps to run it:
 
-- Create Snakemake workflows for simulations. These workflows are responsible
-  for the following simulation tasks (8 in total):
+- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for simulations. They can run the following simulation tasks:
   ```gs-static```, ```gs-stp```,
   ```th-static```, ```th-stp```,
   ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4```,
@@ -63,8 +55,7 @@ This code runs under the Linux environment. These are the steps to run it:
     bash run_snakes.sh
     ```
 
-- Enter each workflow folder created in the first step, and use Slurm to
-  initiate the Snakemake workflow.
+- Enter each folder created in the first step, and use [Slurm](https://slurm.schedmd.com/documentation.html) to initiate the Snakemake workflow.
 
     ```bash
     cd snake_<task>
@@ -72,8 +63,7 @@ This code runs under the Linux environment. These are the steps to run it:
     cd ..
     ```
 
-- After all workflows are finished, collect and merge the generated figures.
-  The resultant figures will be saved to ```./figures/merged/```
+- After all workflows are finished, collect and merge the generated figures. The resultant figures will be saved to ```./figures/merged/```.
 
     ```bash
     bash run_figures.sh
