@@ -1,6 +1,6 @@
 <!--
 Microcircuit model with interneurons - A multi-layer microcircuit model of mouse
-barrel cortex with 3 types of GABAergic inhibitory interneurons.
+barrel cortex with three types of GABAergic inhibitory interneurons.
 Copyright (C) 2023 Forschungszentrum Juelich GmbH, INM-6
 
 This program is free software: you can redistribute it and/or modify it under
@@ -32,7 +32,7 @@ please cite the publication.
 | directory or file | description |
 |-------------------|-------------------|
 | [analysis](./analysis/)    | scripts for data analysis |
-| [biology](./biology/)    | biological data for criteria of comparison or figures|
+| [biology](./biology/)    | biological data for creating figures or comparison with simulations|
 | [figures](./figures/)    | figures generated during simulation workflows |
 | [model](./model/)   | scripts and parameter files for model building and simulation |
 | [snakemake](./snakemake/)   | scripts for simulation workflows, including parameter scans |
