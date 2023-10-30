@@ -39,3 +39,41 @@ If you use this code, please refer to the mentioned article.
 | [simulate.py](./simulate.py)   | the main script for running simulation |
 
 ## User guide
+
+This code runs under the Linux environment. These are the steps to run it:
+
+- Create eight Snakemake workflows for simulations. Each workflow runs one of
+  these simulation tasks:
+  ```gs-static```, ```gs-stp``` (ground state),
+  ```th-static```, ```th-stp``` (thalamic stimulation),
+  ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4``` (cell-type-specific stimulation),
+  ```wr-stp``` (weight recording).
+
+    ```bash
+    bash run_snakes.sh
+    ```
+
+- Enter each workflow folder created in the first step, and use Slurm to
+  initiate the Snakemake workflow. Put task names for &lt;task&gt;
+  (e.g. gs-static).
+
+    ```bash
+    cd snake_<task>
+    sbatch snake.sh
+    cd ..
+    ```
+
+- After all workflows are finished, collect and merge the generated figures.
+
+    ```bash
+    bash run_figures.sh
+    ```
+
+## Software dependencies
+- Slurm (20.11)
+- Snakemake (7.6)
+- NEST (3.3)
+- Python (3.8)
+- numpy (1.22)
+- pandas (1.4)
+- seaborn (0.11)
