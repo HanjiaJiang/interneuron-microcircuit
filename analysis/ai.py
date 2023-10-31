@@ -116,34 +116,56 @@ class AI:
                     ts = sample_cv[sample_cv.id == id].time.values
                     ISIs = np.diff(ts)
                     cvs.append(np.std(ISIs) / np.mean(ISIs))
-                df_cv = df_cv.append(
+                df_tmp = pd.DataFrame(
                     {
-                        "layer_idx": lyr,
-                        "segment": i,
-                        "mu": np.mean(cvs),
-                        "SD": np.std(cvs),
-                        "SEM": np.std(cvs) / np.sqrt(len(cvs)),
-                        "n": len(cvs),
-                    },
-                    ignore_index=True,
+                        "layer_idx": [lyr],
+                        "segment": [i],
+                        "mu": [np.mean(cvs)],
+                        "SD": [np.std(cvs)],
+                        "SEM": [np.std(cvs) / np.sqrt(len(cvs))],
+                        "n": [len(cvs)],
+                    }
                 )
+                df_cv = pd.concat([df_cv, df_tmp], axis=0, ignore_index=True)
+                # df_cv = df_cv.append(
+                #     {
+                #         "layer_idx": lyr,
+                #         "segment": i,
+                #         "mu": np.mean(cvs),
+                #         "SD": np.std(cvs),
+                #         "SEM": np.std(cvs) / np.sqrt(len(cvs)),
+                #         "n": len(cvs),
+                #     },
+                #     ignore_index=True,
+                # )
 
         # collect corr data
         for i, (head, tail) in enumerate(segs):
             for lyr in range(n_layer):
                 try:
                     corrs = return_dict[str(int(i * n_layer + lyr))]
-                    df_corr = df_corr.append(
+                    df_tmp = pd.DataFrame(
                         {
-                            "layer_idx": lyr,
-                            "segment": i,
-                            "mu": np.mean(corrs),
-                            "SD": np.std(corrs),
-                            "SEM": np.std(corrs) / np.sqrt(len(corrs)),
-                            "n": len(corrs),
-                        },
-                        ignore_index=True,
+                            "layer_idx": [lyr],
+                            "segment": [i],
+                            "mu": [np.mean(corrs)],
+                            "SD": [np.std(corrs)],
+                            "SEM": [np.std(corrs) / np.sqrt(len(corrs))],
+                            "n": [len(corrs)],
+                        }
                     )
+                    df_corr = pd.concat([df_corr, df_tmp], axis=0, ignore_index=True)
+                    # df_corr = df_corr.append(
+                    #     {
+                    #         "layer_idx": lyr,
+                    #         "segment": i,
+                    #         "mu": np.mean(corrs),
+                    #         "SD": np.std(corrs),
+                    #         "SEM": np.std(corrs) / np.sqrt(len(corrs)),
+                    #         "n": len(corrs),
+                    #     },
+                    #     ignore_index=True,
+                    # )
                 except KeyError:
                     pass
 

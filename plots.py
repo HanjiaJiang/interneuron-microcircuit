@@ -416,7 +416,7 @@ def plotgrid(
 
 
 def plotfr(
-    df,
+    df_in,
     colors,
     dkey="fr_data_mu",
     dekey="fr_data_se",
@@ -434,7 +434,9 @@ def plotfr(
 ):
     # Preparation
     # set_sns_style(figsize=figsize, font_scale=1.0)
-    df = df.groupby(["layer", "subtype"]).mean().reset_index()
+    df_num = df_in.select_dtypes(include=['number'])
+    df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
+    df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)
     plt.yscale(yscale)
     xs = list(range(len(df[dkey].values)))
