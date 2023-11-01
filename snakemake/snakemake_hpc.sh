@@ -1,0 +1,42 @@
+#!/bin/bash
+
+################################################################################
+# This is an example script for job submission with Slurm, a workload manager
+# for high-performance computing resources (supercomputers or computer
+# clusters). The simulation tasks of cell-type-specific stimulation might
+# require such an approach, because they are difficult to run on personal
+# computers. Actual tools or configurations depends on the resources
+# available to the user.
+#
+# To run this script with Slurm, use ```sbatch snakemake_hpc.sh```.
+################################################################################
+
+# For Slurm
+#SBATCH --job-name interneuron
+#SBATCH --mem=4G
+#SBATCH --time=10:00:0
+#SBATCH --ntasks 1
+#SBATCH --cpus-per-task 1
+#SBATCH -o out.txt
+#SBATCH -e err.txt
+
+# Handle software dependencies (change this depending on the tools available)
+# source /path/to/conda/
+# conda activate ENV_NAME
+
+# Copy necessary files for simulation
+cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py ../*.csv .
+mkdir -p out
+
+# Initiate the Snakemake workflow
+snakemake --unlock
+snakemake --jobs 50\
+          --cluster-config cluster.json\
+          --cluster "sbatch --ntasks={cluster.n} \
+                            --output=out/{jobid}.out \
+                            --cpus-per-task={cluster.nCPUs} \
+                            --mem={cluster.mem} \
+                            --time={cluster.time} \
+                            --partition=blaustein \
+          --keep-incomplete\
+          --jobname "scan.{jobid}"

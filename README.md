@@ -28,7 +28,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 |-------------------|-------------------|
 | [analysis](./analysis/)    | functions for data analysis |
 | [biology](./biology/)    | biological data for figures and comparisons|
-| [figures](./figures/)    | folder to collect and merge result figures |
+| [figures](./figures/)    | folder to collect result figures |
 | [model](./model/)   | functions and parameters for main model |
 | [snakemake](./snakemake/)   | template folder for simulation workflows |
 | [STP](./STP/)   | functions and parameters for synaptic short-term plasticity (STP) |
@@ -39,7 +39,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 | [helper.py](helper.sh) | helper functions for model building |
 | [plots.py](plots.py) | plot functions |
 | [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
-| [run_figures.sh](run_figures.sh) | bash script to merge result figures |
+| [run_figures.sh](run_figures.sh) | bash script to collect result figures |
 | [environment.yml](environment.yml) | file specifying software dependencies |
 | [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis and figures (in vivo criteria, colors, etc.) |
 
@@ -68,7 +68,7 @@ This code also includes the simulation workflows to generate the results and fig
     cd ..
     ```
 
-- After all workflows are finished, collect and merge the generated figures. The resultant figures will be saved to ```./figures/merged/```.
+- After all workflows are finished, collect the generated figures to [figures](./figures/).
 
     ```bash
     bash run_figures.sh

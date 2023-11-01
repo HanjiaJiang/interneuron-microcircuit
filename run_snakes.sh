@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# This script creates simulation workflows with Snakemake and NEST.
-# These workflows produce data and figures in the publication.
+################################################################################
+# This script creates simulation workflows with Snakemake and NEST. These
+# workflows produce results and figures in the publication.
+################################################################################
 
 # Create list of workflow folders
 snakes=("snake_gs-static" \
@@ -20,7 +22,6 @@ for snake in "${snakes[@]}"; do
   rsync -a snakemake/$snake/Snakefile $snake
 done
 
-# Then, Snakemake workflows can be initiated with such commands:
+# Then, Snakemake workflows can be initiated with such steps:
 # cd snake_gs-static
-# srun --nodes=1 --ntasks-per-node=1 --cpus-per-task=24 --time=02:00:00 --pty bash -i
 # bash snakemake.sh

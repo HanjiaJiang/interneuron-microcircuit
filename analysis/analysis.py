@@ -49,7 +49,7 @@ class Analysis:
             self.th.calc_th(self.stim_dict["times"], plot=True)
             self.wrap_raster((stop + 400, stop + 600.0))
         if self.stim_dict["ctype_stims"]["n_repeat"] > 0:
-            self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"], plot=True)
+            self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"])
         self.save_results()
         self.make_plots()
         self.calc_stp_steady_weight()
