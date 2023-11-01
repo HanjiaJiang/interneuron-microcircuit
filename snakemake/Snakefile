@@ -1,4 +1,4 @@
-# (cp2home.sh to be removed)
+# This is a template of a Snakefile specifying the Snakemake workflow for a simulation task.
 # Scanned variables: STP, thalamus, ctype_stim, master_seed
 A = [0]
 B = [0]
@@ -16,8 +16,6 @@ rule all:
         '''
         mkdir -p result
         python scans.py {input}
-        cd ..
-        bash cp2home.sh
         '''
 
 rule simulate:

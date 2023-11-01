@@ -24,7 +24,6 @@ def plotthlatency(
     smwindow=10,
     smorder=3,
 ):
-    #     ys = savgol_filter(ys, smwindow, smorder)
     fig, ax = plt.subplots(figsize=figsize)
     lstyles = ["-", "-", "-", "--"] if lstyles is None else lstyles
     for i, label in enumerate(labels):

@@ -15,7 +15,7 @@ MS_PER_S = 1000.0
 GS_START = 10000.0
 GS_END = 15000.0
 
-# Helpers for recording parameters that include arrays
+# Helper class to handle the output format with numpy arrays
 class NumpyEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, np.ndarray):
@@ -23,6 +23,8 @@ class NumpyEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, obj)
 
 class STPwfit:
+    """The class for STP weight scaling."""
+
     def __init__(self, network, analysis, test_time_length=5000.0):
         # Skip if already done
         data_path = os.path.join(network.sim_dict["data_path"], "static")
@@ -125,7 +127,6 @@ class STPwfit:
                 + 1
             )
             pop_fr = 1000 * (len(data_pop) / n_pop) / (stop - start)
-            # print(f"{pop_name} firing rate = {pop_fr:.3f}")
 
     # Get the last weight during the recording period
     def get_weight_record(self, wr):
@@ -291,6 +292,7 @@ class STPwfit:
         return stp["weight"]
 
     def make_all_spikes(self):
+        # Produce spikes with specific type of ISIs
         spk_ts_list = []
         for i, pre_pop in enumerate(self.net_dict["populations"]):
             if SPIKE_TYPE == 1:

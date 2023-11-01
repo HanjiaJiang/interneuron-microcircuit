@@ -1,7 +1,6 @@
 import os
 import sys
 import copy
-import inspect
 
 import numpy as np
 import pandas as pd
@@ -12,6 +11,8 @@ import plots
 
 
 class Scan:
+    """The class for collecting and analyzing data from simulation workflows."""
+
     def __init__(self, inputs=None):
         self.svar_names = ["STP","thalamus","ctype_stim","master_seed"]
         self.results = {}
@@ -21,15 +22,15 @@ class Scan:
         self.load_scan_dirs(inputs)
         self.load_timer()
 
-    # Load scan directories
     def load_scan_dirs(self, inputs):
+        """Load names of scanned directories."""
         assert isinstance(inputs, list), "inputs is not a list!"
         self.scan_dirs = []
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
 
-    # Load timer data and print statistics
     def load_timer(self):
+        """Load timer data and print statistics."""
         columns = pd.read_csv(os.path.join(self.scan_dirs[0], "timers.csv")).columns
         self.timers = None
         for scan_dir in self.scan_dirs:
@@ -45,8 +46,8 @@ class Scan:
         print("Timer SDs:")
         print(self.timers.std())
 
-    # Load result data
     def load(self, out_paths, fn):
+        """Load result data from scanned directories."""
         # File name
         try:
             key = fn.split(".")[0].split("_")[1]
@@ -81,6 +82,7 @@ class Scan:
             print("{} reading empty!".format(key))
 
     def wrap_fr(self, ylims=None):
+        """Wrap function for firing rate calculation and plotting."""
         df_pop = self.results["pop"]
         colors = self.populations["colors"].values
         df_ = keep_df_numbers(df_pop, ["populations"])
@@ -106,6 +108,7 @@ class Scan:
         )
 
     def wrap_ai(self):
+        """Wrap function for AI state calculation and plotting."""
         # Data
         df_lyr = self.results["lyr"]
         colors = self.populations["colors"].values
@@ -115,7 +118,6 @@ class Scan:
         # Criteria
         corr_criteria = [
             (df_lyr["corr_cri_max"][0], "awake\nmax"),
-            # (df_lyr['corr_cri_min'][0], 'awake\nmin')
         ]
         cvisi_criteria = [
             (df_lyr["cv_cri_max"][0], "awake\nmax"),
@@ -162,6 +164,7 @@ class Scan:
         llabel="",
         legend=False
     ):
+        """Plot results of cell-type-specific stimulation."""
         # Data: x is dimension 0
         if len(frs) != len(xs) and len(frs[0]) == len(xs):
             frs = frs.T
@@ -223,6 +226,7 @@ class Scan:
         plt.close()
 
     def wrap_ctypestim(self, groupby=[2]):
+        """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
         # Headers for firing rate
@@ -308,6 +312,7 @@ class Scan:
         df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
 
     def wrap_psth(self, groupby=[0, 1, 2]):
+        """Wrap function for the PSTH result of thalamic stimulation."""
         # Load data
         df = self.results["tha-psth"]
         xs = sorted(list(set(df["time"])))
@@ -350,6 +355,7 @@ class Scan:
             )
 
     def wrap_latency(self, groupby=[0, 1, 2]):
+        """Wrap function for the latency result of thalamic stimulation."""
         # Load data
         df = self.results["tha-lat"]
         xs = sorted(list(set(df["time"])))
@@ -381,6 +387,7 @@ class Scan:
 
 
 def keep_df_numbers(df_in, group_cols):
+    """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
     df_out = df_in.select_dtypes(include=['number'])
     for col in group_cols:
         if col not in df_out.columns:
@@ -389,7 +396,7 @@ def keep_df_numbers(df_in, group_cols):
 
 if __name__ == "__main__":
     # Prepare
-    inputs = sys.argv[1:]  # 'scans/{a},{b},{c},{d}.out'
+    inputs = sys.argv[1:]
 
     # Initialize and load
     scan = Scan(inputs=inputs)

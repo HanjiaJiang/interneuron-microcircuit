@@ -54,7 +54,7 @@ cp conn_probs.tif $result_dir
 cp vpm_fit.tif $result_dir
 cp supp_decay.tif $result_dir
 
-cd $result_dir
-mogrify -format png *.tif
+# cd $result_dir
+# mogrify -format png *.tif
 
 echo "merge.sh done!"

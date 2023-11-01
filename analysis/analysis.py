@@ -15,6 +15,7 @@ import plots
 
 
 class Analysis:
+    """The class for all analyses of the model."""
     def __init__(
         self,
         network,
@@ -25,7 +26,6 @@ class Analysis:
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
     ):
-        """A class for data analysis."""
         self.network = network
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict

@@ -3,9 +3,10 @@ import json
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
 
 class STP():
+    """The main class to handle STP with."""
+
     def __init__(self, network, stp_path, spath):
         with open(stp_path, "r") as jf:
             self.stp_dict = json.load(jf)

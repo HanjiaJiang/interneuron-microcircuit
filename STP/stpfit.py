@@ -12,6 +12,8 @@ import matplotlib
 import matplotlib.pyplot as plt
 
 class STPfitHelper:
+    """The class to help with STP fittings."""
+
     def __init__(self, argv, verify=False):
         # Handle arguments
         self.handle_argv(argv)
@@ -22,7 +24,6 @@ class STPfitHelper:
 
     def handle_argv(self, argv):
         # file name
-        # print(argv)
         self.exp_path = argv[0]
         self.exp_fn = os.path.splitext(os.path.basename(self.exp_path))[0]
         self.ulist = np.array([float(argv[1])])
@@ -110,7 +111,6 @@ class STPfitHelper:
             for j, F in enumerate(self.flist):
                 for k, D in enumerate(self.dlist):
                     self.run_fit(U, F, D)
-        # print("Scan finished, to csv file ...")
         self.to_csv()
 
     def to_csv(self):
@@ -128,6 +128,8 @@ def set_frame_width(ax, lw):
 
 
 class STPfit:
+    """The class for STP fittings."""
+
     def __init__(
         self,
         syn_dict,
