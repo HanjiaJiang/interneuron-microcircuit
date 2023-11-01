@@ -1,3 +1,6 @@
+# This file specifies the software dependencies described in the main documentation.
+# A Conda environment can be created with this file to run the simulation workflows.
+
 channels:
   - bioconda
   - conda-forge

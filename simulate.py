@@ -25,7 +25,7 @@ if __name__ == "__main__":
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     Helper(network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD)
 
-    # Save parameters and code actually used (debug)
+    # Save parameters and code actually used
     helper.save_params(
         [network.net_dict, network.sim_dict, network.stim_dict],
         ["net_dict.json", "sim_dict.json", "stim_dict.json"],
@@ -49,5 +49,5 @@ if __name__ == "__main__":
     analysis = Analysis(network, run_sim=SIMULATE)
     analysis.run(network.rs_window)
 
-    # (debug)
+    # Clean spike recording data after analysis is done
     helper.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])

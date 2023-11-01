@@ -1,4 +1,3 @@
-# caution: colors
 import os
 import sys
 import copy

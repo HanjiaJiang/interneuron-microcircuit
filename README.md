@@ -38,13 +38,14 @@ This code implements and simulates a model of mouse barrel cortex with three typ
 | [plots.py](plots.py) | plot functions |
 | [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
 | [run_figures.sh](run_figures.sh) | bash script to merge result figures |
+| [environment.yml](environment.yml) | file specifying software dependencies |
 | [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis (in vivo criteria, colors, etc.) |
 
 ## User guide
 
 This code runs under the Linux environment. These are the steps to run it:
 
-- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for simulations. They can run the following simulation tasks:
+- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for these simulation tasks:
   ```gs-static```, ```gs-stp```,
   ```th-static```, ```th-stp```,
   ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4```,
@@ -55,11 +56,11 @@ This code runs under the Linux environment. These are the steps to run it:
     bash run_snakes.sh
     ```
 
-- Enter each folder created in the first step, and use [Slurm](https://slurm.schedmd.com/documentation.html) to initiate the Snakemake workflow.
+- Enter each folder created in the first step, and initiate the Snakemake workflow.
 
     ```bash
     cd snake_<task>
-    sbatch snake.sh
+    bash snakemake.sh
     cd ..
     ```
 
@@ -70,11 +71,11 @@ This code runs under the Linux environment. These are the steps to run it:
     ```
 
 ## Software dependencies
-- Snakemake (7.6.2)
-- NEST (3.3)
-- Python (3.8.13)
-- numpy (1.22.3)
-- pandas (1.4.2)
-- seaborn (0.11.2)
-- matplotlib (3.5.2)
+- NEST (3.x)
+- Python (>= 3.8)
+- Snakemake
+- matplotlib
+- numpy
+- pandas
 - scipy
+- seaborn

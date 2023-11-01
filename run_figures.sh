@@ -1,6 +1,9 @@
 #!/bin/bash
 
-# Copy
+# This script collects the images created during simulation workflows
+# and merge them to create the figures in the publication
+
+# Collect images
 if cp snake_ctypestim*/result/ctype_stim*.tif figures ; then
   echo "Cell-type-specific stimulation figures copied."
 fi
@@ -25,23 +28,26 @@ if cp snake_gs-stp/result/*55/w_mod_stp.tif figures ; then
   echo "w_mod_stp.tif copied."
 fi
 
-# Merge
-echo "Making biology plots ..."
+# Create further images
+echo "Creating biology plots ..."
 cd biology
 bash run_biology.sh
 cp *.tif ../figures
 cd ..
 
-echo "Making STP plots ..."
+echo "Creating STP plots ..."
 cd STP
 bash run_stpfit.sh
 cp *.tif ../figures
 cd ..
 
+# Merge to create figure files for the publication
 echo "Merging all figures ..."
 cd figures
 bash merge.sh
+cd ..
 
 # (debug)
 bash cp2home.sh
+
 echo "run_figures.sh done!"
