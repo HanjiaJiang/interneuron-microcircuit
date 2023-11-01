@@ -1,10 +1,26 @@
+"""
+Microcircuit model with interneurons - A multi-layer microcircuit model of mouse
+barrel cortex with three types of GABAergic inhibitory interneurons.
+Copyright (C) 2023 Forschungszentrum Juelich GmbH, INM-6
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
 import os
-import sys
 import copy
 
 import numpy as np
 import pandas as pd
-import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.colors as mplcolors
 import matplotlib.patches as patches
@@ -13,11 +29,13 @@ from matplotlib.ticker import FuncFormatter
 
 
 def set_frame_width(ax, lw):
+    """Set plot frame width."""
     for axis in ["top", "bottom", "left", "right"]:
         ax.spines[axis].set_linewidth(lw)
 
 
 def label_replace(label_in):
+    """Replace layer label strings with a newer version."""
     label_out = copy.deepcopy(label_in)
     if isinstance(label_out, str):
         label_out = label_out.replace("L23_", "L2/3 ")
@@ -45,6 +63,7 @@ def plotthlatency(
     normalize=True,
     plabel="",
 ):
+    """Plot spike latency data cortical excitatory neurons in response to thalamic stimulation."""
     ys = ys.astype(float)
     if normalize:
         for i in range(len(ys)):
@@ -97,6 +116,7 @@ def plotpsthlayer(
     smorder=3,
     vpm=False,
 ):
+    """Plot cell-type-specific peristimulus time histogram (PSTH) of different cortical layers, in response to thalamic stimulation."""
     # Set figure
     fig, axs = plt.subplots(4, 1, figsize=figsize, sharex=True, sharey=True)
     for i, pop_name in enumerate(pop_names):
@@ -175,6 +195,7 @@ def plotpsthgrand(
     smwindow=10,
     smorder=3,
 ):
+    """Plot cross-layer average cell-type-specific peristimulus time histogram (PSTH), in response to thalamic stimulation."""
     fig, axs = plt.subplots(1, 1, figsize=figsize)
     for i, y in enumerate(ys):
         y_i = savgol_filter(y, smwindow, smorder)
@@ -259,6 +280,7 @@ def plotgrid(
     lw=0.5,
     logscale=False
 ):
+    """Plot heatmaps according to input."""
     plt.figure(figsize=figsize)
 
     # Plot heatmap
@@ -428,6 +450,7 @@ def plotfr(
     plot_cri=True,
     lw=0.6,
 ):
+    """Plot population firing rates of cortical neurons."""
     # Preparation
     df_num = df_in.select_dtypes(include=['number'])
     df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
@@ -473,11 +496,9 @@ def plotfr(
         fmt="%s",
         delimiter=",",
     )
-    # labels = [f'{x}\n({ps[i]:.0%}' for i,x in enumerate(df['subtype'].values)]
 
     # Label xticks
     plt.xticks(ticks=[])
-    # plt.xticks(ticks=xs, labels=xlabels, fontsize='xx-small', rotation=45, ha='right')
     plt.yticks(ticks=np.arange(0.0, 40.1, 5.0), fontsize="xx-small")
     ax.tick_params(axis="x", which="major")
     for tick in ax.xaxis.get_major_ticks():
@@ -510,11 +531,10 @@ def plotai(
     xlabels=["L2/3", "L4", "L5", "L6"],
     lw=0.6,
 ):
-    # set_sns_style(figsize=figsize)
+    """Plot asynchronous irregular activity measures (pairwise correlation or CV ISI) of cortical layers."""
     fig, ax = plt.subplots(1, figsize=figsize)
     # AI data
     xs = list(range(len(ys)))
-    # plt.scatter(xs, ys, marker='X', s=400, color='k', linewidth=0.0)
     plt.bar(xs, ys, width=0.5, color="k", edgecolor="none")
     plt.errorbar(
         xs, ys, errs, color="k", lw=lw, mew=lw, capsize=1.5, marker="", fmt="none"

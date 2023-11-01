@@ -1,3 +1,21 @@
+"""
+Microcircuit model with interneurons - A multi-layer microcircuit model of mouse
+barrel cortex with three types of GABAergic inhibitory interneurons.
+Copyright (C) 2023 Forschungszentrum Juelich GmbH, INM-6
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
 import os
 import sys
 import copy
@@ -8,20 +26,23 @@ from analysis.analysis import Analysis
 from STP.stp import STP
 from STP.stpwfit import STPwfit
 
+# Maximal number of threads used in multithreading
 MAX_NUM_THREADS = 24
 
+# Cell-type-specific stimulation parameters
 CTYPE_STIM_N_REPEAT = 20
 CTYPE_STIM_N_LEVELS = 8
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
 class Helper():
+    """A helper class to help build the model with optional features."""
+
     def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record):
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
         self.network.sim_dict['local_num_threads'] = min(os.cpu_count(), MAX_NUM_THREADS)  # n of threads
-        # assert
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
@@ -31,9 +52,9 @@ class Helper():
         self.set_model()
 
     def set_model_by_argv(self):
+        """Set the model with input arguments."""
         if len(sys.argv) < 7:
             return
-        # assert
         self.use_stp = bool(int(sys.argv[1]))
         self.thalamus = bool(int(sys.argv[2]))
         self.ctype_stim = int(sys.argv[3])
@@ -43,6 +64,7 @@ class Helper():
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
     def set_model(self):
+        """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         if self.use_stp:
             print("Use STP.")
             stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
@@ -75,6 +97,7 @@ class Helper():
             self.net_dict["rec_dev"] += ['weight_recorder']
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
+        """Set the model for cell-type-specific stimulation."""
         if CTYPE_STIM_N_REPEAT == 0:
             return
         max_rate = CTYPE_STIM_RATES[target]
@@ -141,8 +164,8 @@ class Helper():
         self.sim_dict["t_sim"] += dict_in["n_repeat"] * n_levels * seg
         self.stim_dict["ctype_stims"]["end"] = self.sim_dict["t_sim"]
 
-# Helper function to save timer data and calculate real-time factors 
 def save_rtf(btime, stime, mtime, spath):
+    """Helper function to save timer data and calculate real-time factors"""
     print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
     print(f"Simulate time & RTF: {stime:.3f} & {1000*stime/mtime:.3f}")
     print(f"Total time & RTF: {btime+stime:.3f} & {1000*(btime+stime)/mtime:.3f}")
@@ -150,28 +173,29 @@ def save_rtf(btime, stime, mtime, spath):
         f.write("build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n")
         f.write(f"{btime},{stime},{btime+stime},{1000*btime/mtime},{1000*stime/mtime},{1000*(btime+stime)/mtime}\n")
 
-# (debug) Helper class for saving parameters with numpy arrays
 class NumpyEncoder(json.JSONEncoder):
+    """Helper class to handle the output format with numpy arrays."""
+
     def default(self, obj):
         if isinstance(obj, np.ndarray):
             return obj.tolist()
         return json.JSONEncoder.default(self, obj)
 
-# (debug)
 def save_params(params, fnames, data_path):
+    """Helper function to save the model parameters used."""
     for i, fname in enumerate(fnames):
         fpath = os.path.join(data_path, fname)
         out_file = open(fpath, "w")
         json.dump(params[i], out_file, indent=4, cls=NumpyEncoder)
         out_file.close()
 
-# (debug)
 def save_code(data_path):
+    """Helper function to save the code used."""
     os.system(f"rsync -a *.py {data_path}")
-    os.system(f"rsync -a model analysis biology {data_path}")
+    os.system(f"rsync -a model analysis biology STP --exclude=\"*.tif\" {data_path}")
 
-# (debug)
 def clean(dpath, dev_list):
+    """Helper function to clean spike recording files after simulation and analysis."""
     if os.path.isdir(dpath):
         for dev in dev_list:
             dev_fname = f"{dev}*.dat"
