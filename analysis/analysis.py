@@ -1,4 +1,3 @@
-# To-do: use certain random seed for sampling!
 import os
 import copy
 import time
@@ -26,6 +25,7 @@ class Analysis:
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
     ):
+        """A class for data analysis."""
         self.network = network
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict
@@ -39,6 +39,7 @@ class Analysis:
             self.load()
 
     def run(self, window):
+        """Run analyses for the model."""
         (start, stop) = window
         self.wrap_raster((start, start + 200.0))
         self.calc_frs(start, stop)
@@ -54,6 +55,7 @@ class Analysis:
         self.calc_stp_steady_weight()
 
     def make_plots(self):
+        """Make plots for the analsis results."""
         subtypes = self.populations["subtype"].values.tolist()
         # Connection probability
         prob_grid = np.concatenate(
@@ -104,14 +106,12 @@ class Analysis:
             w_mod_stp = self.net_dict["w_mod_stp"]
             w_mod_stp = np.concatenate(
                 (np.array(w_mod_stp),
-                # To be improved
+                # Thalamic input; only compensating for U
                 np.array([[2.5, 1.43, 1.0, 1.0, 2.5, 1.43, 20.0, 2.5, 1.43, 1.0, 2.5, 1.43, 1.0]]).T),
                 axis=1
             )
             plots.plotgrid(
                 w_mod_stp,
-                # np.array(self.net_dict["w_mod_stp"]),
-                # subtypes,
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 None,  # scaling factor has no unit
@@ -128,6 +128,7 @@ class Analysis:
             )
 
     def load(self):
+        """Load data from recording files."""
         # Read files and load data
         self.read_name()
         self.load_data()
@@ -137,6 +138,7 @@ class Analysis:
         self.ctype_stim = CtypeStim(self)
 
     def setup(self, run_sim, suffix, args, pop_fn, lyr_fn):
+        """Set up the class instance."""
         # Data path
         self.path = self.sim_dict["data_path"]
         # Devices
@@ -188,6 +190,7 @@ class Analysis:
             self.pdict["args"] = args
 
     def calc_frs(self, begin, end):
+        """Calculate individual neuron firing rates."""
         data_all = self.get_data(begin, end)
         n_total = np.max(self.pdict["gids"])
         df = pd.DataFrame()
@@ -210,6 +213,7 @@ class Analysis:
         self.rdict["results_frs"] = df
 
     def calc_pop(self, plot=False):
+        """Calculate population firing rates."""
         df_frs = self.rdict["results_frs"]
         df_pop = self.rdict["results_pop"]
         if len(df_frs) == 0:
@@ -226,8 +230,6 @@ class Analysis:
             data=np.array(pop_fr),
             columns=["fr_data_mu", "fr_data_sig", "fr_data_se", "fr_data_n"],
         )
-        # for i, pop_name in enumerate(self.net_dict['populations']):
-        #     df_pop_['rbg_{}'.format(i)] = self.net_dict['K_ext'][i]
         df_pop = pd.concat((df_pop, df_pop_), axis=1)
         self.rdict["results_pop"] = df_pop
         if plot:
@@ -239,6 +241,7 @@ class Analysis:
             )
 
     def wrap_raster(self, bounds):
+        """Wrap function for raster plot."""
         ftag = "A1" if len(self.net_dict["stp_dict"]) == 0 else "B1"
         self.plotraster(
             self.get_data(bounds[0], bounds[1]),
@@ -252,6 +255,7 @@ class Analysis:
     def plotraster(
         self, data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", s=5
     ):
+        """Create raster plot."""
         gids_ = abs(np.asarray(gids) - gids[-1][-1]) + 1
         label_pos = [
             (gids_[0, 0] + gids_[3, 1]) / 2,
@@ -265,7 +269,6 @@ class Analysis:
             if len(tmp) > 0:
                 times = tmp[:, 1]
                 pos = np.abs(tmp[:, 0] - gids[-1, -1]) + 1
-                # label = ctype_labels[i] if i < 4 else None
                 plt.scatter(times, pos, marker=".", color=colors[i], s=s, lw=0)
         ax.set_xlabel("Time (ms)", fontsize="xx-small")
         set_legend(
@@ -287,6 +290,7 @@ class Analysis:
         plt.close()
 
     def save_results(self):
+        """Save results to .csv files."""
         # Loop by keys
         for key in self.rdict.keys():
             # Only save "results_..."
@@ -307,6 +311,7 @@ class Analysis:
             self.rdict[key].to_csv(os.path.join(self.path, key + ".csv"), index=False)
 
     def get_data(self, begin=0.0, end=None, dev_type="spike_recorder"):
+        """Get recording data by given time window."""
         if dev_type not in self.df:
             return []
         data_all, df = [], self.df[dev_type]
@@ -323,7 +328,7 @@ class Analysis:
         return data_all
 
     def read_name(self):
-        # Import all recording files of each device type
+        """Get names of recording files of each device type."""
         for file in os.listdir(self.path):
             for i, name in enumerate(self.net_dict["rec_dev"]):
                 if name not in self.device_filenames:
@@ -338,9 +343,9 @@ class Analysis:
         # Import GIDs
         gidfile = open(os.path.join(self.path, "population_GIDs.dat"), "r")
         self.pdict["gids"] = np.loadtxt(gidfile).astype(int)
-        # self.pdict['gids'] = self.pdict['gids'][:-2] # excluding thalamic network
 
     def get_threadfns(self, device_type, device):
+        """Get thread-specific file names."""
         all_fns = os.listdir(self.path)
         thread_fns = [
             all_fns[x]
@@ -351,6 +356,7 @@ class Analysis:
         return thread_fns
 
     def load_data(self):
+        """Load data from recording devices."""
         t0 = time.time()
         # population: 0~12
         df_columns = {
@@ -400,7 +406,6 @@ class Analysis:
                 if len(data) > 0:
                     data = np.concatenate(data)
                 if isinstance(data, np.ndarray) and data.ndim == 2:
-                    # lyr = self.rdict['results_pop'].layer_idx.values[j%13]
                     lyr = self.rdict["results_pop"].layer_idx.values[j]
                     data = np.concatenate(
                         (
@@ -422,6 +427,7 @@ class Analysis:
         if len(self.net_dict["stp_dict"]) == 0 or "weight_recorder" not in self.df:
             print("No STP steady weights to report.")
             return
+        """Calculate and plot STP steady state weights."""
         # get data from self.df
         df = self.df["weight_recorder"]
         df["spop"] = 0

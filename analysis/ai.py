@@ -4,6 +4,7 @@ import time
 import inspect
 import numpy as np
 import pandas as pd
+import random
 from random import sample
 
 from .tools import *
@@ -12,14 +13,15 @@ import plots
 
 class AI:
     def __init__(self, main):
-        """Analyze AI state."""
+        """Analyze asynchronous irregular (AI) state."""
         self.main = main
         self.data = main.get_data()
+        random.seed(self.main.sim_dict["master_seed"])
 
     def get_corr(
         self, list1, list2=None, proc_id=None, rtr_dict=None, print_proc=False
     ):
-        """get correlations of 1 (auto) or 2 lists of spikes or etc."""
+        """Get correlations within 1 or between 2 lists of histograms."""
         # multiprocessing
         if proc_id is not None and rtr_dict is not None and print_proc:
             print("get_corr() proc {} start".format(proc_id))
@@ -65,7 +67,8 @@ class AI:
         n_layer=4,
         plot=False,
     ):
-        """Calculate AI scores
+        """Calculate asynchronous irregular (AI) scores
+
         1. Pairwise spike count correlation 2. CV of ISI.
         """
         t0 = time.time()
@@ -171,22 +174,16 @@ class AI:
         self.main.rdict["results_lyr"]["cv_data_n"] = cv_n
 
         # print results
-        print(
-            f"pair. corr. = {np.array(corr_mu).round(3).tolist()}\nCV ISI = {np.array(cv_mu).round(3).tolist()}"
-        )
+        print(f"pair. corr. = {np.array(corr_mu).round(3).tolist()}")
+        print(f"CV ISI = {np.array(cv_mu).round(3).tolist()}")
 
         # print running time
-        print(
-            "{}() running time = {:.3f} s".format(
-                inspect.stack()[0][3], time.time() - t0
-            )
-        )
+        print(f"calc_ai() running time = {time.time() - t0:.3f} s")
 
         # Criteria
         df_lyr = self.main.rdict["results_lyr"]
         cri_corr = [
             (df_lyr["corr_cri_max"][0], "awake\nmax"),
-            # (df_lyr['corr_cri_min'][0], 'awake\nmin')
         ]
         cri_cvisi = [
             (df_lyr["cv_cri_max"][0], "awake\nmax"),
