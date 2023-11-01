@@ -10,6 +10,7 @@
 #SBATCH --mail-type=FAIL
 #SBATCH --mail-user=h.jiang@fz-juelich.de
 
+# activate environment
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate py38
 

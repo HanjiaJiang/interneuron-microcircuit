@@ -1,7 +1,5 @@
 import matplotlib.pyplot as plt
 import numpy as np
-# import pylab
-# import seaborn as sns
 from scipy.optimize import curve_fit
 from scipy.stats import gamma
 np.set_printoptions(precision=2, linewidth=500, suppress=True)

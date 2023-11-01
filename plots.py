@@ -5,7 +5,6 @@ import copy
 
 import numpy as np
 import pandas as pd
-import seaborn as sns
 import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.colors as mplcolors
@@ -47,7 +46,6 @@ def plotthlatency(
     normalize=True,
     plabel="",
 ):
-    # set_sns_style()
     ys = ys.astype(float)
     if normalize:
         for i in range(len(ys)):
@@ -101,7 +99,6 @@ def plotpsthlayer(
     vpm=False,
 ):
     # Set figure
-    # set_sns_style()
     fig, axs = plt.subplots(4, 1, figsize=figsize, sharex=True, sharey=True)
     for i, pop_name in enumerate(pop_names):
         color, lyr_idx = colors[i], pop_lyrs[i]
@@ -433,7 +430,6 @@ def plotfr(
     lw=0.6,
 ):
     # Preparation
-    # set_sns_style(figsize=figsize, font_scale=1.0)
     df_num = df_in.select_dtypes(include=['number'])
     df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
     df = df_num.groupby(["layer", "subtype"]).mean().reset_index()

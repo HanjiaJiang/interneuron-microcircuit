@@ -8,8 +8,6 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from analysis.tools import *
-import tools
 import plots
 
 
@@ -81,82 +79,6 @@ class Scan:
             self.results[key].to_csv(fn, index=False)
         else:
             print("{} reading empty!".format(key))
-
-    def heatmap_rmse(
-        self,
-        result="pop",
-        by="pop_idx",
-        filter=None,
-        filteriskeep=False,
-        dstr="fr_data_mu",
-        cstr="fr_cri_mu",
-        vmax=1.0,
-        figsize=(20, 20),
-    ):
-        sns.set_context("poster", font_scale=0.75)
-        # Prepare
-        varA, varB = self.svar_names[0], self.svar_names[1]
-        varC, varD = self.svar_names[2], self.svar_names[3]
-        df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
-        df_ = keep_df_numbers(df, [varA, varB, varC, varD])
-        df_csv = df_.groupby([varA, varB, varC, varD]).mean().reset_index()
-        # Filter
-        if isinstance(filter, list):
-            print("filter!!")
-            if filteriskeep:
-                df = df[df[by].isin(filter)]
-            else:
-                df = df[~df[by].isin(filter)]
-            print(df[:10])
-        else:
-            print("no filter!!")
-            print(df[:10])
-        # Calculate RMSE
-        df["RMSE"] = ((df[dstr] - df[cstr]) / df[cstr]).pow(2)
-        df = df_.groupby([varA, varB, varC, varD]).mean().pow(1 / 2).reset_index()
-        df_csv["RMSE"] = df["RMSE"]
-        print(df[:100])
-        print(df_csv[:100])
-        # Plot
-        fig, axs = plt.subplots(
-            len(set(df[varA])),
-            len(set(df[varB])),
-            sharex=True,
-            sharey=True,
-            figsize=figsize,
-        )
-        for i, A in enumerate(sorted(set(df[varA]))):
-            for j, B in enumerate(sorted(set(df[varB]))):
-                df_tmp = df[(df[varA] == A) & (df[varB] == B)]
-                df_tmp = df_tmp.pivot(index=varC, columns=varD, values="RMSE")
-                sns.heatmap(
-                    df_tmp,
-                    vmin=0.0,
-                    vmax=vmax,
-                    cmap="RdBu_r",
-                    ax=axs[i, j],
-                    annot=True,
-                    fmt=".2f",
-                )
-                axs[i, j].set_title("{}={}\n{}={}".format(varA, A, varB, B))
-        plt.tight_layout()
-        # Suffix for filter
-        if isinstance(filter, list):
-            tag = "keep" if filteriskeep else "exclude"
-            fstr = "_{}=".format(tag) + "-".join(str(x) for x in filter)
-        else:
-            fstr = ""
-        pname = os.path.join(
-            self.rdir, "RMSE-by-{}_{}{}".format(by, dstr.replace("_", ""), fstr)
-        )
-        plt.savefig(pname + ".tif")
-        plt.close()
-        df_csv.to_csv(
-            os.path.join(
-                self.rdir, "RMSE-by-{}_{}{}.csv".format(by, dstr.replace("_", ""), fstr)
-            ),
-            index=False,
-        )
 
     def wrap_fr(self, ylims=None):
         df_pop = self.results["pop"]
@@ -482,8 +404,6 @@ if __name__ == "__main__":
     # Ground state
     scan.wrap_fr()
     scan.wrap_ai()
-    # if "rmse" in tasks:
-    #     scan.heatmap_rmse(filter=[0, 1, 2, 4, 5, 6], filteriskeep=True)
 
     # Cell-type-specific stimulation
     try:

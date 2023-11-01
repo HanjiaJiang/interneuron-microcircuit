@@ -5,7 +5,6 @@ import pickle
 
 import numpy as np
 import pandas as pd
-import seaborn as sns
 from scipy import stats, interpolate, signal, fftpack
 import matplotlib
 import matplotlib.pyplot as plt
@@ -17,7 +16,7 @@ class CtypeStim:
         self.main = main
         self.data = main.get_data()
 
-    def calc_ctype_stim(self, ctype_stim_dict, ylims=(0.5, 1.5), plot=False):
+    def calc_ctype_stim(self, ctype_stim_dict, ylims=(0.5, 1.5)):
         """calculate the cell-type-specific responses"""
         if ctype_stim_dict["n_repeat"] <= 0:
             return
@@ -51,15 +50,15 @@ class CtypeStim:
                 else np.full(len(ctype_stim_dict["levels"]), np.nan)
             )
             frs_all_norm.append(norm)
-        # Plot
-        if plot:
-            tmp_df = pd.DataFrame(
-                data=np.array(frs_all_norm[:4]).T, index=ctype_stim_dict["levels"]
-            )
-            g = sns.lineplot(data=tmp_df)
-            g.set(ylim=ylims)
-            plt.savefig(os.path.join(self.main.path, "ctypestim.tif"))
-            plt.close()
+        # # Plot
+        # if True:
+        #     tmp_df = pd.DataFrame(
+        #         data=np.array(frs_all_norm[:4]).T, index=ctype_stim_dict["levels"]
+        #     )
+        #     g = sns.lineplot(data=tmp_df)
+        #     g.set(ylim=ylims)
+        #     plt.savefig(os.path.join(self.main.path, "ctypestim.tif"))
+        #     plt.close()
 
         # save data for scan analysis
         levels = ctype_stim_dict["levels"].astype(int)

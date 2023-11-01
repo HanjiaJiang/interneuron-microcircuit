@@ -3,6 +3,7 @@ backup/
 fitness/
 log/
 plot/
+snake/
 __pycache__/
 .snakemake/
 *.png
