@@ -1,4 +1,5 @@
 import os
+import copy
 import time
 import inspect
 import numpy as np
@@ -126,18 +127,10 @@ class AI:
                         "n": [len(cvs)],
                     }
                 )
-                df_cv = pd.concat([df_cv, df_tmp], axis=0, ignore_index=True)
-                # df_cv = df_cv.append(
-                #     {
-                #         "layer_idx": lyr,
-                #         "segment": i,
-                #         "mu": np.mean(cvs),
-                #         "SD": np.std(cvs),
-                #         "SEM": np.std(cvs) / np.sqrt(len(cvs)),
-                #         "n": len(cvs),
-                #     },
-                #     ignore_index=True,
-                # )
+                if len(df_cv) == 0:
+                    df_cv = copy.deepcopy(df_tmp)
+                else:
+                    df_cv = pd.concat([df_cv, df_tmp], axis=0, ignore_index=True)
 
         # collect corr data
         for i, (head, tail) in enumerate(segs):
@@ -154,18 +147,10 @@ class AI:
                             "n": [len(corrs)],
                         }
                     )
-                    df_corr = pd.concat([df_corr, df_tmp], axis=0, ignore_index=True)
-                    # df_corr = df_corr.append(
-                    #     {
-                    #         "layer_idx": lyr,
-                    #         "segment": i,
-                    #         "mu": np.mean(corrs),
-                    #         "SD": np.std(corrs),
-                    #         "SEM": np.std(corrs) / np.sqrt(len(corrs)),
-                    #         "n": len(corrs),
-                    #     },
-                    #     ignore_index=True,
-                    # )
+                    if len(df_corr) == 0:
+                        df_corr = copy.deepcopy(df_tmp)
+                    else:
+                        df_corr = pd.concat([df_corr, df_tmp], axis=0, ignore_index=True)
                 except KeyError:
                     pass
 

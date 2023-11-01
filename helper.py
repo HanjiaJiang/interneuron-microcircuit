@@ -140,3 +140,40 @@ class Helper():
         # set t_sim and suppress current
         self.sim_dict["t_sim"] += dict_in["n_repeat"] * n_levels * seg
         self.stim_dict["ctype_stims"]["end"] = self.sim_dict["t_sim"]
+
+# Helper function to save timer data and calculate real-time factors 
+def save_rtf(btime, stime, mtime, spath):
+    print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
+    print(f"Simulate time & RTF: {stime:.3f} & {1000*stime/mtime:.3f}")
+    print(f"Total time & RTF: {btime+stime:.3f} & {1000*(btime+stime)/mtime:.3f}")
+    with open(spath, "w") as f:
+        f.write("build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n")
+        f.write(f"{btime},{stime},{btime+stime},{1000*btime/mtime},{1000*stime/mtime},{1000*(btime+stime)/mtime}\n")
+
+# (debug) Helper class for saving parameters with numpy arrays
+class NumpyEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return json.JSONEncoder.default(self, obj)
+
+# (debug)
+def save_params(params, fnames, data_path):
+    for i, fname in enumerate(fnames):
+        fpath = os.path.join(data_path, fname)
+        out_file = open(fpath, "w")
+        json.dump(params[i], out_file, indent=4, cls=NumpyEncoder)
+        out_file.close()
+
+# (debug)
+def save_code(data_path):
+    os.system(f"rsync -a *.py {data_path}")
+    os.system(f"rsync -a model analysis biology {data_path}")
+
+# (debug)
+def clean(dpath, dev_list):
+    if os.path.isdir(dpath):
+        for dev in dev_list:
+            dev_fname = f"{dev}*.dat"
+            os.system(f"rm -f {os.path.join(dpath, dev_fname)}")
+            os.system(f"rm -f {os.path.join(dpath, 'static', dev_fname)}")

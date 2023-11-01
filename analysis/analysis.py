@@ -411,7 +411,10 @@ class Analysis:
                         axis=1,
                     )
                     df = pd.DataFrame(data=data, columns=df_columns[dev_type])
-                    self.df[dev_type] = pd.concat([self.df[dev_type], df], axis=0, ignore_index=True)
+                    if len(self.df[dev_type]) == 0:
+                        self.df[dev_type] = copy.deepcopy(df)
+                    else:
+                        self.df[dev_type] = pd.concat([self.df[dev_type], df], axis=0, ignore_index=True)
             self.df[dev_type].to_pickle(pkl, compression="gzip")
         print("load_data() running time = {:.3f} s".format(time.time() - t0))
 
