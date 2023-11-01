@@ -7,7 +7,7 @@ from random import sample
 import nest
 import numpy as np
 
-import tools
+import helper
 
 SPIKE_TYPE = 0  # 0: constant ISIs, 1: neuron ISIs, 2: pooled ISIs, 3: Poisson
 DO_WFIT_ANYWAY = False
@@ -52,7 +52,7 @@ class STPwfit:
         self.stim_dict = self.network.stim_dict
 
         # Save parameters and code actually used (debug)
-        tools.save_params(
+        helper.save_params(
             [self.net_dict, self.sim_dict, self.stim_dict],
             ["net_dict.json", "sim_dict.json", "stim_dict.json"],
             self.network.sim_dict["data_path"]

@@ -43,7 +43,7 @@ This code implements and simulates a model of mouse barrel cortex with three typ
 
 ## User guide
 
-This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```)
+This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```). Results and plots will be saved to the path specified in [model/sim_dict.json](model/sim_dict.json) (```scans/test/``` by default).
 
 The results and figures in the publication require the simulation workflows in this code. These are the steps to run the simulation workflows:
 
