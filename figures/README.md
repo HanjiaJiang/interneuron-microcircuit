@@ -1,6 +1,6 @@
 # figures
 
-This folder receives figures created during simulation workflows, which can be merged with [merge.sh](merge.sh) to
+This folder collects figures created during simulation workflows, which can be merged with [merge.sh](merge.sh) to
 further create the figures actually used in the [publication](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1).
 The merged figures will be saved in a folder named "merged" created by merge.sh.
 
