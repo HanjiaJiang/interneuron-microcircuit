@@ -20,13 +20,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 This code implements and simulates a model of mouse barrel cortex with three types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and vasoactive intestinal peptide-expressing (VIP) cells. This code is a supplementary material for the publication [A Layered Microcircuit Model of Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1) and produces all the results and figures in the article. If you use this code, please cite the publication.
 
+Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
+
 ## Structure
 
 | directory | description |
 |-------------------|-------------------|
 | [analysis](./analysis/)    | functions for data analysis |
 | [biology](./biology/)    | biological data for figures and comparisons|
-| [figures](./figures/)    | folder to contain result figures |
+| [figures](./figures/)    | folder to collect and merge result figures |
 | [model](./model/)   | functions and parameters for main model |
 | [snakemake](./snakemake/)   | template folder for simulation workflows |
 | [STP](./STP/)   | functions and parameters for synaptic short-term plasticity (STP) |
@@ -39,13 +41,13 @@ This code implements and simulates a model of mouse barrel cortex with three typ
 | [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
 | [run_figures.sh](run_figures.sh) | bash script to merge result figures |
 | [environment.yml](environment.yml) | file specifying software dependencies |
-| [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis (in vivo criteria, colors, etc.) |
+| [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis and figures (in vivo criteria, colors, etc.) |
 
-## User guide
+## How to run
 
 This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```). Results and plots will be saved to the path specified in [model/sim_dict.json](model/sim_dict.json) (```scans/test/``` by default).
 
-The results and figures in the publication require the simulation workflows in this code. These are the steps to run the simulation workflows:
+This code also includes the simulation workflows to generate the results and figures in the publication. These are the steps to run the simulation workflows:
 
 - Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for these simulation tasks:
   ```gs-static```, ```gs-stp```,
@@ -73,7 +75,7 @@ The results and figures in the publication require the simulation workflows in t
     ```
 
 ## Software dependencies
-- NEST (3.x)
+- NEST (>= 3.3)
 - Python (>= 3.8)
 - Snakemake
 - matplotlib
@@ -81,3 +83,11 @@ The results and figures in the publication require the simulation workflows in t
 - pandas
 - scipy
 - seaborn
+
+## Acknowledgments
+
+This project received funding from the European Union’s Horizon 2020 Framework Programme for Research and Innovation under Specific Grant Agreement No. 945539 (Human Brain Project SGA3).
+
+## License
+
+GNU General Public License v3.0 (GPL-3.0)
