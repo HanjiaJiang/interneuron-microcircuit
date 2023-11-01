@@ -50,15 +50,6 @@ class CtypeStim:
                 else np.full(len(ctype_stim_dict["levels"]), np.nan)
             )
             frs_all_norm.append(norm)
-        # # Plot
-        # if True:
-        #     tmp_df = pd.DataFrame(
-        #         data=np.array(frs_all_norm[:4]).T, index=ctype_stim_dict["levels"]
-        #     )
-        #     g = sns.lineplot(data=tmp_df)
-        #     g.set(ylim=ylims)
-        #     plt.savefig(os.path.join(self.main.path, "ctypestim.tif"))
-        #     plt.close()
 
         # save data for scan analysis
         levels = ctype_stim_dict["levels"].astype(int)

@@ -64,7 +64,6 @@ class Thalamus:
             # Into Histogram
             hist = np.histogram(latencies, bins=bins)[0]
             # Divide to get fraction
-            # hist = hist/hist.sum()
             hists_all.append(hist)
         # Record
         df = pd.DataFrame(

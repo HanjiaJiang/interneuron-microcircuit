@@ -36,7 +36,6 @@ snakemake --jobs 50\
                             --output=out/{jobid}.out \
                             --cpus-per-task={cluster.nCPUs} \
                             --mem={cluster.mem} \
-                            --time={cluster.time} \
-                            --partition=blaustein \
+                            --time={cluster.time}" \
           --keep-incomplete\
           --jobname "scan.{jobid}"
