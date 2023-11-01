@@ -33,12 +33,15 @@ class Scan:
     # Load timer data and print statistics
     def load_timer(self):
         columns = pd.read_csv(os.path.join(self.scan_dirs[0], "timers.csv")).columns
-        self.timers = pd.DataFrame(columns=columns)
+        self.timers = None
         for scan_dir in self.scan_dirs:
             # Read to DataFrame object
             read = pd.read_csv(os.path.join(scan_dir, "timers.csv"))
             # Concatenate
-            self.timers = pd.concat([self.timers, read], ignore_index=True)
+            if self.timers is None:
+                self.timers = copy.deepcopy(read)
+            else:
+                self.timers = pd.concat([self.timers, read], ignore_index=True)
         print("Timer means:")
         print(self.timers.mean())
         print("Timer SDs:")
@@ -95,7 +98,8 @@ class Scan:
         varA, varB = self.svar_names[0], self.svar_names[1]
         varC, varD = self.svar_names[2], self.svar_names[3]
         df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
-        df_csv = df.groupby([varA, varB, varC, varD]).mean().reset_index()
+        df_ = keep_df_numbers(df, [varA, varB, varC, varD])
+        df_csv = df_.groupby([varA, varB, varC, varD]).mean().reset_index()
         # Filter
         if isinstance(filter, list):
             print("filter!!")
@@ -109,7 +113,7 @@ class Scan:
             print(df[:10])
         # Calculate RMSE
         df["RMSE"] = ((df[dstr] - df[cstr]) / df[cstr]).pow(2)
-        df = df.groupby([varA, varB, varC, varD]).mean().pow(1 / 2).reset_index()
+        df = df_.groupby([varA, varB, varC, varD]).mean().pow(1 / 2).reset_index()
         df_csv["RMSE"] = df["RMSE"]
         print(df[:100])
         print(df_csv[:100])
@@ -157,9 +161,10 @@ class Scan:
     def wrap_fr(self, ylims=None):
         df_pop = self.results["pop"]
         colors = self.populations["colors"].values
-        df = df_pop.groupby(["populations"]).mean().reset_index()
+        df_ = keep_df_numbers(df_pop, ["populations"])
+        df = df_.groupby(["populations"]).mean().reset_index()
         df["fr_data_mu_sd"] = (
-            df_pop.groupby(["populations"]).std().reset_index()["fr_data_mu"]
+            df_.groupby(["populations"]).std().reset_index()["fr_data_mu"]
         )
         df["layer"] = self.populations["layer"].values
         df["subtype"] = self.populations["subtype"].values
@@ -182,8 +187,9 @@ class Scan:
         # Data
         df_lyr = self.results["lyr"]
         colors = self.populations["colors"].values
-        df_mean = df_lyr.groupby(["layer"]).mean().reset_index()
-        df_std = df_lyr.groupby(["layer"]).std().reset_index()
+        df_ = keep_df_numbers(df_lyr, ["layer"])
+        df_mean = df_.groupby(["layer"]).mean().reset_index()
+        df_std = df_.groupby(["layer"]).std().reset_index()
         # Criteria
         corr_criteria = [
             (df_lyr["corr_cri_max"][0], "awake\nmax"),
@@ -309,7 +315,8 @@ class Scan:
             # X values: levels
             xlevels = group[col_lvl].iloc[0].values
             # Y values:
-            y_data_in = group.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+            group_ = keep_df_numbers(group, ["pop_idx"])
+            y_data_in = group_.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
             # L4 SOM test code
             l4_test_code = int(group["ctype_stim"].iloc[0])
             # Get target from results
@@ -326,7 +333,7 @@ class Scan:
             y_data_in = y_data_in[poi]
             target_in = poi.index(target)
             # Standard deviation (shaded area)
-            stds = group.groupby(["pop_idx"]).std().reset_index()[col_fr].values
+            stds = group_.groupby(["pop_idx"]).std().reset_index()[col_fr].values
             stds = stds[poi]
             y_maxs = y_data_in + stds
             y_mins = y_data_in - stds
@@ -367,8 +374,9 @@ class Scan:
         for col in df.columns:
             if "ctypestim_frs-norm" in col:
                 cols.append(col)
+        df_ = keep_df_numbers(df, ["ctypestim-target", "populations"] + cols)
         df_mean = (
-            df[["ctypestim-target", "populations"] + cols]
+            df_[["ctypestim-target", "populations"] + cols]
             .groupby(["ctypestim-target", "populations"])
             .mean()
             .reset_index()
@@ -390,7 +398,8 @@ class Scan:
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
         for levels, group in df.groupby(groupby):
-            df_tmp = group.groupby(["time"]).mean().reset_index()
+            group_ = keep_df_numbers(group, ["time"])
+            df_tmp = group_.groupby(["time"]).mean().reset_index()
             ys = df_tmp[cols].values.T
             suffix = "_static" if self.stp == 0 else "_stp"
             plabel_layer = "A3" if self.stp == 0 else "B3"
@@ -444,9 +453,17 @@ class Scan:
         # Calculate peak gaps
         df = pd.read_csv("results_pop.csv")
         df_peak_gap = df[["populations", "th-latency_peak_gap"]]
+        df_ = keep_df_numbers(df_peak_gap, ["populations"])
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
+
+def keep_df_numbers(df_in, group_cols):
+    df_out = df_in.select_dtypes(include=['number'])
+    for col in group_cols:
+        if col not in df_out.columns:
+            df_out = pd.concat([df_in[col], df_out], axis=1)
+    return df_out
 
 if __name__ == "__main__":
     # Prepare

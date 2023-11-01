@@ -1,8 +1,6 @@
 #!/bin/bash
-# This script creates simulation workflows with Slurm, Snakemake, and NEST.
+# This script creates simulation workflows with Snakemake and NEST.
 # These workflows produce data and figures described in the main documentation.
-# Author: Han-Jia Jiang
-# Date: 2023-10-30
 
 # Create list of workflow folders
 snakes=("snake_gs-static" \
@@ -24,4 +22,5 @@ done
 
 # Then, Snakemake workflows can be executed with such commands:
 # cd snake_gs-static
-# sbatch snake.sh
+# srun --nodes=1 --ntasks-per-node=1 --cpus-per-task=24 --time=02:00:00 --pty bash -i
+# bash snakemake.sh

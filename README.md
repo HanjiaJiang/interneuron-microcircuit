@@ -70,7 +70,6 @@ This code runs under the Linux environment. These are the steps to run it:
     ```
 
 ## Software dependencies
-- Slurm (20.11.4)
 - Snakemake (7.6.2)
 - NEST (3.3)
 - Python (3.8.13)
@@ -78,3 +77,4 @@ This code runs under the Linux environment. These are the steps to run it:
 - pandas (1.4.2)
 - seaborn (0.11.2)
 - matplotlib (3.5.2)
+- scipy

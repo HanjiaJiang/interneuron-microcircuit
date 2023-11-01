@@ -1,0 +1,13 @@
+channels:
+  - bioconda
+  - conda-forge
+
+dependencies:
+  - matplotlib
+  - nest-simulator
+  - numpy
+  - pandas
+  - python >= 3.8
+  - scipy
+  - seaborn
+  - snakemake
