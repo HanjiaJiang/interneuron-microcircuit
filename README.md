@@ -43,7 +43,9 @@ This code implements and simulates a model of mouse barrel cortex with three typ
 
 ## User guide
 
-This code runs under the Linux environment. These are the steps to run it:
+This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```)
+
+The results and figures in the publication require the simulation workflows in this code. These are the steps to run the simulation workflows:
 
 - Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for these simulation tasks:
   ```gs-static```, ```gs-stp```,
