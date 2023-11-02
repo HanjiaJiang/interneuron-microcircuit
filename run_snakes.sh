@@ -22,6 +22,7 @@ for snake in "${snakes[@]}"; do
   rsync -a snakemake/$snake/Snakefile $snake
 done
 
+echo "run_snakes.sh done!"
 # Then, Snakemake workflows can be initiated with such steps:
 # cd snake_gs-static
 # bash snakemake.sh

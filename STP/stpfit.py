@@ -83,8 +83,9 @@ class STPfitHelper:
         fitness = self.stp_fit.run_sim(
             {"synapse_model": "tsodyks_synapse", "U": U, "tau_fac": F, "tau_rec": D}
         )
-        self.fitness = self.fitness.append(
-            {"U": U, "F": F, "D": D, "fitness": fitness}, ignore_index=True
+        df_tmp = pd.DataFrame({"U": [U], "F": [F], "D": [D], "fitness": fitness})
+        self.fitness = pd.concat(
+            [self.fitness, df_tmp], axis=0, ignore_index=True
         )
 
     # Run fitting scan

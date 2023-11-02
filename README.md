@@ -45,7 +45,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 
 ## How to run
 
-This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```). Results and plots will be saved to the path specified in [model/sim_dict.json](model/sim_dict.json) (```scans/test/``` by default).
+This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```). Results and plots will be saved to the path specified in [model/sim_dict.json](model/sim_dict.json) (the path is ```scans/test/``` by default).
 
 This code also includes the simulation workflows to generate the results and figures in the publication. These are the steps to run the simulation workflows:
 
