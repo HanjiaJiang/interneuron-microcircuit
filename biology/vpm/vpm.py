@@ -2,12 +2,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import curve_fit
 from scipy.stats import gamma
+
 np.set_printoptions(precision=2, linewidth=500, suppress=True)
 
 # settings
 resol = 0.1
 func = "lognormal"
 datafn = "vpm"
+
 
 # set top and right borders of the plot to invisible
 def set_frame_invisible(ax_in, all=False):
@@ -21,18 +23,29 @@ def set_frame_invisible(ax_in, all=False):
 # define functions
 # 1: lognormal
 def logn(x, mu, sigma, size):
-    return size*np.exp(-(np.log(x) - mu)**2/(2*sigma**2))/((x)*sigma*np.sqrt(2*np.pi))
+    return (
+        size
+        * np.exp(-((np.log(x) - mu) ** 2) / (2 * sigma**2))
+        / ((x) * sigma * np.sqrt(2 * np.pi))
+    )
+
 
 # 2: lognormal with shifting
 def logn_s(x, mu, sigma, size, shift):
-    return size*np.exp(-(np.log(x+shift) - mu)**2/(2*sigma**2))/((x+shift)*sigma*np.sqrt(2*np.pi))
+    return (
+        size
+        * np.exp(-((np.log(x + shift) - mu) ** 2) / (2 * sigma**2))
+        / ((x + shift) * sigma * np.sqrt(2 * np.pi))
+    )
+
 
 # 3: gamma
-def gamma_(x, shape, loc, scale, size=1.):
-    return size*gamma.pdf(x, shape, loc, scale)
+def gamma_(x, shape, loc, scale, size=1.0):
+    return size * gamma.pdf(x, shape, loc, scale)
+
 
 # read data
-data = np.loadtxt(datafn+".csv", delimiter=",")
+data = np.loadtxt(datafn + ".csv", delimiter=",")
 # time alignment
 data = data[np.argsort(data[:, 0])]
 data[:, 0] = data[:, 0] - data[0, 0] + resol
@@ -45,7 +58,7 @@ print("xs={} ...".format(xs[:10]))
 print("ys={} ...".format(ys[:10]))
 
 # variables for fitting
-time_limit = 25.
+time_limit = 25.0
 popt = None
 pcov = None
 xs_fit = np.arange(min(xs), max(xs), resol)
@@ -57,11 +70,15 @@ if func == "lognormal":
     mu, sigma, size = popt
     ys_fit = logn(xs_fit, mu, sigma, size)
 elif func == "lognormal_shift":
-    popt, pcov = curve_fit(logn_s, xs, ys, bounds=([0., 0., 0., 0.], [1e3, 1e3, 1e3, 1e3]))
+    popt, pcov = curve_fit(
+        logn_s, xs, ys, bounds=([0.0, 0.0, 0.0, 0.0], [1e3, 1e3, 1e3, 1e3])
+    )
     mu, sigma, size, shift = popt
     ys_fit = logn_s(xs_fit, mu, sigma, scale, shift)
 elif func == "gamma":
-    popt, pcov = curve_fit(gamma_, xs, ys, bounds=([0., 0., 0., 0.], [1e1, 1e1, 1e2, 1e3]))
+    popt, pcov = curve_fit(
+        gamma_, xs, ys, bounds=([0.0, 0.0, 0.0, 0.0], [1e1, 1e1, 1e2, 1e3])
+    )
     shape, loc, scale, size = popt
     ys_fit = gamma_(xs_fit, shape, loc, scale, size)
 else:
@@ -73,12 +90,17 @@ print("popt = {}".format(popt))
 print("pcov =\n{}".format(pcov))
 
 np.savetxt(
-    "vpm_fit.csv", np.array([xs_fit, ys_fit]).T, delimiter=",",
-    fmt="%f", header="time,rate", comments="")
+    "vpm_fit.csv",
+    np.array([xs_fit, ys_fit]).T,
+    delimiter=",",
+    fmt="%f",
+    header="time,rate",
+    comments="",
+)
 
 plt.figure(figsize=(1.5, 1.5))
-plt.scatter(xs[xs<time_limit], ys[xs<time_limit], s=0.5, color="dimgray")
-plt.plot(xs_fit[xs_fit<time_limit], ys_fit[xs_fit<time_limit], lw=1, color="k")
+plt.scatter(xs[xs < time_limit], ys[xs < time_limit], s=0.5, color="dimgray")
+plt.plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, color="k")
 ax = plt.gca()
 set_frame_invisible(ax)
 ax.set_xticks([0, 10, 20], labels=[0, 10, 20], fontsize="x-small")

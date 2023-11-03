@@ -43,7 +43,7 @@ if __name__ == "__main__":
     helper.save_params(
         [network.net_dict, network.sim_dict, network.stim_dict],
         ["net_dict.json", "sim_dict.json", "stim_dict.json"],
-        network.sim_dict["data_path"]
+        network.sim_dict["data_path"],
     )
     helper.save_code(network.sim_dict["data_path"])
 
@@ -56,7 +56,9 @@ if __name__ == "__main__":
     postsim = time.time()
     # Save real time factor
     spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
-    helper.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
+    helper.save_rtf(
+        postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath
+    )
 
     # Do data analysis
     analysis = Analysis(network, run_sim=SIMULATE)

@@ -4,7 +4,8 @@ import json
 import numpy as np
 import matplotlib.pyplot as plt
 
-class STP():
+
+class STP:
     """The main class to handle STP with."""
 
     def __init__(self, network, stp_path, spath):
@@ -96,9 +97,7 @@ class STP():
             ax[i].set_yticklabels([0, 0.5, 1.0], fontsize="x-small")
 
             # second y axis
-            secax = ax[i].secondary_yaxis(
-                "right", functions=(self.func1, self.func2)
-            )
+            secax = ax[i].secondary_yaxis("right", functions=(self.func1, self.func2))
             secax.set_ylabel("Time (ms)", fontsize="x-small", rotation=270)
             secax.set_yticks([0, 500, 1000])
             secax.set_yticklabels([0, 500, 1000], fontsize="x-small")
@@ -148,9 +147,11 @@ class STP():
         plt.savefig(os.path.join(self.spath, "stp.tif"), dpi=300)
         plt.close()
 
+
 def set_frame_width(ax, lw):
     for axis in ["top", "bottom", "left", "right"]:
         ax.spines[axis].set_linewidth(lw)
+
 
 if __name__ == "__main__":
     stp = STP(None, "stp.json", "")

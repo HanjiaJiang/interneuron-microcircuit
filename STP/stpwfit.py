@@ -15,12 +15,14 @@ MS_PER_S = 1000.0
 GS_START = 10000.0
 GS_END = 15000.0
 
+
 # Helper class to handle the output format with numpy arrays
 class NumpyEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, np.ndarray):
             return obj.tolist()
         return json.JSONEncoder.default(self, obj)
+
 
 class STPwfit:
     """The class for STP weight scaling."""
@@ -57,7 +59,7 @@ class STPwfit:
         helper.save_params(
             [self.net_dict, self.sim_dict, self.stim_dict],
             ["net_dict.json", "sim_dict.json", "stim_dict.json"],
-            self.network.sim_dict["data_path"]
+            self.network.sim_dict["data_path"],
         )
 
         # Simulate
@@ -88,12 +90,16 @@ class STPwfit:
         self.get_all_isi()
 
         # Fit (must use network, which has STP)
-        self.loop_projections(network.net_dict["populations"], network.net_dict["stp_dict"])
+        self.loop_projections(
+            network.net_dict["populations"], network.net_dict["stp_dict"]
+        )
 
         # Output
         network.net_dict["w_mod_stp"] = self.stp_weights / self.static_weights
         network.w_scaling_by_key("w_mod_stp")
-        np.savetxt(w_mod_stp_fn, network.net_dict["w_mod_stp"], fmt="%22.20f", delimiter=",")
+        np.savetxt(
+            w_mod_stp_fn, network.net_dict["w_mod_stp"], fmt="%22.20f", delimiter=","
+        )
         np.savetxt(
             w_mod_stp_fn.replace(".csv", "_view.csv"),
             network.net_dict["w_mod_stp"],
@@ -247,9 +253,7 @@ class STPwfit:
             stp["synapse_model"] = "wr_synapse"
 
             # set generator and neurons
-            spk_gen = nest.Create(
-                "spike_generator", params={"spike_times": spk_ts_}
-            )
+            spk_gen = nest.Create("spike_generator", params={"spike_times": spk_ts_})
             pre_parrot = nest.Create("parrot_neuron")
             post_neuron = nest.Create(
                 self.net_dict["neuron_model"], params=neuron_params

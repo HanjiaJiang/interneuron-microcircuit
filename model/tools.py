@@ -2,6 +2,7 @@ import os
 
 import numpy as np
 
+
 def get_lognormal(mu_in, sigma_in):
     """Calculate the mean and standard deviation of the underlying normal distribution of a lognormal distribution."""
     # var_out, mu_out: variance and mean of the underlying normal distribution

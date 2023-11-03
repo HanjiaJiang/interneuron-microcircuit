@@ -14,7 +14,7 @@ class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
 
     def __init__(self, inputs=None):
-        self.svar_names = ["STP","thalamus","ctype_stim","master_seed"]
+        self.svar_names = ["STP", "thalamus", "ctype_stim", "master_seed"]
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
@@ -162,7 +162,7 @@ class Scan:
         normline=False,
         plabel="",
         llabel="",
-        legend=False
+        legend=False,
     ):
         """Plot results of cell-type-specific stimulation."""
         # Data: x is dimension 0
@@ -293,7 +293,7 @@ class Scan:
                 normline=normline,
                 plabel=plot_label,
                 llabel=layer_label,
-                legend=legend
+                legend=legend,
             )
         # Calculate changes from basline
         cols = []
@@ -388,11 +388,12 @@ class Scan:
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
-    df_out = df_in.select_dtypes(include=['number'])
+    df_out = df_in.select_dtypes(include=["number"])
     for col in group_cols:
         if col not in df_out.columns:
             df_out = pd.concat([df_in[col], df_out], axis=1)
     return df_out
+
 
 if __name__ == "__main__":
     # Prepare

@@ -278,7 +278,7 @@ def plotgrid(
     cbar_fmt=None,
     dpi=300,
     lw=0.5,
-    logscale=False
+    logscale=False,
 ):
     """Plot heatmaps according to input."""
     plt.figure(figsize=figsize)
@@ -452,7 +452,7 @@ def plotfr(
 ):
     """Plot population firing rates of cortical neurons."""
     # Preparation
-    df_num = df_in.select_dtypes(include=['number'])
+    df_num = df_in.select_dtypes(include=["number"])
     df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
     df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)

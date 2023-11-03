@@ -11,6 +11,7 @@ import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
 
+
 class STPfitHelper:
     """The class to help with STP fittings."""
 
@@ -84,9 +85,7 @@ class STPfitHelper:
             {"synapse_model": "tsodyks_synapse", "U": U, "tau_fac": F, "tau_rec": D}
         )
         df_tmp = pd.DataFrame({"U": [U], "F": [F], "D": [D], "fitness": fitness})
-        self.fitness = pd.concat(
-            [self.fitness, df_tmp], axis=0, ignore_index=True
-        )
+        self.fitness = pd.concat([self.fitness, df_tmp], axis=0, ignore_index=True)
 
     # Run fitting scan
     def run(self, Us=None, Fs=None, Ds=None):
@@ -122,6 +121,7 @@ class STPfitHelper:
         self.fitness.sort_values(["fitness"]).to_csv(
             f"fitness/{self.exp_fn}/{ulist_str}.csv", index=False, float_format="%10.4f"
         )
+
 
 def set_frame_width(ax, lw):
     for axis in ["top", "bottom", "left", "right"]:
@@ -499,6 +499,7 @@ class STPfit:
     def conclude_fitness(self):
         self.fitness = np.sqrt(self.SumSqErr / self.SumSqN)
 
+
 if __name__ == "__main__":
     with open("stp.json", "r") as js:
         stp = json.load(js)
@@ -510,7 +511,8 @@ if __name__ == "__main__":
             for j, target in enumerate(source_dict.keys()):
                 stp_dict = source_dict[target]
                 if (
-                    source.replace("_", "") == stpfit_helper.exp_dict["connection"]["source"]
+                    source.replace("_", "")
+                    == stpfit_helper.exp_dict["connection"]["source"]
                     and target.replace("_", "")
                     == stpfit_helper.exp_dict["connection"]["target"]
                 ):

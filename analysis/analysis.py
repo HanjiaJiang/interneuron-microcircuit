@@ -16,6 +16,7 @@ import plots
 
 class Analysis:
     """The class for all analyses of the model."""
+
     def __init__(
         self,
         network,
@@ -81,13 +82,13 @@ class Analysis:
             spath=self.path,
             cbar_fmt=formatter,
             dpi=600,
-            logscale=True
+            logscale=True,
         )
 
         # PSC
         if not self.has_stp:
             weight_grid = copy.deepcopy(self.network.psc_means)
-            weight_grid[prob_grid==0.0] = 0.0
+            weight_grid[prob_grid == 0.0] = 0.0
             plots.plotgrid(
                 weight_grid,
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
@@ -105,10 +106,30 @@ class Analysis:
         if "w_mod_stp" in self.net_dict:
             w_mod_stp = self.net_dict["w_mod_stp"]
             w_mod_stp = np.concatenate(
-                (np.array(w_mod_stp),
-                # Thalamic input; only compensating for U
-                np.array([[2.5, 1.43, 1.0, 1.0, 2.5, 1.43, 20.0, 2.5, 1.43, 1.0, 2.5, 1.43, 1.0]]).T),
-                axis=1
+                (
+                    np.array(w_mod_stp),
+                    # Thalamic input; only compensating for U
+                    np.array(
+                        [
+                            [
+                                2.5,
+                                1.43,
+                                1.0,
+                                1.0,
+                                2.5,
+                                1.43,
+                                20.0,
+                                2.5,
+                                1.43,
+                                1.0,
+                                2.5,
+                                1.43,
+                                1.0,
+                            ]
+                        ]
+                    ).T,
+                ),
+                axis=1,
             )
             plots.plotgrid(
                 w_mod_stp,
@@ -124,7 +145,7 @@ class Analysis:
                 cmap="Greens",
                 pname="w_mod_stp",
                 spath=self.path,
-                logscale=True
+                logscale=True,
             )
 
     def load(self):
@@ -419,7 +440,9 @@ class Analysis:
                     if len(self.df[dev_type]) == 0:
                         self.df[dev_type] = copy.deepcopy(df)
                     else:
-                        self.df[dev_type] = pd.concat([self.df[dev_type], df], axis=0, ignore_index=True)
+                        self.df[dev_type] = pd.concat(
+                            [self.df[dev_type], df], axis=0, ignore_index=True
+                        )
             self.df[dev_type].to_pickle(pkl, compression="gzip")
         print("load_data() running time = {:.3f} s".format(time.time() - t0))
 

@@ -153,7 +153,9 @@ class AI:
                     if len(df_corr) == 0:
                         df_corr = copy.deepcopy(df_tmp)
                     else:
-                        df_corr = pd.concat([df_corr, df_tmp], axis=0, ignore_index=True)
+                        df_corr = pd.concat(
+                            [df_corr, df_tmp], axis=0, ignore_index=True
+                        )
                 except KeyError:
                     pass
 

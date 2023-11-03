@@ -34,7 +34,8 @@ CTYPE_STIM_N_REPEAT = 20
 CTYPE_STIM_N_LEVELS = 8
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
-class Helper():
+
+class Helper:
     """A helper class to help build the model with optional features."""
 
     def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record):
@@ -42,7 +43,9 @@ class Helper():
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
-        self.network.sim_dict['local_num_threads'] = min(os.cpu_count(), MAX_NUM_THREADS)  # n of threads
+        self.network.sim_dict["local_num_threads"] = min(
+            os.cpu_count(), MAX_NUM_THREADS
+        )  # n of threads
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
@@ -90,11 +93,13 @@ class Helper():
                     self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
                 self.set_ctype_stim(6)
             else:
-                raise ValueError("Cell-type-specific stimulation code must be 0--6, 101, or 102")
+                raise ValueError(
+                    "Cell-type-specific stimulation code must be 0--6, 101, or 102"
+                )
             self.network.rs_window = (5000.0, 10000.0)
         self.sim_dict["master_seed"] = self.seed
         if self.weight_record:
-            self.net_dict["rec_dev"] += ['weight_recorder']
+            self.net_dict["rec_dev"] += ["weight_recorder"]
 
     def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
         """Set the model for cell-type-specific stimulation."""
@@ -109,7 +114,9 @@ class Helper():
                 "duration": 1000.0,
                 "interval": 1000.0,
                 "targets": [target],
-                "levels": np.arange(0.0, max_rate + 0.1, max_rate / CTYPE_STIM_N_LEVELS),
+                "levels": np.arange(
+                    0.0, max_rate + 0.1, max_rate / CTYPE_STIM_N_LEVELS
+                ),
             }
         # handle json
         starts_dict, n_levels = {}, len(dict_in["levels"])
@@ -164,14 +171,20 @@ class Helper():
         self.sim_dict["t_sim"] += dict_in["n_repeat"] * n_levels * seg
         self.stim_dict["ctype_stims"]["end"] = self.sim_dict["t_sim"]
 
+
 def save_rtf(btime, stime, mtime, spath):
     """Helper function to save timer data and calculate real-time factors"""
     print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
     print(f"Simulate time & RTF: {stime:.3f} & {1000*stime/mtime:.3f}")
     print(f"Total time & RTF: {btime+stime:.3f} & {1000*(btime+stime)/mtime:.3f}")
     with open(spath, "w") as f:
-        f.write("build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n")
-        f.write(f"{btime},{stime},{btime+stime},{1000*btime/mtime},{1000*stime/mtime},{1000*(btime+stime)/mtime}\n")
+        f.write(
+            "build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n"
+        )
+        f.write(
+            f"{btime},{stime},{btime+stime},{1000*btime/mtime},{1000*stime/mtime},{1000*(btime+stime)/mtime}\n"
+        )
+
 
 class NumpyEncoder(json.JSONEncoder):
     """Helper class to handle the output format with numpy arrays."""
@@ -181,6 +194,7 @@ class NumpyEncoder(json.JSONEncoder):
             return obj.tolist()
         return json.JSONEncoder.default(self, obj)
 
+
 def save_params(params, fnames, data_path):
     """Helper function to save the model parameters used."""
     for i, fname in enumerate(fnames):
@@ -189,10 +203,12 @@ def save_params(params, fnames, data_path):
         json.dump(params[i], out_file, indent=4, cls=NumpyEncoder)
         out_file.close()
 
+
 def save_code(data_path):
     """Helper function to save the code used."""
     os.system(f"rsync -a *.py {data_path}")
-    os.system(f"rsync -a model analysis biology STP --exclude=\"*.tif\" {data_path}")
+    os.system(f'rsync -a model analysis biology STP --exclude="*.tif" {data_path}')
+
 
 def clean(dpath, dev_list):
     """Helper function to clean spike recording files after simulation and analysis."""

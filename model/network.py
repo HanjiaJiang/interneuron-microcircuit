@@ -65,7 +65,14 @@ class Network:
                 psp_means[:, i] *= self.net_dict["g"]
                 delay_means[:, i] = self.net_dict["delays_I"][0]
                 delay_stds[:, i] = self.net_dict["delays_I"][1]
-        self.net_dict.update({"psp_means": psp_means, "psp_relative_stds": psp_relative_stds, "delay_means": delay_means, "delay_stds": delay_stds})
+        self.net_dict.update(
+            {
+                "psp_means": psp_means,
+                "psp_relative_stds": psp_relative_stds,
+                "delay_means": delay_means,
+                "delay_stds": delay_stds,
+            }
+        )
 
     def get_pscs(self):
         """Calculate PSCs (actual weights used in the model) according to PSPs and cell-type-specific parameters."""
@@ -73,7 +80,9 @@ class Network:
         self.psc_relative_stds = self.net_dict["psp_relative_stds"]
         # Add space for thalamocortical PSCs (to be calculated if thalamic input is provided)
         self.psc_means = np.hstack((self.psc_means, np.zeros((len(self.psc_means), 1))))
-        self.psc_relative_stds = np.hstack((self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1))))
+        self.psc_relative_stds = np.hstack(
+            (self.psc_relative_stds, np.zeros((len(self.psc_relative_stds), 1)))
+        )
 
     def w_scaling_by_key(self, key):
         """Scale weights specified by key."""
@@ -109,21 +118,27 @@ class Network:
         # Cell-type-specific parameters
         ctsp = self.net_dict["ctsp"]
         # Delete remaining GID file
-        if os.path.isfile(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat")):
+        if os.path.isfile(
+            os.path.join(self.sim_dict["data_path"], "population_GIDs.dat")
+        ):
             os.remove(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat"))
         # Set populations and save GIDs to GID file
         self.populations = []
-        gid_file = open(os.path.join(self.sim_dict["data_path"], "population_GIDs.dat"), "w+")
+        gid_file = open(
+            os.path.join(self.sim_dict["data_path"], "population_GIDs.dat"), "w+"
+        )
         for i, name in enumerate(self.net_dict["populations"]):
-            population = nest.Create(self.net_dict["neuron_model"], int(self.net_dict["N_full"][i]))
+            population = nest.Create(
+                self.net_dict["neuron_model"], int(self.net_dict["N_full"][i])
+            )
             nest.SetStatus(
                 population,
                 {
                     "E_L": ctsp["E_L"][i],
                     "V_th": ctsp["V_th"][i],
-                    "C_m":  ctsp["C_m"][i],
-                    "tau_m":  ctsp["tau_m"][i],
-                    "V_reset":  ctsp["V_reset"][i],
+                    "C_m": ctsp["C_m"][i],
+                    "tau_m": ctsp["tau_m"][i],
+                    "V_reset": ctsp["V_reset"][i],
                     "t_ref": self.net_dict["neuron_params"]["t_ref"],
                     "tau_syn_ex": self.net_dict["neuron_params"]["tau_syn_ex"],
                     "tau_syn_in": self.net_dict["neuron_params"]["tau_syn_in"],
@@ -179,14 +194,20 @@ class Network:
         if self.stim_dict["thalamic_input"]:
             if nest.Rank() == 0:
                 print("Thalamic input created")
-            self.thalamic_population = nest.Create("parrot_neuron", self.stim_dict["n_thal"])
+            self.thalamic_population = nest.Create(
+                "parrot_neuron", self.stim_dict["n_thal"]
+            )
             for i in range(len(self.stim_dict["times"])):
                 generator = nest.Create("inhomogeneous_poisson_generator")
                 nest.SetStatus(
                     generator,
                     {
-                        "rate_times": self.stim_dict["thalamic_inhomogeneous"]["rate_times"][i],
-                        "rate_values": self.stim_dict["thalamic_inhomogeneous"]["rate_shape"][i],
+                        "rate_times": self.stim_dict["thalamic_inhomogeneous"][
+                            "rate_times"
+                        ][i],
+                        "rate_values": self.stim_dict["thalamic_inhomogeneous"][
+                            "rate_shape"
+                        ][i],
                     },
                 )
                 nest.Connect(generator, self.thalamic_population)
@@ -216,7 +237,9 @@ class Network:
             # Set different levels (strengths) of stimulation
             for i, level in enumerate(ctype_stim_dict["levels"]):
                 if nest.Rank() == 0:
-                    print(f"cell-type-specific stimulation: {level:.0f} spikes/s, {ctype_stim_dict['starts'][str(level)]}")
+                    print(
+                        f"cell-type-specific stimulation: {level:.0f} spikes/s, {ctype_stim_dict['starts'][str(level)]}"
+                    )
                 if level == 0:
                     continue
                 for j, start in enumerate(ctype_stim_dict["starts"][str(level)]):
@@ -273,7 +296,11 @@ class Network:
                 w_mu_ln, w_sigma_ln = tools.get_lognormal(abs(w_mu), w_sigma)
                 d_mu_ln, d_sigma_ln = tools.get_lognormal(d_mu, d_sigma)
                 # Fill in connectivity and synaptic parameters
-                conn_dict = {"rule": "pairwise_bernoulli", "p": p, "allow_autapses": True}
+                conn_dict = {
+                    "rule": "pairwise_bernoulli",
+                    "p": p,
+                    "allow_autapses": True,
+                }
                 syn_dict = {
                     "synapse_model": "static_synapse",
                     "weight": np.sign(w_mu)
@@ -286,10 +313,16 @@ class Network:
                 }
                 # Assign STP if specified
                 if stp_dict != {}:
-                    self.assign_stp(syn_dict, stp_dict, source_name, target_name, tau_syn)
+                    self.assign_stp(
+                        syn_dict, stp_dict, source_name, target_name, tau_syn
+                    )
                 if syn_dict["synapse_model"] == "tsodyks_synapse":
                     if "weight_recorder" in self.net_dict["rec_dev"]:
-                        self.add_wr_copysynapse("tsodyks_synapse", "tsodyks_synapse_wr", self.weight_recorder)
+                        self.add_wr_copysynapse(
+                            "tsodyks_synapse",
+                            "tsodyks_synapse_wr",
+                            self.weight_recorder,
+                        )
                         syn_dict["synapse_model"] = "tsodyks_synapse_wr"
                 # Connect
                 nest.Connect(source_pop, target_pop, conn_dict, syn_dict)
@@ -312,7 +345,7 @@ class Network:
                 self.net_dict["PSP_ext"],
                 ctsp["C_m"][i],
                 ctsp["tau_m"][i],
-                self.net_dict["neuron_params"]["tau_syn_ex"], # excitatory only
+                self.net_dict["neuron_params"]["tau_syn_ex"],  # excitatory only
             )
             syn_dict = {
                 "synapse_model": "static_synapse",
@@ -333,7 +366,9 @@ class Network:
         ctsp = self.net_dict["ctsp"]
         probs = self.stim_dict["conn_probs_th"]
         tau_syn = self.net_dict["neuron_params"]["tau_syn_ex"]  # excitatory only
-        ratio_sd_mean = (0.13/0.49) # ratio of SD/mean of thalamocortical PSP, from Bruno & Sakmann (2006)
+        ratio_sd_mean = (
+            0.13 / 0.49
+        )  # ratio of SD/mean of thalamocortical PSP, from Bruno & Sakmann (2006)
         if nest.Rank() == 0:
             print("Thalamic input connected")
         for i, target_pop in enumerate(self.populations):
@@ -353,7 +388,13 @@ class Network:
             # Get STP
             if self.net_dict["stp_dict"] != {}:
                 target_name = self.net_dict["populations"][i]
-                self.assign_stp(syn_dict_th, self.net_dict["stp_dict"], "Eth", target_name, self.net_dict["neuron_params"]["tau_syn_ex"])
+                self.assign_stp(
+                    syn_dict_th,
+                    self.net_dict["stp_dict"],
+                    "Eth",
+                    target_name,
+                    self.net_dict["neuron_params"]["tau_syn_ex"],
+                )
                 # Compensate the weight for U (STP parameter for release probability)
                 w_mu /= syn_dict_th["U"]
                 w_sigma /= syn_dict_th["U"]
