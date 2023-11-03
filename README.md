@@ -91,3 +91,7 @@ This project received funding from the European Union’s Horizon 2020 Framework
 ## License
 
 GNU General Public License v3.0 (GPL-3.0)
+
+## Keywords
+
+Spiking neural network; short-term synaptic plasticity; barrel cortex; thalamocortical

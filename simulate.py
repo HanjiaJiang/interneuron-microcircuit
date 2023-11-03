@@ -26,7 +26,6 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper
 
-SIMULATE = True # (debug)
 USE_STP = False
 THALAMUS = False
 CTYPE_STIM = -1
@@ -52,13 +51,12 @@ if __name__ == "__main__":
     prebuild = time.time()
     network.build()
     postbuild = time.time()
-    if SIMULATE:
-        # Run simulation
-        network.simulate()
-        postsim = time.time()
-        # Save real time factor
-        spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
-        helper.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
+    # Run simulation
+    network.simulate()
+    postsim = time.time()
+    # Save real time factor
+    spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
+    helper.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
 
     # Do data analysis
     analysis = Analysis(network, run_sim=SIMULATE)
