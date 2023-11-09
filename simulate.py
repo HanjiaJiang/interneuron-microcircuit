@@ -61,7 +61,7 @@ if __name__ == "__main__":
     )
 
     # Do data analysis
-    analysis = Analysis(network, run_sim=SIMULATE)
+    analysis = Analysis(network)
     analysis.run(network.rs_window)
 
     # Clean spike recording data after analysis is done
