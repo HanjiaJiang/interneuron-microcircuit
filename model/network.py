@@ -11,7 +11,7 @@ from . import tools
 class Network:
     """The class for creation of the main network model."""
 
-    def __init__(self, w_mod_mtx=None, rs_window=(10000.0, 15000.0)):
+    def __init__(self, rs_window=(10000.0, 15000.0)):
         # Read network parameters from .json files
         self.read_params_from_json()
         # Set weights and delays for network connections
@@ -268,7 +268,7 @@ class Network:
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
 
-    def connect_cortex(self, inter_laminar_delay=1.0):
+    def connect_cortex(self):
         "Create intracortical connections."
         if nest.Rank() == 0:
             print("Intracortical connections created")

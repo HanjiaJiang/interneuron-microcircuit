@@ -33,7 +33,7 @@ def calc_psc(psp_val, C_m, tau_m, tau_syn):
     return PSC_e
 
 
-def get_weight_mtx(net_dict, lyr_spe=False):
+def get_weight_mtx(net_dict):
     """Get the weights (PSCs) of the whole connectivity matrix."""
     ctsp = net_dict["ctsp"]
     mtx_shape = (len(net_dict["populations"]), len(net_dict["populations"]))
