@@ -74,7 +74,7 @@ elif func == "lognormal_shift":
         logn_s, xs, ys, bounds=([0.0, 0.0, 0.0, 0.0], [1e3, 1e3, 1e3, 1e3])
     )
     mu, sigma, size, shift = popt
-    ys_fit = logn_s(xs_fit, mu, sigma, scale, shift)
+    ys_fit = logn_s(xs_fit, mu, sigma, size, shift)
 elif func == "gamma":
     popt, pcov = curve_fit(
         gamma_, xs, ys, bounds=([0.0, 0.0, 0.0, 0.0], [1e1, 1e1, 1e2, 1e3])

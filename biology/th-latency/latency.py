@@ -21,8 +21,6 @@ def plotthlatency(
     figsize=(2, 1.5),
     alpha=1.0,
     lstyles=None,
-    smwindow=10,
-    smorder=3,
 ):
     fig, ax = plt.subplots(figsize=figsize)
     lstyles = ["-", "-", "-", "--"] if lstyles is None else lstyles
