@@ -19,8 +19,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import os
 import time
 
-import numpy as np
-
 from model.network import Network
 from analysis.analysis import Analysis
 from helper import Helper

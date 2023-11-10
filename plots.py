@@ -232,7 +232,6 @@ def get_rounded_str(value, level=0):
     others: default.
     """
     if level < 0:
-        # text = '{:.1f}'.format(value*100)
         text = (
             "{:.1f}".format(value * 100)
             if value >= 0.001
@@ -267,8 +266,8 @@ def plotgrid(
     figsize=(3.3, 3.3),
     alpha=0.5,
     cbar_shrink=0.65,
-    layers=["L2/3", "L4", "L5", "L6"],
-    layer_pos=[2.0, 5.5, 8.5, 11.5],
+    layers=None,
+    layer_pos=None,
     fpath="",
     spath="",
     pname="grid",
@@ -281,6 +280,9 @@ def plotgrid(
     logscale=False,
 ):
     """Plot heatmaps according to input."""
+    layers = ["L2/3", "L4", "L5", "L6"] if layers is None else layers
+    layer_pos = [2.0, 5.5, 8.5, 11.5] if layer_pos is None else layer_pos
+
     plt.figure(figsize=figsize)
 
     # Plot heatmap
@@ -528,10 +530,11 @@ def plotai(
     ftag="",
     spath="",
     suffix="",
-    xlabels=["L2/3", "L4", "L5", "L6"],
+    xlabels=None,
     lw=0.6,
 ):
     """Plot asynchronous irregular activity measures (pairwise correlation or CV ISI) of cortical layers."""
+    xlabels = ["L2/3", "L4", "L5", "L6"] if xlabels is None else xlabels
     fig, ax = plt.subplots(1, figsize=figsize)
     # AI data
     xs = list(range(len(ys)))

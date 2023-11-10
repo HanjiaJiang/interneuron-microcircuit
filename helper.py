@@ -101,7 +101,7 @@ class Helper:
         if self.weight_record:
             self.net_dict["rec_dev"] += ["weight_recorder"]
 
-    def set_ctype_stim(self, target, dict_in=None, amp=0.1, freq=10.0, randomize=False):
+    def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""
         if CTYPE_STIM_N_REPEAT == 0:
             return
