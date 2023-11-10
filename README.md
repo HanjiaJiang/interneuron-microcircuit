@@ -36,7 +36,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 | file | description |
 |-------------------|-------------------|
 | [simulate.py](simulate.py)   | Python main script for simulation |
-| [helper.py](helper.sh) | helper functions for model building |
+| [helper.py](helper.py) | helper functions for model building |
 | [plots.py](plots.py) | plot functions |
 | [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
 | [run_figures.sh](run_figures.sh) | bash script to collect result figures |
@@ -73,6 +73,8 @@ This code also includes the simulation workflows to generate the results and fig
     ```bash
     bash run_figures.sh
     ```
+
+Note that the longer tasks of ```ctypestim-static```, ```ctypestim-stp```, and ```ctypestim-l4``` might require high-performance computing (HPC) resources. An example script for running simulation workflows with such resources are provided: [snakemake/snakemake_hpc.sh](snakemake/snakemake_hpc.sh). Users might need to change this script depending on the resources available to them. See [snakemake/README.md](snakemake/README.md).
 
 ## Software dependencies
 - NEST (>= 3.3)

@@ -24,11 +24,11 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper
 
-USE_STP = False
-THALAMUS = False
-CTYPE_STIM = -1
-SEED = 55
-WEIGHT_RECORD = False
+USE_STP = False  # Turn on/off STP
+THALAMUS = False  # Turn on/off thalamic input
+CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
+SEED = 55  # Random seed for the simulation
+WEIGHT_RECORD = False   # Turn on/off weight recording for synapses
 
 if __name__ == "__main__":
     # Initialize the network
