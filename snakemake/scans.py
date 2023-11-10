@@ -111,7 +111,6 @@ class Scan:
         """Wrap function for AI state calculation and plotting."""
         # Data
         df_lyr = self.results["lyr"]
-        colors = self.populations["colors"].values
         df_ = keep_df_numbers(df_lyr, ["layer"])
         df_mean = df_.groupby(["layer"]).mean().reset_index()
         df_std = df_.groupby(["layer"]).std().reset_index()
@@ -381,7 +380,6 @@ class Scan:
         # Calculate peak gaps
         df = pd.read_csv("results_pop.csv")
         df_peak_gap = df[["populations", "th-latency_peak_gap"]]
-        df_ = keep_df_numbers(df_peak_gap, ["populations"])
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
@@ -395,7 +393,7 @@ def keep_df_numbers(df_in, group_cols):
     return df_out
 
 
-if __name__ == "__main__":
+def main():
     # Prepare
     inputs = sys.argv[1:]
 
@@ -427,3 +425,6 @@ if __name__ == "__main__":
         scan.wrap_latency()
     except:
         print("No thalamic stimulation data.")
+
+if __name__ == "__main__":
+    main()
