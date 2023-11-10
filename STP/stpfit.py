@@ -350,7 +350,6 @@ class STPfit:
         return Vms, ts
 
     def calc_psp(self, vs_raw, ts_raw, interval, exp_lim=True):
-        fontsize = matplotlib.rcParams["font.size"]
         # Get labels
         exp_label = "exp"
         sim_label = raw_label = "sim"

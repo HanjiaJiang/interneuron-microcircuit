@@ -126,13 +126,6 @@ class STPwfit:
                 times_id = data_pop[data_pop[:, 0] == id][:, 1]
                 isi_pop.append(np.diff(times_id).tolist())
             self.isi_all[pop_name] = isi_pop
-            # verify firing rate
-            n_pop = (
-                self.analysis.pdict["gids"][i][1]
-                - self.analysis.pdict["gids"][i][0]
-                + 1
-            )
-            pop_fr = 1000 * (len(data_pop) / n_pop) / (stop - start)
 
     # Get the last weight during the recording period
     def get_weight_record(self, wr):
@@ -191,7 +184,6 @@ class STPwfit:
     def fit_single_stp(
         self,
         stp_in,
-        pre_idx,
         post_idx,
         stat_weight,
         stat_fr,
@@ -340,7 +332,6 @@ class STPwfit:
                             self.log += tmp_str + "\n"
                             self.stp_weights[d, c] = self.fit_single_stp(
                                 stp,
-                                c,
                                 d,
                                 self.static_weights[d, c],
                                 self.stat_frs[c],

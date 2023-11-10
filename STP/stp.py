@@ -19,12 +19,6 @@ class STP:
         self.plot_params()
         self.plot()
 
-    def func1(self, x):
-        return 1000.0 * x
-
-    def func2(self, x):
-        return x / 1000.0
-
     def plot_params(self):
         self.colors = ["#009988", "#EE7733", "#AA4499"]
         self.legends = ["U", "F", "D"]
@@ -33,7 +27,6 @@ class STP:
 
     def plot(self, figsize=(3.4, 3.4), rotation=30, w=0.25, ncol=3, anchor=(0.5, 1.4)):
         # loop each STP set
-        stp = self.stp_dict
         EIshift = False
         # E to I
         names_ei, Us_ei, Fs_ei, Ds_ei = [], [], [], []
@@ -41,7 +34,7 @@ class STP:
             for j, post in enumerate(self.EIset):
                 name, U, F, D = pre + r"$\rightarrow$" + post, 0.0, 0.0, 0.0
                 try:
-                    tmp = stp[pre][post]
+                    tmp = self.stp_dict[pre][post]
                     U, F, D = (
                         tmp["U"],
                         tmp["tau_fac"] / 1000.0,
@@ -63,7 +56,7 @@ class STP:
             for j, post in enumerate(self.EEset):
                 name, U, F, D = pre + r"$\rightarrow$" + post, 0.0, 0.0, 0.0
                 try:
-                    tmp = stp[pre][post]
+                    tmp = self.stp_dict[pre][post]
                     U, F, D = (
                         tmp["U"],
                         tmp["tau_fac"] / 1000.0,
@@ -97,7 +90,7 @@ class STP:
             ax[i].set_yticklabels([0, 0.5, 1.0], fontsize="x-small")
 
             # second y axis
-            secax = ax[i].secondary_yaxis("right", functions=(self.func1, self.func2))
+            secax = ax[i].secondary_yaxis("right", functions=(lambda x: x*1000.0, lambda x: x/1000.0))
             secax.set_ylabel("Time (ms)", fontsize="x-small", rotation=270)
             secax.set_yticks([0, 500, 1000])
             secax.set_yticklabels([0, 500, 1000], fontsize="x-small")
