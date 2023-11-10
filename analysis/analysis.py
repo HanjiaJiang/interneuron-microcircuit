@@ -285,7 +285,6 @@ class Analysis:
             (gids_[10, 0] + gids_[12, 1]) / 2,
         ]
         fig, ax = plt.subplots(figsize=figsize)
-        ctype_labels = ["Exc", "PV", "SOM", "VIP"]
         for i, tmp in enumerate(data):
             if len(tmp) > 0:
                 times = tmp[:, 1]
@@ -447,10 +446,10 @@ class Analysis:
         print("load_data() running time = {:.3f} s".format(time.time() - t0))
 
     def calc_stp_steady_weight(self):
+        """Calculate and plot STP steady state weights."""
         if len(self.net_dict["stp_dict"]) == 0 or "weight_recorder" not in self.df:
             print("No STP steady weights to report.")
             return
-        """Calculate and plot STP steady state weights."""
         # get data from self.df
         df = self.df["weight_recorder"]
         df["spop"] = 0

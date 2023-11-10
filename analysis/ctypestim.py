@@ -16,7 +16,7 @@ class CtypeStim:
         self.main = main
         self.data = main.get_data()
 
-    def calc_ctype_stim(self, ctype_stim_dict, ylims=(0.5, 1.5)):
+    def calc_ctype_stim(self, ctype_stim_dict):
         """calculate the cell-type-specific responses"""
         if ctype_stim_dict["n_repeat"] <= 0:
             return

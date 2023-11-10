@@ -34,7 +34,7 @@ class Thalamus:
         else:
             print("class Thalamus: No thalamic input!")
 
-    def calc_latency(self, stims, bw=1, roi=50.0, suffix="", plot=False):
+    def calc_latency(self, stims, bw=1, roi=50.0, plot=False):
         if self.OKflag == False:
             return
         # Calculation
@@ -103,7 +103,7 @@ class Thalamus:
             )
 
     # Calculate PSTH
-    def calc_psth(self, stims, bw=1, xlims=(-25.0, 50.0), plot=False):
+    def calc_psth(self, stims, bw=1, plot=False):
         if self.OKflag == False:
             return
         ts, psth_pops = None, {}
