@@ -28,7 +28,7 @@ USE_STP = False  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 SEED = 55  # Random seed for the simulation
-WEIGHT_RECORD = False   # Turn on/off weight recording for synapses
+WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
 if __name__ == "__main__":
     # Initialize the network

@@ -90,7 +90,9 @@ class STP:
             ax[i].set_yticklabels([0, 0.5, 1.0], fontsize="x-small")
 
             # second y axis
-            secax = ax[i].secondary_yaxis("right", functions=(lambda x: x*1000.0, lambda x: x/1000.0))
+            secax = ax[i].secondary_yaxis(
+                "right", functions=(lambda x: x * 1000.0, lambda x: x / 1000.0)
+            )
             secax.set_ylabel("Time (ms)", fontsize="x-small", rotation=270)
             secax.set_yticks([0, 500, 1000])
             secax.set_yticklabels([0, 500, 1000], fontsize="x-small")

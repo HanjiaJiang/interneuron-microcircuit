@@ -426,5 +426,6 @@ def main():
     except:
         print("No thalamic stimulation data.")
 
+
 if __name__ == "__main__":
     main()

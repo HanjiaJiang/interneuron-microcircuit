@@ -201,14 +201,23 @@ class Network:
                 # Create inhomogeneous generator
                 if "thalamic_inhomogeneous" in self.stim_dict:
                     generator = nest.Create("inhomogeneous_poisson_generator")
-                    rate_times = np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times"]) + t
+                    rate_times = (
+                        np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times"])
+                        + t
+                    )
                     rate_shape = self.stim_dict["thalamic_inhomogeneous"]["rate_shape"]
-                    nest.SetStatus(generator, {"rate_times": rate_times.tolist(), "rate_values": rate_shape})
+                    nest.SetStatus(
+                        generator,
+                        {"rate_times": rate_times.tolist(), "rate_values": rate_shape},
+                    )
                 # Create homogeneous generator
                 else:
                     duration = self.stim_dict["thalamic_homogeneous"]["duration"]
                     rate = self.stim_dict["thalamic_homogeneous"]["rate"]
-                    generator = nest.Create("poisson_generator", params={"start": t, "stop": t + duration, "rate": rate})
+                    generator = nest.Create(
+                        "poisson_generator",
+                        params={"start": t, "stop": t + duration, "rate": rate},
+                    )
                 # Connect generator
                 nest.Connect(generator, self.thalamic_population)
         else:
