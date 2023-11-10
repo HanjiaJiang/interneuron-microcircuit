@@ -25,8 +25,8 @@ if cp snake_wr-stp/result/*58/psc_stp.tif figures ; then
   echo "psc_stp.tif copied."
 fi
 
-if cp snake_gs-stp/result/*55/w_mod_stp.tif figures ; then
-  echo "w_mod_stp.tif copied."
+if cp snake_gs-stp/result/*55/w_mod_stp.tif snake_gs-stp/result/*55/stp.tif figures ; then
+  echo "w_mod_stp.tif and stp.tif copied."
 fi
 
 # Create other images in addition to the workflows
