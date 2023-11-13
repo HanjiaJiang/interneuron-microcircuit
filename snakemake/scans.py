@@ -403,8 +403,8 @@ def main():
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
 
-    # Copy 5 simulations for reference
-    for i in range(5):
+    # Copy simulations (max five) for reference
+    for i in range(min(5, len(scan.scan_dirs))):
         os.system(f"cp -pr {scan.scan_dirs[i]} result")
 
     # Ground state
