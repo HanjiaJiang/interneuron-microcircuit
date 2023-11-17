@@ -38,7 +38,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 | [simulate.py](simulate.py)   | Python main script for simulation |
 | [helper.py](helper.py) | helper functions for model building |
 | [plots.py](plots.py) | plot functions |
-| [run_snakes.sh](run_snakes.sh) | bash script to create simulation workflows |
+| [deploy_snakes.sh](deploy_snakes.sh) | bash script to create simulation workflows |
 | [run_figures.sh](run_figures.sh) | bash script to collect result figures |
 | [environment.yml](environment.yml) | file specifying software dependencies |
 | [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis and figures (in vivo criteria, colors, etc.) |
@@ -57,7 +57,7 @@ This code also includes the simulation workflows to generate the results and fig
   For each, a folder with the name ```snake_<task>``` is created (e.g. ```snake_gs-static```).
 
     ```bash
-    bash run_snakes.sh
+    bash deploy_snakes.sh
     ```
 
 - Enter each folder created in the first step, and initiate the Snakemake workflow.
