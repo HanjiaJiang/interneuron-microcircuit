@@ -45,6 +45,7 @@ class Analysis:
         self.wrap_raster((start, start + 200.0))
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)
+        self.calc_estimate_inputs()
         self.ai.calc_ai(start, stop, plot=True)
         if self.stim_dict["thalamic_input"] == True:
             self.th.calc_th(self.stim_dict["times"], plot=True)
@@ -260,6 +261,30 @@ class Analysis:
             plots.plotfr(
                 df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
             )
+
+    def calc_estimate_inputs(self):
+        # Recurrent input
+        pop_frs = self.rdict["results_pop"]["fr_data_mu"].values
+        conn_probs = np.array(self.net_dict["conn_probs"])
+        N_full = self.net_dict["N_full"]
+        psp_means = self.net_dict["psp_means"]
+        recurrent_input_exc = np.zeros(len(N_full))
+        recurrent_input_inh = np.zeros(len(N_full))
+        background_input = np.zeros(len(N_full))
+        exc_pops = [0, 4, 7, 10]
+        inh_pops = list(set(range(len(N_full))) - set(exc_pops))
+        for j in range(len(N_full)):  # postsynaptic
+            background_input[j] = self.net_dict["K_ext"][j]*self.net_dict["PSP_ext"]
+            for i in exc_pops:  # presynaptic
+                 recurrent_input_exc[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
+            for i in inh_pops:  # presynaptic
+                 recurrent_input_inh[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
+        print("Recurrent excitatory input: (mV/s)")
+        print(recurrent_input_exc)
+        print("Recurrent inhibitory input: (mV/s)")
+        print(recurrent_input_inh)
+        print("background input: (mV/s)")
+        print(background_input)
 
     def wrap_raster(self, bounds):
         """Wrap function for raster plot."""

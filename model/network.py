@@ -283,7 +283,7 @@ class Network:
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
 
-    def connect_cortex(self):
+    def connect_cortex(self, skip_exc=True):
         "Create intracortical connections."
         if nest.Rank() == 0:
             print("Intracortical connections created")
@@ -300,7 +300,7 @@ class Network:
                 p = np.array(self.net_dict["conn_probs"])[i, j]
                 source_name = self.net_dict["populations"][j]
                 target_name = self.net_dict["populations"][i]
-                if p <= 0.0:
+                if p <= 0.0 or (skip_exc and "Exc" in source_name):
                     continue
                 w_mu = self.psc_means[i][j]
                 w_sigma = abs(w_mu * self.psc_relative_stds[i][j])
