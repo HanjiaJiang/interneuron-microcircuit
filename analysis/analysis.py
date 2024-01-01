@@ -245,12 +245,15 @@ class Analysis:
         for i, (head_id, tail_id) in enumerate(self.pdict["gids"]):
             df_i = df_frs[df_frs["pop_idx"] == i]
             fr_std = df_i["fr"].std()
+            fr_25 = df_i["fr"].quantile(0.25)
+            fr_median = df_i["fr"].median()
+            fr_75 = df_i["fr"].quantile(0.75)
             pop_fr.append(
-                [df_i["fr"].mean(), fr_std, fr_std / np.sqrt(len(df_i)), len(df_i)]
+                [df_i["fr"].mean(), fr_std, fr_std / np.sqrt(len(df_i)), fr_25, fr_median, fr_75, len(df_i)]
             )
         df_pop_ = pd.DataFrame(
             data=np.array(pop_fr),
-            columns=["fr_data_mu", "fr_data_sig", "fr_data_se", "fr_data_n"],
+            columns=["fr_data_mu", "fr_data_sig", "fr_data_se", "fr_data_25", "fr_data_median", "fr_data_75", "fr_data_n"],
         )
         df_pop = pd.concat((df_pop, df_pop_), axis=1)
         self.rdict["results_pop"] = df_pop
@@ -259,6 +262,9 @@ class Analysis:
             ftag = "B2" if self.has_stp else "A2"
             suffix = "_stp" if self.has_stp else "_static"
             plots.plotfr(
+                df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
+            )
+            plots.plot_fr_median(
                 df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
             )
 

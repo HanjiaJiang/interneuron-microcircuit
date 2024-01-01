@@ -283,7 +283,7 @@ class Network:
                         if syn_dict["tau_rec"] == 0:
                             syn_dict["tau_rec"] = tau_rec_0
 
-    def connect_cortex(self, skip_exc=True):
+    def connect_cortex(self, skip_exc=False):
         "Create intracortical connections."
         if nest.Rank() == 0:
             print("Intracortical connections created")

@@ -91,7 +91,7 @@ def plotthlatency(
     plt.tight_layout()
     pname = os.path.join(spath, "th-latency" + suffix)
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".tif", dpi=400)
     plt.close()
 
 
@@ -175,7 +175,7 @@ def plotpsthlayer(
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
     plt.tight_layout()
     pname = os.path.join(spath, "psth{}".format(suffix))
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".tif", dpi=400)
     plt.close()
 
 
@@ -220,7 +220,7 @@ def plotpsthgrand(
     plt.legend(fontsize="xx-small", frameon=False)
     plt.tight_layout()
     pname = os.path.join(spath, "psth_grand{}".format(suffix))
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".tif", dpi=400)
     plt.close()
 
 
@@ -275,7 +275,7 @@ def plotgrid(
     plabel="",
     tight=True,
     cbar_fmt=None,
-    dpi=300,
+    dpi=400,
     lw=0.5,
     logscale=False,
 ):
@@ -516,9 +516,78 @@ def plotfr(
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr{}".format(suffix))
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".tif", dpi=400)
     plt.close()
 
+def plot_fr_median(
+    df_in,
+    colors,
+    figsize=(2, 1.5),
+    spath="",
+    suffix="",
+    xlims=None,
+    ylims=None,
+    ftag="A2",
+    yscale="linear",
+    bw=0.15,
+):
+    """Plot population firing rates of cortical neurons."""
+    # Preparation
+    df_num = df_in.select_dtypes(include=["number"])
+    df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
+    df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
+    fig, ax = plt.subplots(figsize=figsize)
+    plt.yscale(yscale)
+    xs = list(range(len(df)))
+    if not isinstance(ylims, tuple):
+        xlims = (-0.5, 12.5)
+    if not isinstance(ylims, tuple):
+        ylims = (-1.0, 39.0)
+
+    # Mark layers
+    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, 44.0, color="lightgray"))
+    ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, 44.0, color="lightgray"))
+    plt.text(1.5, 40.0, "L2/3", ha="center", fontsize="xx-small")
+    plt.text(5.0, 40.0, "L4", ha="center", fontsize="xx-small")
+    plt.text(8.0, 40.0, "L5", ha="center", fontsize="xx-small")
+    plt.text(11.0, 40.0, "L6", ha="center", fontsize="xx-small")
+
+    # Plot data and criteria
+    data_median = df["fr_data_median"].values
+    data_25 = df["fr_data_25"].values
+    data_75 = df["fr_data_75"].values
+    cri_median = df["fr_cri_median"].values
+    cri_25 = df["fr_cri_25"].values
+    cri_75 = df["fr_cri_75"].values
+    for i, (x, color) in enumerate(zip(xs, colors)):
+        # criteria
+        ax.plot(x+bw, cri_median[i], marker="_", markersize=4.5, color='k')
+        rect_cri = patches.Rectangle((x, cri_25[i]), bw*2, cri_75[i]-cri_25[i], linewidth=0.4, edgecolor='k', facecolor='none')
+        ax.add_patch(rect_cri)
+        # data
+        ax.plot(x-bw, data_median[i], marker="_", markersize=4.5, color=color)
+        rect_data = patches.Rectangle((x-bw*2, data_25[i]), bw*2, data_75[i]-data_25[i], linewidth=0.4, edgecolor=color, facecolor='none')
+        ax.add_patch(rect_data)
+
+    # Handle tick labels
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=np.arange(0.0, 40.1, 5.0), fontsize="xx-small")
+    ax.tick_params(axis="x", which="major")
+    for tick in ax.xaxis.get_major_ticks():
+        tick.tick1line.set_visible(False)
+        tick.tick2line.set_visible(False)
+
+    # Tweak plot and save
+    ax.spines["right"].set_visible(False)
+    ax.spines["top"].set_visible(False)
+    plt.ylabel("spikes/s", fontsize="x-small")
+    plt.xlim(xlims)
+    plt.ylim(ylims)
+    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+    plt.tight_layout(pad=0.8)
+    pname = os.path.join(spath, "fr_median{}".format(suffix))
+    plt.savefig(pname + ".tif", dpi=400)
+    plt.close()
 
 def plotai(
     ys,
@@ -567,5 +636,5 @@ def plotai(
     ax.spines["top"].set_visible(False)
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "{}{}".format(subject, suffix))
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".tif", dpi=400)
     plt.close()
