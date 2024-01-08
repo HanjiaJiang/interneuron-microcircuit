@@ -4,77 +4,66 @@ import os, json
 import numpy as np
 from scipy import integrate
 import multiprocessing as mp
-
+np.set_printoptions(precision=4)
 
 class RenewConn:
-    def __init__(self, date, populations, precision=1e-2):
-        self.date = date
+    def __init__(self, exp_file, bbp_file, populations, precision=1e-1): # 1e-2
+        self.exp_file = exp_file
         self.precision = precision
-        self.pops = populations
+        self.populations = populations
         self.debug = {"raw_prob": "", "d_max": "", "integrate": "", "get_conn": ""}
         self.cpu_count = mp.cpu_count()
 
         # Conn map caches
-        len_pop = len(self.pops)
-        self.raw_exp = np.zeros((len_pop, len_pop))
-        self.conn_p0 = np.zeros((len_pop, len_pop))
+        len_pop = len(self.populations)
+        self.conn_exp = np.zeros((len_pop, len_pop))
+        self.conn_zero = np.zeros((len_pop, len_pop))
         self.conn_model = np.zeros((len_pop, len_pop))
 
         # Dimensions
         self.R_bbp = 210.0
         self.dimensions = {
-            # rat dimension data (Meyer, 2010, Cerebral Cortex)
-            "rat": {
-                # area ~= 0.1359 mm^2
-                "radius": np.sqrt(1.359 * 1e5 / np.pi),  # ~= 207.98 um
-                "heights": {
-                    "L23": (1276.0, 1656.0),
-                    "L4": (1013.0, 1276.0),
-                    "L5": (466.0, 1013.0),
-                    "L6": (0.0, 466.0),
-                },
-            },
-            # mouse dimension data
-            "mouse": {
-                # area ~= 0.06 mm^2 (Petersen, 2019, Nat. Rev. Neurosci.)
-                "radius": np.sqrt(60000.0 / np.pi),  # ~= 138.19 um.
-                # layer thickness (Lefort, Petersen, 2009, Neuron)
-                "heights": {
-                    "L23": (736.0, 1026.0),
-                    "L4": (566.0, 736.0),
-                    "L5": (264.0, 566),
-                    "L6": (0.0, 264.0),
-                },
+            # area ~= 0.06 mm^2 (Petersen, 2019, Nat. Rev. Neurosci.)
+            "radius": np.sqrt(60000.0 / np.pi),  # ~= 138.19 um.
+            # layer thickness (Lefort, Petersen, 2009, Neuron)
+            "heights": {
+                "L23": (736.0, 1026.0),
+                "L4": (566.0, 736.0),
+                "L5": (264.0, 566),
+                "L6": (0.0, 264.0),
             },
         }
 
         # Get raw data
-        self.raw_bbp = np.loadtxt("microcircuit/conn_probs/raw_bbp.csv", delimiter=",")
-        with open("microcircuit/conn_probs/raw_{}.json".format(date), "r") as h:
-            self.raw_dict = json.load(h)
+        self.conn_bbp = np.loadtxt(bbp_file, delimiter=",")
+        with open(exp_file, "r") as h:
+            self.exp_dict = json.load(h)
 
         # Calculate probability of each connection
         # And get average d_max of all connections
         d_maxs = {}
-        for key, value in self.raw_dict.items():
+        for key, value in self.exp_dict.items():
             # d_max
             if isinstance(value["d_max"], float):
                 # Use update() to avoid repeating
                 d_maxs.update({key.split("-")[0]: value["d_max"]})
             # probability
             try:
-                self.raw_dict[key]["prob"] = np.sum(value["connected"]) / np.sum(
+                self.exp_dict[key]["prob"] = np.sum(value["connected"]) / np.sum(
                     value["total"]
                 )
                 # debug
                 conn_str = "{}=>{}:".format(value["source"], value["target"])
-                self.debug["raw_prob"] += "{}\n  ({})/({})={}\n".format(
+                tmp_str = "{}\n  ({})/({})={}\n".format(
                     conn_str,
                     value["connected"],
                     value["total"],
-                    self.raw_dict[key]["prob"],
+                    self.exp_dict[key]["prob"],
                 )
+                # print(tmp_str)
+                self.debug["raw_prob"] += tmp_str
             except:
+                print(f"{key} has no data of connected/total pair numbers; probability instead!")
                 pass
         self.d_max_avg = np.mean(list(d_maxs.values()))
         # debug
@@ -82,10 +71,10 @@ class RenewConn:
         self.debug["d_max"] += "mean of d_max={}\n".format(self.d_max_avg)
 
     # return base and top of pre and post layer
-    def get_heights(self, pre, post, animal):
-        heights = self.dimensions[animal]["heights"]
-        pre_hs = heights[self.pops[pre].split("_")[0]]
-        post_hs = heights[self.pops[post].split("_")[0]]
+    def get_heights(self, pre, post):
+        heights = self.dimensions["heights"]
+        pre_hs = heights[self.populations[pre].split("_")[0]]
+        post_hs = heights[self.populations[post].split("_")[0]]
         return pre_hs[0], pre_hs[1], post_hs[0], post_hs[1]
 
     # get conn. prob. of a connection
@@ -98,7 +87,7 @@ class RenewConn:
         # integrated sum of model
         sum_model = return_dict[self.keygen("model", pre_name, post_name)]
         # get exp data
-        for item, data in self.raw_dict.items():
+        for item, data in self.exp_dict.items():
             if pre_name == data["source"] and post_name == data["target"]:
                 # flag is true if data exist
                 exp_flag = True
@@ -114,11 +103,11 @@ class RenewConn:
         # get bbp data if else
         if exp_flag == False:
             sum_raw = return_dict[self.keygen("BBP", pre_name, post_name)]
-            idx_pre, idx_post = self.pops.index(pre_name), self.pops.index(post_name)
+            idx_pre, idx_post = self.populations.index(pre_name), self.populations.index(post_name)
             if sum_raw > 0.0:
-                p_0_s.append(self.raw_bbp[idx_post, idx_pre] / sum_raw)
+                p_0_s.append(self.conn_bbp[idx_post, idx_pre] / sum_raw)
                 sums_raw.append(sum_raw)
-                probs.append(self.raw_bbp[idx_post, idx_pre])
+                probs.append(self.conn_bbp[idx_post, idx_pre])
             else:
                 print("bug: {} to {} sum <= 0".format(pre_name, post_name))
         # get average p_0
@@ -135,28 +124,26 @@ class RenewConn:
         self.debug["get_conn"] += str1
         return p_0, p_model
 
-    def renew_conn(self, extrapolate=True, animal="mouse"):
+    def integrate_conn(self, extrapolate=True):
         def chunks(l, n):
             for i in range(0, len(l), n):
                 yield l[i : i + n]
 
         # integration
-        R_model = self.dimensions[animal]["radius"]
+        R_model = self.dimensions["radius"]
         if extrapolate is True:
             procs, return_dict = [], mp.Manager().dict()
-            for i, pre_name in enumerate(self.pops):
-                for j, post_name in enumerate(self.pops):
-                    # print('Start: {}=>{}'.format(pre_name, post_name))
-                    pre_base, pre_top, post_base, post_top = self.get_heights(
-                        i, j, animal
-                    )
+            for i, pre_name in enumerate(self.populations):
+                for j, post_name in enumerate(self.populations):
+                    print('Start: {}=>{}'.format(pre_name, post_name))
+                    pre_base, pre_top, post_base, post_top = self.get_heights(i, j)
                     R, data_source = 0.0, ""
                     # exp
                     exp_flag = False
-                    for item, data in self.raw_dict.items():
+                    for item, data in self.exp_dict.items():
                         if (
-                            self.pops[i] == data["source"]
-                            and self.pops[j] == data["target"]
+                            self.populations[i] == data["source"]
+                            and self.populations[j] == data["target"]
                         ):
                             data_source = item
                             exp_flag = True
@@ -247,6 +234,7 @@ class RenewConn:
                         post_base,
                         post_top,
                     )
+                    # print(str1)
                     self.debug["integrate"] += str1 + "\n"
 
             # Divide to chunks to avoid jamming
@@ -257,41 +245,41 @@ class RenewConn:
                     proc.join()
 
         # calculated values to return
-        for i, pre_name in enumerate(self.pops):
-            for j, post_name in enumerate(self.pops):
+        for i, pre_name in enumerate(self.populations):
+            for j, post_name in enumerate(self.populations):
                 conns = []
-                for item, data in self.raw_dict.items():
+                for item, data in self.exp_dict.items():
                     if (
-                        self.pops[i] == data["source"]
-                        and self.pops[j] == data["target"]
+                        self.populations[i] == data["source"]
+                        and self.populations[j] == data["target"]
                     ):
                         conns.append(data["prob"])
-                self.raw_exp[j, i] = np.mean(conns) if len(conns) > 0 else 0.0
+                self.conn_exp[j, i] = np.mean(conns) if len(conns) > 0 else 0.0
                 if extrapolate is True:
                     p_0, p_model = self.get_conn(pre_name, post_name, return_dict)
-                    self.conn_p0[j, i] = p_0
+                    self.conn_zero[j, i] = p_0
                     self.conn_model[j, i] = p_model
                 else:
                     # not using
                     self.conn_model[j, i] = (
-                        np.mean(conns) if len(conns) > 0 else self.raw_bbp[j, i]
+                        np.mean(conns) if len(conns) > 0 else self.conn_bbp[j, i]
                     )
 
         # print results
-        print("raw exp conn. = \n{0}".format((self.raw_exp)))
-        print("raw bbp conn. = \n{0}".format((self.raw_bbp)))
-        print("p0 conn. = \n{0}".format(self.conn_p0))
+        print("raw exp conn. = \n{0}".format((self.conn_exp)))
+        print("raw bbp conn. = \n{0}".format((self.conn_bbp)))
+        print("p0 conn. = \n{0}".format(self.conn_zero))
         print("model conn. = \n{0}".format(self.conn_model))
 
         # dump to file
         np.savetxt(
-            "microcircuit/conn_probs/p0_{}.csv".format(self.date),
-            self.conn_p0,
+            "p0.csv",
+            self.conn_zero,
             fmt="%.4f",
             delimiter=",",
         )
         np.savetxt(
-            "microcircuit/conn_probs/conn_{}.csv".format(self.date),
+            "conn.csv",
             self.conn_model,
             fmt="%.4f",
             delimiter=",",
@@ -387,7 +375,7 @@ class RenewConn:
     def save_debug(self):
         """Save debug text."""
         with open("raw_dict.json", "w") as f:
-            json.dump(self.raw_dict, f, indent=2, sort_keys=True)
+            json.dump(self.exp_dict, f, indent=2, sort_keys=True)
             f.close()
         for key, value in self.debug.items():
             with open("debug_{}.txt".format(key), "w") as f:
