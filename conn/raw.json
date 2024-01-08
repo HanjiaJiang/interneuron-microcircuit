@@ -1,0 +1,560 @@
+{
+    "L0a-1": {
+        "connected": [88, 10, 22, 96],
+        "total": [950, 183, 182, 513],
+        "prob": 0.11816192560175055,
+        "source": "L23_Exc",
+        "target": "L23_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-2": {
+        "connected": [2, 4],
+        "total": [208, 170],
+        "prob": null,
+        "source": "L23_Exc",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-3": {
+        "connected": [20, 9, 5, 20],
+        "total": [211, 108, 87, 164],
+        "prob": null,
+        "source": "L23_Exc",
+        "target": "L5_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-4": {
+        "connected": 0,
+        "total": 50,
+        "prob": null,
+        "source": "L23_Exc",
+        "target": "L6_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-5": {
+        "connected": [25, 25],
+        "total": [208, 172],
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L23_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-6": {
+        "connected": 254,
+        "total": 1046,
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-7": {
+        "connected": [32, 11],
+        "total": [276, 136],
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L5_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-8": {
+        "connected": 3,
+        "total": 93,
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L6_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-9": {
+        "connected": [9, 2, 1, 3],
+        "total": [209, 89, 104, 167],
+        "prob": null,
+        "source": "L5_Exc",
+        "target": "L23_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-10": {
+        "connected": [2, 1],
+        "total": [275, 137],
+        "prob": null,
+        "source": "L5_Exc",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-11": {
+        "connected": [178, 14, 3, 40],
+        "total": [934, 175, 174, 555],
+        "prob": null,
+        "source": "L5_Exc",
+        "target": "L5_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-12": {
+        "connected": [5, 7],
+        "total": [158, 100],
+        "prob": null,
+        "source": "L5_Exc",
+        "target": "L6_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-13": {
+        "connected": [0, 0],
+        "total": [50, 64],
+        "prob": null,
+        "source": "L6_Exc",
+        "target": "L23_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-14": {
+        "connected": 0,
+        "total": 94,
+        "prob": null,
+        "source": "L6_Exc",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-15": {
+        "connected": [1, 2],
+        "total": [160, 100],
+        "prob": null,
+        "source": "L6_Exc",
+        "target": "L5_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0a-16": {
+        "connected": 15,
+        "total": 532,
+        "prob": null,
+        "source": "L6_Exc",
+        "target": "L6_Exc",
+        "d_max": null,
+        "h_max": 100.0
+    },
+    "L0b-1": {
+        "connected": null,
+        "total": null,
+        "prob": 0.43,
+        "source": "L23_PV",
+        "target": "L23_Exc",
+        "d_max": 200.0,
+        "h_max": null
+    },
+    "L0b-2": {
+        "connected": null,
+        "total": null,
+        "prob": 0.67,
+        "source": "L5_PV",
+        "target": "L5_Exc",
+        "d_max": 200.0,
+        "h_max": null
+    },
+    "L0c-1": {
+        "connected": 35,
+        "total": 56,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_Exc",
+        "d_max": null,
+        "h_max": null
+    },
+    "L0c-2": {
+        "connected": 9,
+        "total": 31,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_PV",
+        "d_max": null,
+        "h_max": null
+    },
+    "L0c-3": {
+        "connected": 12,
+        "total": 30,
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L4_SOM",
+        "d_max": null,
+        "h_max": null
+    },
+    "L0c-4": {
+        "connected": 31,
+        "total": 89,
+        "prob": null,
+        "source": "L4_SOM",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": null
+    },
+    "L0c-5": {
+        "connected": 37,
+        "total": 60,
+        "prob": null,
+        "source": "L4_SOM",
+        "target": "L4_PV",
+        "d_max": null,
+        "h_max": null
+    },
+    "L23a-1": {
+        "connected": 23,
+        "total": 45,
+        "prob": 0.5111111111111111,
+        "source": "L23_Exc",
+        "target": "L23_PV",
+        "d_max": 125.0,
+        "h_max": null
+    },
+    "L23a-2": {
+        "connected": 18,
+        "total": 59,
+        "prob": 0.3050847457627119,
+        "source": "L23_Exc",
+        "target": "L23_SOM",
+        "d_max": 125.0,
+        "h_max": null
+    },
+    "L23b-1": {
+        "connected": 12,
+        "total": 21,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_SOM",
+        "d_max": 200.0,
+        "h_max": null
+    },
+    "L23b-2": {
+        "connected": 11,
+        "total": 31,
+        "prob": null,
+        "source": "L23_VIP",
+        "target": "L23_SOM",
+        "d_max": 200.0,
+        "h_max": null
+    },
+    "L23c-1": {
+        "connected": 5,
+        "total": 28,
+        "prob": null,
+        "source": "L23_Exc",
+        "target": "L23_VIP",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-2": {
+        "connected": 17,
+        "total": 44,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_PV",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-3": {
+        "connected": 11,
+        "total": 38,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_SOM",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-4": {
+        "connected": 7,
+        "total": 28,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_VIP",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-5": {
+        "connected": 4,
+        "total": 36,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_PV",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-6": {
+        "connected": 0,
+        "total": 32,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_SOM",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-7": {
+        "connected": 27,
+        "total": 48,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_VIP",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-8": {
+        "connected": 3,
+        "total": 58,
+        "prob": null,
+        "source": "L23_VIP",
+        "target": "L23_Exc",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-9": {
+        "connected": 2,
+        "total": 30,
+        "prob": null,
+        "source": "L23_VIP",
+        "target": "L23_PV",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-10": {
+        "connected": 18,
+        "total": 45,
+        "prob": null,
+        "source": "L23_VIP",
+        "target": "L23_SOM",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23c-11": {
+        "connected": 6,
+        "total": 79,
+        "prob": null,
+        "source": "L23_VIP",
+        "target": "L23_VIP",
+        "d_max": 300.0,
+        "h_max": null
+    },
+    "L23d-1": {
+        "connected": 51,
+        "total": 774,
+        "prob": 0.06589147286821706,
+        "source": "L23_Exc",
+        "target": "L23_Exc",
+        "d_max": 160.62,
+        "h_max": null
+    },
+    "L23d-2": {
+        "connected": 17,
+        "total": 39,
+        "prob": 0.4358974358974359,
+        "source": "L23_Exc",
+        "target": "L23_PV",
+        "d_max": 160.62,
+        "h_max": null
+    },
+    "L23d-3": {
+        "connected": 8,
+        "total": 18,
+        "prob": 0.4444444444444444,
+        "source": "L23_Exc",
+        "target": "L23_SOM",
+        "d_max": 160.62,
+        "h_max": null
+    },
+    "L23d-4": {
+        "connected": 20,
+        "total": 33,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_Exc",
+        "d_max": 160.62,
+        "h_max": null
+    },
+    "L23d-5": {
+        "connected": 8,
+        "total": 17,
+        "prob": null,
+        "source": "L23_SOM",
+        "target": "L23_Exc",
+        "d_max": 160.62,
+        "h_max": null
+    },
+    "L23e-1": {
+        "connected": 19,
+        "total": 40,
+        "prob": 0.475,
+        "source": "L23_Exc",
+        "target": "L23_PV",
+        "d_max": 50.0,
+        "h_max": null
+    },
+    "L23e-2": {
+        "connected": 26,
+        "total": 39,
+        "prob": null,
+        "source": "L23_PV",
+        "target": "L23_Exc",
+        "d_max": 50.0,
+        "h_max": null
+    },
+    "L4a-1": {
+        "connected": null,
+        "total": null,
+        "prob": 0.63,
+        "source": "L4_PV",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4a-2": {
+        "connected": null,
+        "total": null,
+        "prob": 0.48,
+        "source": "L4_PV",
+        "target": "L4_PV",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4a-3": {
+        "connected": null,
+        "total": null,
+        "prob": 0.61,
+        "source": "L4_PV",
+        "target": "L4_SOM",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4a-4": {
+        "connected": null,
+        "total": null,
+        "prob": 0.38,
+        "source": "L4_SOM",
+        "target": "L4_Exc",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4a-5": {
+        "connected": null,
+        "total": null,
+        "prob": 0.56,
+        "source": "L4_SOM",
+        "target": "L4_PV",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4a-6": {
+        "connected": null,
+        "total": null,
+        "prob": 0.0,
+        "source": "L4_SOM",
+        "target": "L4_SOM",
+        "d_max": null,
+        "h_max": null
+    },
+    "L4b-1": {
+        "connected": 3,
+        "total": 122,
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L4_Exc",
+        "d_max": 150.0,
+        "h_max": null
+    },
+    "L4b-2": {
+        "connected": 8,
+        "total": 64,
+        "prob": null,
+        "source": "L4_Exc",
+        "target": "L4_SOM",
+        "d_max": 150.0,
+        "h_max": null
+    },
+    "L4b-3": {
+        "connected": 17,
+        "total": 64,
+        "prob": null,
+        "source": "L4_SOM",
+        "target": "L4_Exc",
+        "d_max": 150.0,
+        "h_max": null
+    },
+    "L4b-4": {
+        "connected": 2,
+        "total": 52,
+        "prob": null,
+        "source": "L4_SOM",
+        "target": "L4_SOM",
+        "d_max": 150.0,
+        "h_max": null
+    },
+    "L4c-1": {
+        "connected": 48,
+        "total": 88,
+        "prob": null,
+        "source": "L4_PV",
+        "target": "L4_PV",
+        "d_max": 115.0,
+        "h_max": null
+    },
+    "L4c-2": {
+        "connected": 17,
+        "total": 30,
+        "prob": null,
+        "source": "L4_PV",
+        "target": "L4_SOM",
+        "d_max": 115.0,
+        "h_max": null
+    },
+    "L4c-3": {
+        "connected": 22,
+        "total": 30,
+        "prob": null,
+        "source": "L4_SOM",
+        "target": "L4_PV",
+        "d_max": 115.0,
+        "h_max": null
+    },
+    "L5a-1": {
+        "connected": 28,
+        "total": 46,
+        "prob": null,
+        "source": "L5_PV",
+        "target": "L5_PV",
+        "d_max": 92.0,
+        "h_max": null
+    },
+    "L5b-1": {
+        "connected": 13,
+        "total": 39,
+        "prob": null,
+        "source": "L5_SOM",
+        "target": "L5_Exc",
+        "d_max": null,
+        "h_max": null
+    },
+    "L5c-1": {
+        "connected": 7,
+        "total": 18,
+        "prob": null,
+        "source": "L5_Exc",
+        "target": "L5_SOM",
+        "d_max": 60.0,
+        "h_max": null
+    },
+    "L5c-2": {
+        "connected": 7,
+        "total": 18,
+        "prob": null,
+        "source": "L5_SOM",
+        "target": "L5_Exc",
+        "d_max": 60.0,
+        "h_max": null
+    }
+}
