@@ -11,15 +11,16 @@ from . import tools
 class Network:
     """The class for creation of the main network model."""
 
-    def __init__(self, rs_window=(10000.0, 15000.0), scale=1.0):
+    def __init__(self, rs_window=(10000.0, 15000.0), w_scale_key="w_mod_custom", scale=1.0, scale_cell_n=1.0):
         # Scale of the model
         self.scale = scale
+        self.scale_cell_n = scale_cell_n
         # Read network parameters from .json files
         self.read_params_from_json()
         # Set weights and delays for network connections
         self.set_weight_and_delay()
         # Set weight scaling specified by key
-        self.w_scaling_by_key("w_mod_custom")
+        self.w_scaling_by_key(w_scale_key)
         # Window for testing state analysis
         self.rs_window = rs_window
         # Set data path
@@ -49,6 +50,8 @@ class Network:
             if self.scale != 1.0:
                 self.net_dict["N_full"] = [int(n*self.scale) for n in self.net_dict["N_full"]]
                 self.net_dict["conn_probs"] = [[c/self.scale for c in row] for row in self.net_dict["conn_probs"] ]
+            if self.scale_cell_n != 1.0:
+                self.net_dict["N_full"] = [int(n*self.scale_cell_n) for n in self.net_dict["N_full"]]
         # Simulation
         with open("model/sim_dict.json", "r") as jf:
             self.sim_dict = json.load(jf)

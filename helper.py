@@ -38,7 +38,7 @@ CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 class Helper:
     """A helper class to help build the model with optional features."""
 
-    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record):
+    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None):
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
@@ -51,6 +51,13 @@ class Helper:
         self.ctype_stim = ctype_stim
         self.seed = seed
         self.weight_record = weight_record
+        try:
+            conn = np.loadtxt(conn_file, delimiter=",").tolist()
+            self.net_dict["conn_probs"] = conn
+            print(f"Use connection probability matrix in file: {conn_file}")
+            print(self.network.net_dict["conn_probs"])
+        except:
+            pass
         self.set_model_by_argv()
         self.set_model()
 
