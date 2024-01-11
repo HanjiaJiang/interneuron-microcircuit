@@ -51,15 +51,44 @@ class Helper:
         self.ctype_stim = ctype_stim
         self.seed = seed
         self.weight_record = weight_record
-        try:
+        if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
+            self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
-            print(f"Use connection probability matrix in file: {conn_file}")
-            print(self.network.net_dict["conn_probs"])
-        except:
-            pass
+            print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
         self.set_model()
+
+    def hybrid_conn(self, conn):
+        idx_L23_Exc = self.net_dict["populations"].index("L23_Exc")
+        idx_L23_PV = self.net_dict["populations"].index("L23_PV")
+        idx_L23_SOM = self.net_dict["populations"].index("L23_SOM")
+        idx_L23_VIP = self.net_dict["populations"].index("L23_VIP")
+        idx_L4_Exc = self.net_dict["populations"].index("L4_Exc")
+        idx_L4_PV = self.net_dict["populations"].index("L4_PV")
+        idx_L4_SOM = self.net_dict["populations"].index("L4_SOM")
+        idx_L5_Exc = self.net_dict["populations"].index("L5_Exc")
+        idx_L5_PV = self.net_dict["populations"].index("L5_PV")
+        idx_L5_SOM = self.net_dict["populations"].index("L5_SOM")
+        idx_L6_Exc = self.net_dict["populations"].index("L6_Exc")
+        idx_L6_PV = self.net_dict["populations"].index("L6_PV")
+        idx_L6_SOM = self.net_dict["populations"].index("L6_SOM")
+        # L4 ([post, pre])
+        conn[idx_L4_PV][idx_L4_Exc] = conn[idx_L4_Exc][idx_L4_PV]
+        # L5
+        conn[idx_L5_PV][idx_L5_Exc] = np.mean([conn[idx_L4_PV][idx_L4_Exc], conn[idx_L23_PV][idx_L23_Exc]])
+        conn[idx_L5_PV][idx_L5_SOM] = np.mean([conn[idx_L4_PV][idx_L4_SOM], conn[idx_L23_PV][idx_L23_SOM]])
+        conn[idx_L5_SOM][idx_L5_PV] = np.mean([conn[idx_L4_SOM][idx_L4_PV], conn[idx_L23_SOM][idx_L23_PV]])
+        conn[idx_L5_SOM][idx_L5_SOM] = np.mean([conn[idx_L4_SOM][idx_L4_SOM], conn[idx_L23_SOM][idx_L23_SOM]])
+        # L6
+        conn[idx_L6_Exc][idx_L6_PV] = conn[idx_L5_Exc][idx_L5_PV]
+        conn[idx_L6_Exc][idx_L6_SOM] = conn[idx_L5_Exc][idx_L5_SOM]
+        conn[idx_L6_PV][idx_L6_Exc] = conn[idx_L5_PV][idx_L5_Exc]
+        conn[idx_L6_PV][idx_L6_PV] = conn[idx_L5_PV][idx_L5_PV]
+        conn[idx_L6_PV][idx_L6_SOM] = conn[idx_L5_PV][idx_L5_SOM]
+        conn[idx_L6_SOM][idx_L6_Exc] = conn[idx_L5_SOM][idx_L5_Exc]
+        conn[idx_L6_SOM][idx_L6_PV] = conn[idx_L5_SOM][idx_L5_PV]
+        conn[idx_L6_SOM][ idx_L6_SOM] = conn[idx_L5_SOM][idx_L5_SOM]
 
     def set_model_by_argv(self):
         """Set the model with input arguments."""
