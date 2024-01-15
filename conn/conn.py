@@ -270,6 +270,7 @@ class IntegConn:
         np.savetxt(f"{self.label}/conn_bbp_{self.label}.csv", self.conn_bbp, fmt="%.4f", delimiter=",")
         np.savetxt(f"{self.label}/conn_zero_{self.label}.csv", self.conn_zero, fmt="%.4f", delimiter=",")
         np.savetxt(f"{self.label}/conn_model_{self.label}.csv", self.conn_model, fmt="%.4f", delimiter=",")
+        np.savetxt(f"conn_model_{self.label}.csv", self.conn_model, fmt="%.4f", delimiter=",")
         return self.conn_model
 
     def keygen(self, data_source, pre_name, post_name):

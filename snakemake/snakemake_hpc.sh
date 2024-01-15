@@ -24,8 +24,6 @@
 # source /path/to/conda/
 # conda activate ENV_NAME
 
-# Copy necessary files for simulation
-cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py ../*.csv .
 mkdir -p out
 
 # Initiate the Snakemake workflow
