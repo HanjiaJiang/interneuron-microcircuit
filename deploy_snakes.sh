@@ -18,7 +18,8 @@ snakes=("snake_gs-static" \
 # Create folders and copy files to them from templates in ./snakemake/
 for snake in "${snakes[@]}"; do
   mkdir -p $snake
-  rsync -a snakemake/*.json snakemake/*.py snakemake/*.sh snakemake/$snake/Snakefile $snake
+  rsync -a snakemake/snakes/$snake $snake/Snakefile
+  rsync -a snakemake/*.json snakemake/*.py snakemake/*.sh $snake
   rsync -a model analysis biology conn STP *.py *.csv $snake
 done
 
