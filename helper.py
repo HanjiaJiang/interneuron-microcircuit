@@ -57,6 +57,7 @@ class Helper:
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
+        self.set_tc_test()
         self.set_model()
 
     def hybrid_conn(self, conn):
@@ -95,12 +96,48 @@ class Helper:
         if len(sys.argv) < 7:
             return
         self.use_stp = bool(int(sys.argv[1]))
-        self.thalamus = bool(int(sys.argv[2]))
-        self.ctype_stim = int(sys.argv[3])
+        self.thalamus = bool(int(float(sys.argv[2])))
+        self.ctype_stim = int(float(sys.argv[3]))
         self.seed = int(sys.argv[4])
         self.weight_record = bool(int(sys.argv[5]))
         self.network.sim_dict["data_path"] = sys.argv[6].split("touched")[0]
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
+
+    def set_tc_test(self):
+        if len(sys.argv) < 5:
+            return
+        stp = int(sys.argv[1])
+        test_flag = "none"
+        if stp == 100 or stp == 101:
+            print("Running TC weight test!")
+            test_flag = "weight"
+            stp -= 100
+        elif stp == 200 or stp == 201:
+            test_flag = "delay"
+            print("Running TC delay test!")
+            stp -= 200
+        else:
+            return
+        tc_exc_factor = float(sys.argv[2])
+        tc_pv_factor = float(sys.argv[3])
+        self.seed = int(sys.argv[4])
+        self.use_stp = bool(stp) # switch STP on or off
+        self.thalamus = True
+        self.ctype_stim = -1
+        self.weight_record = False
+        for i, pop_name in enumerate(self.net_dict["populations"]):
+            factor = 1.0
+            if "Exc" in pop_name:
+                factor = tc_exc_factor
+            elif "PV" in pop_name:
+                factor = tc_pv_factor
+            else:
+                continue
+            if test_flag == "weight":
+                self.stim_dict["PSP_th"][i] *= factor
+            elif test_flag == "delay":
+                self.stim_dict["delay_th"][i] *= factor
+                self.stim_dict["delay_th_sd"][i] *= factor
 
     def set_model(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""

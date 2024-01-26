@@ -8,7 +8,7 @@ def get_lognormal(mu_in, sigma_in):
     # var_out, mu_out: variance and mean of the underlying normal distribution
     var_out = np.log((mu_in**2 + sigma_in**2) / mu_in**2)
     mu_out = np.log(abs(mu_in)) - var_out / 2.0
-    return mu_out, np.sign(mu_in) * np.sqrt(var_out)
+    return mu_out, np.sqrt(var_out)
 
 
 def calc_psc(psp_val, C_m, tau_m, tau_syn):

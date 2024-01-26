@@ -8,7 +8,7 @@
 ################################################################################
 
 # Copy necessary files for simulation
-cp -npr ../model/ ../analysis/ ../biology/ ../STP/ ../*.py ../*.csv .
+cp -npr ../model/ ../analysis/ ../biology/ ../conn/ ../STP/ ../*.py ../*.csv .
 
 # Initiate Snakemake workflow
 snakemake --unlock

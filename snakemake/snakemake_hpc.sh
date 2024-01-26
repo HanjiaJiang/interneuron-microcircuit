@@ -17,13 +17,15 @@
 #SBATCH --time=10:00:0
 #SBATCH --ntasks 1
 #SBATCH --cpus-per-task 1
-#SBATCH -o out.txt
-#SBATCH -e err.txt
+#SBATCH --output=out.txt
+#SBATCH --error=err.txt
+#SBATCH --partition=blaustein,hamstein
 
 # Handle software dependencies (change this depending on the tools available)
 # source /path/to/conda/
 # conda activate ENV_NAME
 
+cp -npr ../model/ ../analysis/ ../biology/ ../conn/ ../STP/ ../*.py ../*.csv .
 mkdir -p out
 
 # Initiate the Snakemake workflow
