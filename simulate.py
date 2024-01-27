@@ -35,7 +35,7 @@ if __name__ == "__main__":
     network = Network(scale_n_only=1.0)
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
-    Helper(network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv")
+    Helper(network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv") # Ks={"SOM": 2250}
 
     # Save parameters and code actually used
     helper.save_params(

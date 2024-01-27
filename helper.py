@@ -38,7 +38,7 @@ CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 class Helper:
     """A helper class to help build the model with optional features."""
 
-    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None):
+    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None, Ks=None):
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
@@ -59,6 +59,14 @@ class Helper:
         self.set_model_by_argv()
         self.set_tc_test()
         self.set_model()
+        self.set_Ks(Ks)
+
+    def set_Ks(self, Ks):
+        if isinstance(Ks, dict):
+            for i, pop_name in enumerate(self.net_dict["populations"]):
+                for ctype, K in Ks.items():
+                    if ctype in pop_name:
+                        self.net_dict["K_ext"][i] = K
 
     def hybrid_conn(self, conn):
         idx_L23_Exc = self.net_dict["populations"].index("L23_Exc")
