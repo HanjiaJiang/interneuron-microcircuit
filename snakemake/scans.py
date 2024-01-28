@@ -328,6 +328,11 @@ class Scan:
             df_tmp = group_.groupby(["time"]).mean().reset_index()
             ys = df_tmp[cols].values.T
             suffix = "_static" if self.stp == 0 else "_stp"
+            # Add levels to suffix
+            suffix += "_"
+            for level in levels:
+                suffix += str(level) + '-'
+            suffix = suffix[:-1]
             plabel_layer = "A3" if self.stp == 0 else "B3"
             plots.plotpsthlayer(
                 xs,
@@ -366,6 +371,11 @@ class Scan:
             df_tmp = group.groupby(["time"]).sum().reset_index()
             ys = df_tmp[cols].values.T
             suffix = "_static" if self.stp == 0 else "_stp"
+            # Add levels to suffix
+            suffix += "_"
+            for level in levels:
+                suffix += str(level) + '-'
+            suffix = suffix[:-1]
             plabel = "A" if self.stp == 0 else "B"
             plots.plotthlatency(
                 xs,
