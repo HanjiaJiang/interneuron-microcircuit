@@ -1,31 +1,36 @@
 #!/bin/bash
 
-echo "folder name? (default=copy)"
-read folder
-if [ -z "${folder}" ]; then folder="copy"; fi
-
-echo "root folder name? (default=sims)"
-read rfolder
-if [[ -z $rfolder ]]
-  then
-    # default root folder
-    name=sims/"${folder}"
-  else
-    # path = root folder name + folder name
-    name="${rfolder}"/"${folder}"
-    # create root folder
-    dest_root="~/../../work/users/jiang/${rfolder}"
-    ssh -J $proxy $host "mkdir -p ${dest_root}"
-fi
-
-proxy="hanjia@login.inm.kfa-juelich.de"
+# define host and proxy
 host="hanjia@hambach.inm.kfa-juelich.de"
-dest="~/../../work/users/jiang/${name}"
+proxy="hanjia@login.inm.kfa-juelich.de"
 
-echo "rsync files to ${host}:${dest} ..."
+# read folder paths
+echo "root folder name? (default=sims)"
+read root_folder
 
-ssh -J $proxy $host "mkdir -p ${dest}"
+echo "work folder name? (default=copy)"
+read work_folder
 
-rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" * .gitignore model analysis biology conn STP figures snakemake .git $host:$dest
+# define folder paths
+if [ -z "${work_folder}" ]; then work_folder="copy"; fi
+if [[ -z $root_folder ]]
+  then
+    # default
+    work_path="sims/${work_folder}"
+    root_path="~/../../work/users/jiang/sims"
+  else
+    # given
+    work_path="${root_folder}/${work_folder}"
+    root_path="~/../../work/users/jiang/${root_folder}"
+fi
+work_path="~/../../work/users/jiang/${work_path}"
 
+# make folders
+ssh -J $proxy $host "mkdir -p ${root_path}"
+ssh -J $proxy $host "mkdir -p ${work_path}"
+
+# sync to folder
+echo "rsync files to ${host}:${work_path} ..."
+rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" \
+  *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake .git $host:$dest
 echo "done!"
