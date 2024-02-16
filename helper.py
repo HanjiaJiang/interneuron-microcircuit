@@ -46,19 +46,25 @@ class Helper:
         self.network.sim_dict["local_num_threads"] = min(
             os.cpu_count(), MAX_NUM_THREADS
         )  # n of threads
+        self.changes = {}
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
         self.seed = seed
         self.weight_record = weight_record
+        print("CPU count:")
+        print(os.cpu_count())
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
             self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
-        self.set_tc_test()
-        self.set_model()
+        if self.module == "tau_m":
+            self.set_module_tau_m()
+        else:
+            self.set_tc_test()
+            self.set_module_default()
         self.set_Ks(Ks)
 
     def set_Ks(self, Ks):
@@ -103,12 +109,19 @@ class Helper:
         """Set the model with input arguments."""
         if len(sys.argv) < 7:
             return
-        self.use_stp = bool(int(sys.argv[1]))
-        self.thalamus = bool(int(float(sys.argv[2])))
-        self.ctype_stim = int(float(sys.argv[3]))
-        self.seed = int(sys.argv[4])
-        self.weight_record = bool(int(sys.argv[5]))
-        self.network.sim_dict["data_path"] = sys.argv[6].split("touched")[0]
+        self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
+        self.module = sys.argv[2]
+        if self.module == "tau_m":
+            self.changes["tau_m"] = float(sys.argv[3])
+            self.changes["STP"] = int(sys.argv[4])
+            self.changes["ctype_stim"] = int(sys.argv[5])
+            self.changes["master_seed"] = int(sys.argv[6])
+        else:
+            self.use_stp = bool(int(sys.argv[3]))
+            self.thalamus = bool(int(float(sys.argv[4])))
+            self.ctype_stim = int(float(sys.argv[5]))
+            self.seed = int(sys.argv[6])
+            self.weight_record = bool(int(sys.argv[5]))
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
     def set_tc_test(self):
@@ -147,7 +160,26 @@ class Helper:
                 self.stim_dict["delay_th"][i] *= factor
                 self.stim_dict["delay_th_sd"][i] *= factor
 
-    def set_model(self):
+    def use_stp(self, rbg_som=2250):
+        print("Use STP.")
+        stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
+        stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
+        for x in [2, 6, 9, 12]:
+            self.network.net_dict["K_ext"][x] = rbg_som
+
+    def set_module_tau_m(self):
+        if "tau_m" in self.changes:
+            tau_m_list = self.net_dict["ctsp"]["tau_m"]
+            self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in tau_m_list]
+        if "STP" in self.changes and self.changes["STP"]:
+            self.use_stp()
+        if "ctype_stim" in self.changes:
+            print("Use cell-type-specific stimulation.")
+            self.set_ctype_stim(self.changes["ctype_stim"])
+        if "master_seed" in self.changes:
+            self.sim_dict["master_seed"] = self.changes["master_seed"]
+
+    def set_module_default(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         if self.use_stp:
             print("Use STP.")

@@ -22,6 +22,8 @@
 #SBATCH --partition=blaustein,hamstein
 
 # Handle software dependencies (change this depending on the tools available)
+source /users/hanjia/miniconda3/etc/profile.d/conda.sh
+conda activate snake1
 # source /path/to/conda/
 # conda activate ENV_NAME
 

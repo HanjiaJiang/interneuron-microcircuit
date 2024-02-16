@@ -64,7 +64,7 @@ class Scan:
             svar_values = svar_values.split(",")
             read = pd.read_csv(result_path)
             for name, value in zip(self.svar_names, svar_values):
-                read[name] = int(value)
+                read[name] = float(value)
             # Concatenate
             if isinstance(self.results[key], pd.DataFrame):
                 self.results[key] = pd.concat(

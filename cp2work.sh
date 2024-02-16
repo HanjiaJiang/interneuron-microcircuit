@@ -12,7 +12,9 @@ echo "work folder name? (default=copy)"
 read work_folder
 
 # define folder paths
-if [ -z "${work_folder}" ]; then work_folder="copy"; fi
+if [[ -z $work_folder ]]
+  then work_folder="copy"
+fi
 if [[ -z $root_folder ]]
   then
     # default
@@ -32,5 +34,5 @@ ssh -J $proxy $host "mkdir -p ${work_path}"
 # sync to folder
 echo "rsync files to ${host}:${work_path} ..."
 rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" \
-  *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake .git $host:$dest
+  *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake .git $host:$work_path
 echo "done!"

@@ -13,7 +13,7 @@ for file in "$directory"/*; do
   if [ -f "$file" ]; then
     snake=$(basename "$file")
     mkdir -p $snake
-    rsync -a snakemake/snakes/$snake $snake/Snakefile
+    rsync -a $file $snake/Snakefile
     rsync -a snakemake/*.json snakemake/*.py snakemake/*.sh $snake
     rsync -a model analysis biology conn STP *.py *.csv $snake
   fi
