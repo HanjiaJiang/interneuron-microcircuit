@@ -62,6 +62,8 @@ class Helper:
         self.set_model_by_argv()
         if self.module == "tau_m":
             self.set_module_tau_m()
+        elif self.module == "C_m":
+            self.set_module_c_m()
         else:
             self.set_tc_test()
             self.set_module_default()
@@ -112,6 +114,11 @@ class Helper:
         self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
         self.module = sys.argv[2]
         if self.module == "tau_m":
+            self.changes["tau_m"] = float(sys.argv[3])
+            self.changes["STP"] = int(sys.argv[4])
+            self.changes["ctype_stim"] = int(sys.argv[5])
+            self.changes["master_seed"] = int(sys.argv[6])
+        elif self.module == "C_m":
             self.changes["tau_m"] = float(sys.argv[3])
             self.changes["STP"] = int(sys.argv[4])
             self.changes["ctype_stim"] = int(sys.argv[5])
@@ -171,6 +178,20 @@ class Helper:
         if "tau_m" in self.changes:
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
             self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in tau_m_list]
+        if "STP" in self.changes and self.changes["STP"]:
+            self.use_stp()
+        if "ctype_stim" in self.changes:
+            print("Use cell-type-specific stimulation.")
+            self.set_ctype_stim(self.changes["ctype_stim"])
+        if "master_seed" in self.changes:
+            self.sim_dict["master_seed"] = self.changes["master_seed"]
+
+    def set_module_c_m(self):
+        if "C_m" in self.changes:
+            c_m_list = self.net_dict["ctsp"]["C_m"]
+            self.net_dict["ctsp"]["C_m"] = [x*self.changes["C_m"] for x in c_m_list]
+            # compensate for R_m
+            self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in c_m_list]
         if "STP" in self.changes and self.changes["STP"]:
             self.use_stp()
         if "ctype_stim" in self.changes:
