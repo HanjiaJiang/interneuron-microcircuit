@@ -225,7 +225,7 @@ class Scan:
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
-        if df["ctype_stim"].valus[0] < 0:
+        if df["ctype_stim"].values[0] < 0:
             print("No cell-type-specific stimulation data.")
             return
         # Groupby
