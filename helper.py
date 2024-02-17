@@ -167,7 +167,7 @@ class Helper:
                 self.stim_dict["delay_th"][i] *= factor
                 self.stim_dict["delay_th_sd"][i] *= factor
 
-    def use_stp(self, rbg_som=2250):
+    def set_stp(self, rbg_som=2250):
         print("Use STP.")
         stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
         stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
@@ -179,7 +179,7 @@ class Helper:
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
             self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in tau_m_list]
         if "STP" in self.changes and self.changes["STP"]:
-            self.use_stp()
+            self.set_stp()
         if "ctype_stim" in self.changes:
             print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(self.changes["ctype_stim"])
@@ -193,7 +193,7 @@ class Helper:
             # compensate for R_m
             self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in c_m_list]
         if "STP" in self.changes and self.changes["STP"]:
-            self.use_stp()
+            self.set_stp()
         if "ctype_stim" in self.changes:
             print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(self.changes["ctype_stim"])

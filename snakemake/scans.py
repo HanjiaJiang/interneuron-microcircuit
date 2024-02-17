@@ -13,12 +13,12 @@ import plots
 class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
 
-    def __init__(self, inputs=None):
-        self.svar_names = ["STP", "thalamus", "ctype_stim", "master_seed"]
+    def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"]):
+        self.svar_names = svar_names
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
-        self.stp = 0
+        self.stp = 1 if os.path.isdir(os.path.join(inputs[0], "static")) else 0
         self.load_scan_dirs(inputs)
         self.load_timer()
 
@@ -72,9 +72,6 @@ class Scan:
                 )
             else:
                 self.results[key] = copy.deepcopy(read)
-            # STP
-            if self.stp == 0:
-                self.stp = int(svar_values[0])
         # Save all to one .csv file
         if isinstance(self.results[key], pd.DataFrame):
             self.results[key].to_csv(fn, index=False)
@@ -224,10 +221,15 @@ class Scan:
         plt.savefig(pname + ".tif", dpi=300)
         plt.close()
 
-    def wrap_ctypestim(self, groupby=[2]):
+    def wrap_ctypestim(self):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
+        if df["ctype_stim"].valus[0] < 0:
+            print("No cell-type-specific stimulation data.")
+            return
+        # Groupby
+        groupby = [self.svar_names.index("ctype_stim")]
         # Headers for firing rate
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df.columns))
         # Headers for stimulation level
@@ -405,10 +407,11 @@ def keep_df_numbers(df_in, group_cols):
 
 def main():
     # Prepare
-    inputs = sys.argv[1:]
+    inputs = sys.argv[5:]
+    svar_names = sys.argv[1:5]
 
     # Initialize and load
-    scan = Scan(inputs=inputs)
+    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
@@ -422,19 +425,15 @@ def main():
     scan.wrap_ai()
 
     # Cell-type-specific stimulation
-    try:
+    if self.results["pop"]["ctype_stim"].valus[0] >= 0:
         scan.wrap_ctypestim()
-    except:
-        print("No cell-type-specific stimulation data.")
 
     # Thalamic stimulation
-    try:
+    if self.results["pop"]["thalamus"].valus[0] > 0:
         scan.load(inputs, "results_tha-psth.csv")
         scan.load(inputs, "results_tha-lat.csv")
         scan.wrap_psth()
         scan.wrap_latency()
-    except:
-        print("No thalamic stimulation data.")
 
 
 if __name__ == "__main__":
