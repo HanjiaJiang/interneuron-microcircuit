@@ -425,11 +425,11 @@ def main():
     scan.wrap_ai()
 
     # Cell-type-specific stimulation
-    if self.results["pop"]["ctype_stim"].valus[0] >= 0:
+    if scan.results["pop"]["ctype_stim"].values[0] >= 0:
         scan.wrap_ctypestim()
 
     # Thalamic stimulation
-    if self.results["pop"]["thalamus"].valus[0] > 0:
+    if scan.results["pop"]["thalamus"].values[0] > 0:
         scan.load(inputs, "results_tha-psth.csv")
         scan.load(inputs, "results_tha-lat.csv")
         scan.wrap_psth()
