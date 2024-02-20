@@ -64,6 +64,8 @@ class Helper:
             self.set_module_tau_m()
         elif self.module == "C_m":
             self.set_module_c_m()
+        elif self.module == "rbg":
+            pass
         else:
             self.set_tc_test()
             self.set_module_default()
@@ -123,6 +125,20 @@ class Helper:
             self.changes["STP"] = int(sys.argv[4])
             self.changes["ctype_stim"] = int(sys.argv[5])
             self.changes["master_seed"] = int(sys.argv[6])
+        elif self.module == "rbg":
+            self.network.net_dict["K_ext"][0] = int(sys.argv[3])
+            self.network.net_dict["K_ext"][1] = int(sys.argv[4])
+            self.network.net_dict["K_ext"][2] = int(sys.argv[5])
+            self.network.net_dict["K_ext"][3] = int(sys.argv[6])
+            self.network.net_dict["K_ext"][4] = int(sys.argv[3])
+            self.network.net_dict["K_ext"][5] = int(sys.argv[4])
+            self.network.net_dict["K_ext"][6] = int(sys.argv[5])
+            self.network.net_dict["K_ext"][7] = int(sys.argv[3])
+            self.network.net_dict["K_ext"][8] = int(sys.argv[4])
+            self.network.net_dict["K_ext"][9] = int(sys.argv[5])
+            self.network.net_dict["K_ext"][10] = int(sys.argv[3])
+            self.network.net_dict["K_ext"][11] = int(sys.argv[4])
+            self.network.net_dict["K_ext"][12] = int(sys.argv[5])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))

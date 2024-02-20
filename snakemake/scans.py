@@ -395,6 +395,59 @@ class Scan:
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
+    def heatmap_rmse(self, result='pop', by='pop_idx', filter=None,
+        filteriskeep=False, dstr='fr_data_mu', cstr='fr_cri_mu', vmax=1.,
+        figsize=(20, 20)):
+        sns.set_context('poster')
+        # Prepare
+        varA, varB = self.svar_names[0], self.svar_names[1]
+        varC, varD = self.svar_names[2], self.svar_names[3]
+        df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
+        df_csv = df.groupby([varA, varB, varC, varD]).mean().reset_index()
+        # Filter
+        if isinstance(filter, list):
+            print('filter!!')
+            if filteriskeep:
+                df = df[df[by].isin(filter)]
+            else:
+                df = df[~df[by].isin(filter)]
+            print(df[:10])
+        else:
+            print('no filter!!')
+            print(df[:10])
+        # Calculate RMSE
+        df['RMSE'] = ((df[dstr] - df[cstr])/df[cstr]).pow(2)
+        df = df.groupby([varA, varB, varC, varD]).mean().pow(1/2).reset_index()
+        df_csv['RMSE'] = df['RMSE']
+        print(df[:100])
+        print(df_csv[:100])
+        # Plot
+        fig, axs = plt.subplots(
+            len(set(df[varA])), len(set(df[varB])), sharex=True, sharey=True,
+            figsize=figsize)
+        for i, A in enumerate(sorted(set(df[varA]))):
+            for j, B in enumerate(sorted(set(df[varB]))):
+                df_tmp = df[(df[varA]==A)&(df[varB]==B)]
+                df_tmp = df_tmp.pivot(
+                    index=varC, columns=varD, values='RMSE')
+                sns.heatmap(
+                    df_tmp, vmin=0., vmax=vmax, cmap='RdBu_r', ax=axs[i, j],
+                    annot=True, fmt='.2f')
+                axs[i, j].set_title('{}={}\n{}={}'.format(varA, A, varB, B))
+        plt.tight_layout()
+        # Suffix for filter
+        if isinstance(filter, list):
+            tag = 'keep' if filteriskeep else 'exclude'
+            fstr = '_{}='.format(tag) + '-'.join(str(x) for x in filter)
+        else:
+            fstr = ''
+        pname = os.path.join(self.rdir, 'RMSE-by-{}_{}{}'.format(
+            by, dstr.replace('_', ''), fstr))
+        plt.savefig(pname + '.png')
+        plt.close()
+        df_csv.to_csv(
+            os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
+                by, dstr.replace('_', ''), fstr)), index=False)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -403,7 +456,6 @@ def keep_df_numbers(df_in, group_cols):
         if col not in df_out.columns:
             df_out = pd.concat([df_in[col], df_out], axis=1)
     return df_out
-
 
 def main():
     # Prepare
@@ -424,12 +476,16 @@ def main():
     scan.wrap_fr()
     scan.wrap_ai()
 
+    # RMSE heatmap
+    if "rbg_e" in scan.results["pop"]:
+        scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
+
     # Cell-type-specific stimulation
-    if scan.results["pop"]["ctype_stim"].values[0] >= 0:
+    if "ctype_stim" in scan.results["pop"] and scan.results["pop"]["ctype_stim"].values[0] >= 0:
         scan.wrap_ctypestim()
 
     # Thalamic stimulation
-    if scan.results["pop"]["thalamus"].values[0] > 0:
+    if "thalamus" in scan.results["pop"] and scan.results["pop"]["thalamus"].values[0] > 0:
         scan.load(inputs, "results_tha-psth.csv")
         scan.load(inputs, "results_tha-lat.csv")
         scan.wrap_psth()
