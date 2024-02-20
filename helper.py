@@ -46,6 +46,7 @@ class Helper:
         self.network.sim_dict["local_num_threads"] = min(
             os.cpu_count(), MAX_NUM_THREADS
         )  # n of threads
+        self.module = "default"
         self.changes = {}
         self.use_stp = use_stp
         self.thalamus = thalamus
@@ -95,10 +96,10 @@ class Helper:
         # L4 ([post, pre])
         conn[idx_L4_PV][idx_L4_Exc] = conn[idx_L4_Exc][idx_L4_PV]
         # L5
-        conn[idx_L5_PV][idx_L5_Exc] = np.mean([conn[idx_L4_PV][idx_L4_Exc], conn[idx_L23_PV][idx_L23_Exc]])
-        conn[idx_L5_PV][idx_L5_SOM] = np.mean([conn[idx_L4_PV][idx_L4_SOM], conn[idx_L23_PV][idx_L23_SOM]])
-        conn[idx_L5_SOM][idx_L5_PV] = np.mean([conn[idx_L4_SOM][idx_L4_PV], conn[idx_L23_SOM][idx_L23_PV]])
-        conn[idx_L5_SOM][idx_L5_SOM] = np.mean([conn[idx_L4_SOM][idx_L4_SOM], conn[idx_L23_SOM][idx_L23_SOM]])
+        conn[idx_L5_PV][idx_L5_Exc] = conn[idx_L5_Exc][idx_L5_PV]
+        conn[idx_L5_PV][idx_L5_SOM] = round(np.mean([conn[idx_L4_PV][idx_L4_SOM], conn[idx_L23_PV][idx_L23_SOM]]), 4)
+        conn[idx_L5_SOM][idx_L5_PV] = round(np.mean([conn[idx_L4_SOM][idx_L4_PV], conn[idx_L23_SOM][idx_L23_PV]]), 4)
+        conn[idx_L5_SOM][idx_L5_SOM] = round(np.mean([conn[idx_L4_SOM][idx_L4_SOM], conn[idx_L23_SOM][idx_L23_SOM]]), 4)
         # L6
         conn[idx_L6_Exc][idx_L6_PV] = conn[idx_L5_Exc][idx_L5_PV]
         conn[idx_L6_Exc][idx_L6_SOM] = conn[idx_L5_Exc][idx_L5_SOM]
