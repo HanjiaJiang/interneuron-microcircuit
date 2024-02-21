@@ -40,7 +40,7 @@ class Helper:
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
-        self.sim_dict["local_num_threads"] = os.cpu_count()  # n of threads
+        self.sim_dict["local_num_threads"] = 24  # n of threads
         self.module = "default"
         self.use_stp = use_stp
         self.thalamus = thalamus
