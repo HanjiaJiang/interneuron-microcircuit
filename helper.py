@@ -26,9 +26,6 @@ from analysis.analysis import Analysis
 from STP.stp import STP
 from STP.stpwfit import STPwfit
 
-# Maximal number of threads used in multithreading
-MAX_NUM_THREADS = 24
-
 # Cell-type-specific stimulation parameters
 CTYPE_STIM_N_REPEAT = 20
 CTYPE_STIM_N_LEVELS = 8
@@ -43,36 +40,26 @@ class Helper:
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
-        self.network.sim_dict["local_num_threads"] = min(
-            os.cpu_count(), MAX_NUM_THREADS
-        )  # n of threads
+        self.sim_dict["local_num_threads"] = os.cpu_count()  # n of threads
         self.module = "default"
-        self.changes = {}
         self.use_stp = use_stp
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
         self.seed = seed
         self.weight_record = weight_record
-        print("CPU count:")
-        print(os.cpu_count())
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
             self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
-        if self.module == "tau_m":
-            self.set_module_tau_m()
-        elif self.module == "C_m":
-            self.set_module_c_m()
-        elif self.module == "rbg":
-            pass
-        else:
+        if self.module == "default":
             self.set_tc_test()
             self.set_module_default()
         self.set_Ks(Ks)
 
     def set_Ks(self, Ks):
+        """Set background input rate with given dictionary."""
         if isinstance(Ks, dict):
             for i, pop_name in enumerate(self.net_dict["populations"]):
                 for ctype, K in Ks.items():
@@ -80,6 +67,7 @@ class Helper:
                         self.net_dict["K_ext"][i] = K
 
     def hybrid_conn(self, conn):
+        """Hybridize the connection probabilities."""
         idx_L23_Exc = self.net_dict["populations"].index("L23_Exc")
         idx_L23_PV = self.net_dict["populations"].index("L23_PV")
         idx_L23_SOM = self.net_dict["populations"].index("L23_SOM")
@@ -117,29 +105,41 @@ class Helper:
         self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
         self.module = sys.argv[2]
         if self.module == "tau_m":
-            self.changes["tau_m"] = float(sys.argv[3])
-            self.changes["STP"] = int(sys.argv[4])
-            self.changes["ctype_stim"] = int(sys.argv[5])
-            self.changes["master_seed"] = int(sys.argv[6])
-        elif self.module == "C_m":
-            self.changes["tau_m"] = float(sys.argv[3])
-            self.changes["STP"] = int(sys.argv[4])
-            self.changes["ctype_stim"] = int(sys.argv[5])
-            self.changes["master_seed"] = int(sys.argv[6])
+            tau_m_list = self.net_dict["ctsp"]["tau_m"]
+            self.net_dict["ctsp"]["tau_m"] = [x*float(sys.argv[3]) for x in tau_m_list]
+            if int(sys.argv[4]):
+                self.set_stp()
+            print("Use cell-type-specific stimulation.")
+            self.set_ctype_stim(int(sys.argv[5]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "rbg":
-            self.network.net_dict["K_ext"][0] = int(sys.argv[3])
-            self.network.net_dict["K_ext"][1] = int(sys.argv[4])
-            self.network.net_dict["K_ext"][2] = int(sys.argv[5])
-            self.network.net_dict["K_ext"][3] = int(sys.argv[6])
-            self.network.net_dict["K_ext"][4] = int(sys.argv[3])
-            self.network.net_dict["K_ext"][5] = int(sys.argv[4])
-            self.network.net_dict["K_ext"][6] = int(sys.argv[5])
-            self.network.net_dict["K_ext"][7] = int(sys.argv[3])
-            self.network.net_dict["K_ext"][8] = int(sys.argv[4])
-            self.network.net_dict["K_ext"][9] = int(sys.argv[5])
-            self.network.net_dict["K_ext"][10] = int(sys.argv[3])
-            self.network.net_dict["K_ext"][11] = int(sys.argv[4])
-            self.network.net_dict["K_ext"][12] = int(sys.argv[5])
+            self.net_dict["K_ext"][0] = int(sys.argv[3])
+            self.net_dict["K_ext"][1] = int(sys.argv[4])
+            self.net_dict["K_ext"][2] = int(sys.argv[5])
+            self.net_dict["K_ext"][3] = int(sys.argv[6])
+            self.net_dict["K_ext"][4] = int(sys.argv[3])
+            self.net_dict["K_ext"][5] = int(sys.argv[4])
+            self.net_dict["K_ext"][6] = int(sys.argv[5])
+            self.net_dict["K_ext"][7] = int(sys.argv[3])
+            self.net_dict["K_ext"][8] = int(sys.argv[4])
+            self.net_dict["K_ext"][9] = int(sys.argv[5])
+            self.net_dict["K_ext"][10] = int(sys.argv[3])
+            self.net_dict["K_ext"][11] = int(sys.argv[4])
+            self.net_dict["K_ext"][12] = int(sys.argv[5])
+        elif self.module == "neuron":
+            np.random.seed(int(sys.argv[6]))
+            self.param_sd = int(sys.argv[3])/100
+            for i in range(len(self.net_dict["populations"])):
+                tau_m = self.net_dict["ctsp"]["tau_m"][i]
+                C_m = self.net_dict["ctsp"]["C_m"][i]
+                V_th = self.net_dict["ctsp"]["V_th"][i]
+                self.net_dict["ctsp"]["tau_m"][i] = np.random.uniform(tau_m*(1-2*self.param_sd), tau_m*(1+2*self.param_sd))
+                self.net_dict["ctsp"]["C_m"][i] = np.random.uniform(C_m*(1-2*self.param_sd), C_m*(1+2*self.param_sd))
+                self.net_dict["ctsp"]["V_th"][i] = np.random.uniform(V_th*(1+2*self.param_sd), V_th*(1-2*self.param_sd))
+            if int(sys.argv[4]) > 0:
+                self.set_stp()
+            self.set_ctype_stim(int(sys.argv[5]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
@@ -191,32 +191,6 @@ class Helper:
         for x in [2, 6, 9, 12]:
             self.network.net_dict["K_ext"][x] = rbg_som
 
-    def set_module_tau_m(self):
-        if "tau_m" in self.changes:
-            tau_m_list = self.net_dict["ctsp"]["tau_m"]
-            self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in tau_m_list]
-        if "STP" in self.changes and self.changes["STP"]:
-            self.set_stp()
-        if "ctype_stim" in self.changes:
-            print("Use cell-type-specific stimulation.")
-            self.set_ctype_stim(self.changes["ctype_stim"])
-        if "master_seed" in self.changes:
-            self.sim_dict["master_seed"] = self.changes["master_seed"]
-
-    def set_module_c_m(self):
-        if "C_m" in self.changes:
-            c_m_list = self.net_dict["ctsp"]["C_m"]
-            self.net_dict["ctsp"]["C_m"] = [x*self.changes["C_m"] for x in c_m_list]
-            # compensate for R_m
-            self.net_dict["ctsp"]["tau_m"] = [x*self.changes["tau_m"] for x in c_m_list]
-        if "STP" in self.changes and self.changes["STP"]:
-            self.set_stp()
-        if "ctype_stim" in self.changes:
-            print("Use cell-type-specific stimulation.")
-            self.set_ctype_stim(self.changes["ctype_stim"])
-        if "master_seed" in self.changes:
-            self.sim_dict["master_seed"] = self.changes["master_seed"]
-
     def set_module_default(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         if self.use_stp:
@@ -255,6 +229,8 @@ class Helper:
     def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""
         if CTYPE_STIM_N_REPEAT == 0:
+            return
+        if target < 0:
             return
         max_rate = CTYPE_STIM_RATES[target]
         if dict_in is None:

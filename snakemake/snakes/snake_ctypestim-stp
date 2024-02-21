@@ -1,3 +1,5 @@
+MODULE = "default"
+
 # variables: STP,thalamus,ctype_stim,master_seed
 STP = [1]
 THALAMUS = [0]
@@ -20,10 +22,10 @@ rule all:
 rule simulate:
     input: 'scans/{a},{b},{c},{d}/touched'
     output: 'scans/{a},{b},{c},{d}.out'
-    params: wr=WEIGHT_RECORD
+    params: module=MODULE, wr=WEIGHT_RECORD
     shell:
         '''
-        python -W ignore simulate.py {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr} {input}
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
         > {output}
         '''
 
