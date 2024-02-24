@@ -17,7 +17,7 @@ rule all:
     shell:
         '''
         mkdir -p result
-        python scans.py {input}
+        python scans.py stp tc_exc tc_pv seed {input}
         '''
 
 rule simulate:
