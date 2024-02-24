@@ -1,0 +1,36 @@
+MODULE = "neuron"
+
+PARAM_SD = [2]
+STP = [0]
+CTYPE_STIM = [1, 4]
+SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+
+WEIGHT_RECORD = 0
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a},{b},{c},{d}.out', a=PARAM_SD, b=STP, c=CTYPE_STIM, d=SEED)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py param_sd stp ctype_stim seed {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a},{b},{c},{d}/touched'
+    output: 'scans/{a},{b},{c},{d}.out'
+    params: module=MODULE, wr=WEIGHT_RECORD
+    shell:
+        '''
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=PARAM_SD, b=STP, c=CTYPE_STIM, d=SEED))
+    shell:
+       '''
+       echo {output}
+       '''
