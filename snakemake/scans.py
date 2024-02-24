@@ -54,6 +54,9 @@ class Scan:
         except:
             print("load(): File name wrong!")
             return
+        if not os.path.isfile(os.path.join(out_paths[0].replace(".out", ""), fn)):
+            print(f"{fn} does not exist!")
+            return
         # Load by files
         self.results[key] = None
         for out_path in out_paths:
@@ -225,7 +228,7 @@ class Scan:
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
-        if df["ctype_stim"].values[0] < 0:
+        if "ctype_stim" not in df or df["ctype_stim"].values[0] < 0:
             print("No cell-type-specific stimulation data.")
             return
         # Groupby
@@ -315,6 +318,9 @@ class Scan:
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
         # Load data
+        if "tha-psth" not in self.results:
+            print("No data for tha-psth!")
+            return
         df = self.results["tha-psth"]
         xs = sorted(list(set(df["time"])))
         cols = list(filter(lambda k: "L" in k, df.columns))
@@ -363,6 +369,9 @@ class Scan:
     def wrap_latency(self, groupby=[0, 1, 2]):
         """Wrap function for the latency result of thalamic stimulation."""
         # Load data
+        if "tha-lat" not in self.results:
+            print("No data for tha-lat!")
+            return
         df = self.results["tha-lat"]
         xs = sorted(list(set(df["time"])))
         cols = ["L23_Exc", "L4_Exc", "L5_Exc", "L6_Exc"]
@@ -452,6 +461,9 @@ class Scan:
     def wrap_th_heatmap(self, groupby=[0, 1, 2]):
         """Wrap function for the thalamic data heatmap."""
         # Load data
+        if "tha-psth" not in self.results:
+            print("No data for tha-psth (heatmap)!")
+            return
         df = self.results["tha-psth"]
         populations = self.populations["populations"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
@@ -547,20 +559,18 @@ def main():
     scan.wrap_ai()
 
     # RMSE heatmap
-    if "rbg_e" in scan.results["pop"]:
+    if "rbg_e" in svar_names:
         scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
 
     # Cell-type-specific stimulation
-    if "ctype_stim" in scan.results["pop"] and scan.results["pop"]["ctype_stim"].values[0] >= 0:
-        scan.wrap_ctypestim()
+    scan.wrap_ctypestim()
 
     # Thalamic stimulation
-    if "thalamus" in scan.results["pop"] and scan.results["pop"]["thalamus"].values[0] > 0:
-        scan.load(inputs, "results_tha-psth.csv")
-        scan.load(inputs, "results_tha-lat.csv")
-        scan.wrap_psth()
-        scan.wrap_latency()
-        scan.wrap_th_heatmap()
+    scan.load(inputs, "results_tha-psth.csv")
+    scan.load(inputs, "results_tha-lat.csv")
+    scan.wrap_psth()
+    scan.wrap_latency()
+    scan.wrap_th_heatmap()
 
 
 if __name__ == "__main__":

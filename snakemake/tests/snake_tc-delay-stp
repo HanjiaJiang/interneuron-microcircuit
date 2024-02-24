@@ -3,8 +3,8 @@
 MODULE = "tc_delay"
 
 STP = [1]
-TC_EXC = ["090e-2", "095e-2", "100e-2", "100e-2", "110e-2"] # factor for TC=>Exc
-TC_PV = ["090e-2", "095e-2", "100e-2", "100e-2", "110e-2"] # factor for TC=>PV
+TC_EXC = ["090e-2", "095e-2", "100e-2", "105e-2", "110e-2"] # factor for TC=>Exc
+TC_PV = ["090e-2", "095e-2", "100e-2", "105e-2", "110e-2"] # factor for TC=>PV
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
 
 WEIGHT_RECORD = 0
