@@ -53,9 +53,6 @@ class Helper:
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
-        if self.module == "default":
-            self.set_tc_test()
-            self.set_module_default()
         self.set_Ks(Ks)
 
     def set_Ks(self, Ks):
@@ -107,7 +104,7 @@ class Helper:
         if self.module == "tau_m":
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
             self.net_dict["ctsp"]["tau_m"] = [x*float(sys.argv[3]) for x in tau_m_list]
-            if int(sys.argv[4]):
+            if int(sys.argv[4]) > 0:
                 self.set_stp()
             print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(int(sys.argv[5]))
@@ -140,49 +137,34 @@ class Helper:
                 self.set_stp()
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
+        elif self.module == "tc_weight" or self.module == "tc_delay":
+            if int(sys.argv[3]) > 0:
+                self.set_stp()
+            tc_exc_factor = float(sys.argv[4])
+            tc_pv_factor = float(sys.argv[5])
+            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.set_thalamus()
+            for i, pop_name in enumerate(self.net_dict["populations"]):
+                factor = 1.0
+                if "Exc" in pop_name:
+                    factor = tc_exc_factor
+                elif "PV" in pop_name:
+                    factor = tc_pv_factor
+                else:
+                    continue
+                if self.module == "tc_weight":
+                    self.stim_dict["PSP_th"][i] *= factor
+                elif self.module == "tc_delay":
+                    self.stim_dict["delay_th"][i] *= factor
+                    self.stim_dict["delay_th_sd"][i] *= factor
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
             self.seed = int(sys.argv[6])
             self.weight_record = bool(int(sys.argv[5]))
+            self.set_module_default()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
-
-    def set_tc_test(self):
-        if len(sys.argv) < 5:
-            return
-        stp = int(sys.argv[1])
-        test_flag = "none"
-        if stp == 100 or stp == 101:
-            print("Running TC weight test!")
-            test_flag = "weight"
-            stp -= 100
-        elif stp == 200 or stp == 201:
-            test_flag = "delay"
-            print("Running TC delay test!")
-            stp -= 200
-        else:
-            return
-        tc_exc_factor = float(sys.argv[2])
-        tc_pv_factor = float(sys.argv[3])
-        self.seed = int(sys.argv[4])
-        self.use_stp = bool(stp) # switch STP on or off
-        self.thalamus = True
-        self.ctype_stim = -1
-        self.weight_record = False
-        for i, pop_name in enumerate(self.net_dict["populations"]):
-            factor = 1.0
-            if "Exc" in pop_name:
-                factor = tc_exc_factor
-            elif "PV" in pop_name:
-                factor = tc_pv_factor
-            else:
-                continue
-            if test_flag == "weight":
-                self.stim_dict["PSP_th"][i] *= factor
-            elif test_flag == "delay":
-                self.stim_dict["delay_th"][i] *= factor
-                self.stim_dict["delay_th_sd"][i] *= factor
 
     def set_stp(self, rbg_som=2250):
         print("Use STP.")
@@ -191,22 +173,19 @@ class Helper:
         for x in [2, 6, 9, 12]:
             self.network.net_dict["K_ext"][x] = rbg_som
 
+    def set_thalamus(self):
+        print("Use thalamic input.")
+        self.stim_dict["thalamic_input"] = True
+        self.sim_dict["t_sim"] = 20000.0
+        self.network.rs_window = (5000.0, 10000.0)
+
     def set_module_default(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         if self.use_stp:
-            print("Use STP.")
-            stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
-            stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
-            for x in [2, 6, 9, 12]:
-                self.network.net_dict["K_ext"][x] = 2250
+            self.set_stp()
         if self.thalamus:
-            print("Use thalamic input.")
-            self.stim_dict["thalamic_input"] = True
-            self.sim_dict["t_sim"] = 20000.0
-            self.network.rs_window = (5000.0, 10000.0)
+            self.set_thalamus()
         if self.ctype_stim >= 0:
-            print("Use cell-type-specific stimulation.")
-            self.sim_dict["t_sim"] = 10000.0
             if self.ctype_stim < 7:
                 self.set_ctype_stim(self.ctype_stim)
             # For L4 SOM test
@@ -221,7 +200,6 @@ class Helper:
                 raise ValueError(
                     "Cell-type-specific stimulation code must be 0--6, 101, or 102"
                 )
-            self.network.rs_window = (5000.0, 10000.0)
         self.sim_dict["master_seed"] = self.seed
         if self.weight_record:
             self.net_dict["rec_dev"] += ["weight_recorder"]
@@ -232,6 +210,9 @@ class Helper:
             return
         if target < 0:
             return
+        print("Use cell-type-specific stimulation.")
+        self.sim_dict["t_sim"] = 10000.0
+        self.network.rs_window = (5000.0, 10000.0)
         max_rate = CTYPE_STIM_RATES[target]
         if dict_in is None:
             dict_in = {

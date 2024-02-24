@@ -1,8 +1,10 @@
-# A special script for testing thalamic input weight and delay
-# variables: STP,thalamus,ctype_stim,master_seed
-STP = [100] # 100, 101: weight test (static, STP); 200, 201: delay test (static, STP)
-TC_EXC = ["090e-2", "100e-2", "110e-2"] # factor for TC=>Exc
-TC_PV = ["090e-2", "100e-2", "110e-2"] # factor for TC=>PV
+# A special script for testing thalamic input delay
+
+MODULE = "tc_delay"
+
+STP = [0]
+TC_EXC = ["090e-2", "095e-2", "100e-2", "100e-2", "110e-2"] # factor for TC=>Exc
+TC_PV = ["090e-2", "095e-2", "100e-2", "100e-2", "110e-2"] # factor for TC=>PV
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
 
 WEIGHT_RECORD = 0
