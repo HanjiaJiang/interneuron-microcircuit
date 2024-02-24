@@ -449,6 +449,76 @@ class Scan:
             os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
                 by, dstr.replace('_', ''), fstr)), index=False)
 
+    def wrap_th_heatmap(self, groupby=[0, 1, 2]):
+        """Wrap function for the thalamic data heatmap."""
+        # Load data
+        df = self.results["tha-psth"]
+        populations = self.populations["populations"].values.tolist()
+        tfl = pd.read_csv("biology/biology_psth-layer.csv")
+        # tfg = pd.read_csv("biology/biology_psth-grand.csv")
+
+        # Calculate data
+        groupby = [self.svar_names[x] for x in groupby]
+
+        # get averaged waveform
+        df_averaged = df.groupby(groupby + ["time"]).mean().reset_index()[groupby + ["time"] + populations]
+
+        # calculate peak data
+        df_peak = None
+        for i, pop_name in enumerate(populations):
+            max_indices = df_averaged.groupby(groupby)[pop_name].idxmax()
+            df_tmp = df_averaged.loc[max_indices]
+            if i == 0:
+                df_peak = df_tmp.copy()
+            df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
+        df_peak = df_peak.drop(columns=["time"])
+        # print(df_peak)
+
+        # get RMSE of peak firing rates
+        df_peak_rmse_fr = df_peak.copy()
+        df_peak_rmse_fr["SSE"] = 0.0
+        for i, pop_name in enumerate(populations):
+            if tfl["fr"].values[i] != 0.0:
+                df_peak_rmse_fr[pop_name] = ((df_peak[pop_name] - tfl["fr"].values[i])/tfl["fr"].values[i])**2
+            else:
+                df_peak_rmse_fr[pop_name] = 0.0
+        df_peak_rmse_fr["SSE"] = df_peak_rmse_fr[populations].sum(axis=1)
+        df_peak_rmse_fr["RMSE"] = (df_peak_rmse_fr["SSE"]/len(populations))**(1/2)
+        # print(df_peak_rmse_fr)
+
+        # get RMSE of peak times
+        df_peak_rmse_t = df_peak.copy()
+        df_peak_rmse_t["SSE"] = 0.0
+        cols = []
+        for i, pop_name_ in enumerate(populations):
+            pop_name = pop_name_ + "_peak_time"
+            cols.append(pop_name)
+            if tfl["fr"].values[i] != 0.0:
+                df_peak_rmse_t[pop_name] = ((df_peak[pop_name] - tfl["time"].values[i])/tfl["time"].values[i])**2
+            else:
+                df_peak_rmse_t[pop_name] = 0.0
+        df_peak_rmse_t["SSE"] = df_peak_rmse_t[cols].sum(axis=1)
+        df_peak_rmse_t["RMSE"] = (df_peak_rmse_t["SSE"]/len(cols))**(1/2)
+        # print(df_peak_rmse_t)
+
+        # plot heatmap for RMSE peak firing rate
+        rmse_fr_matrix = df_peak_rmse_fr.pivot_table(index=groupby[1], columns=groupby[2], values="RMSE")
+        sns.heatmap(rmse_fr_matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
+        stp_str = "_static" if self.stp == 0 else "_stp"
+        suffix = f"rmse_fr_matrix" + stp_str
+        pname = os.path.join(self.rdir, f"{suffix}")
+        plt.savefig(pname + ".tif", dpi=300)
+        plt.close()
+
+        # plot heatmap for RMSE peak firing rate
+        rmse_t_matrix = df_peak_rmse_t.pivot_table(index=groupby[1], columns=groupby[2], values="RMSE")
+        sns.heatmap(rmse_t_matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
+        stp_str = "_static" if self.stp == 0 else "_stp"
+        suffix = f"rmse_t_matrix" + stp_str
+        pname = os.path.join(self.rdir, f"{suffix}")
+        plt.savefig(pname + ".tif", dpi=300)
+        plt.close()
+
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
     df_out = df_in.select_dtypes(include=["number"])
@@ -490,6 +560,7 @@ def main():
         scan.load(inputs, "results_tha-lat.csv")
         scan.wrap_psth()
         scan.wrap_latency()
+        scan.wrap_th_heatmap()
 
 
 if __name__ == "__main__":
