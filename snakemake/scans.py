@@ -19,21 +19,23 @@ class Scan:
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
         self.on_pc = on_pc
-        self.stp = 1 if os.path.isdir(os.path.join(inputs[0], "static")) else 0
         self.load_scan_dirs(inputs)
         self.load_timer()
 
     def load_scan_dirs(self, inputs):
         """Load names of scanned directories."""
         assert isinstance(inputs, list), "inputs is not a list!"
+        # Save all scan directories
         self.scan_dirs = []
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
+        # Figure out if STP is used
+        subdirs = [x for x in os.listdir(self.rdir) if os.path.isdir(os.path.join(self.rdir, x))]
+        self.stp = 1 if os.path.isdir(os.path.join(self.rdir, subdirs[0], "static")) else 0
         # Copy simulations (max five) for reference
-        if self.on_pc:
-            return
-        for i in range(min(5, len(self.scan_dirs))):
-            os.system(f"cp -pr {self.scan_dirs[i]} result")
+        if not self.on_pc:
+            for i in range(min(5, len(self.scan_dirs))):
+                os.system(f"cp -pr {self.scan_dirs[i]} result")
 
     def load_timer(self):
         """Load timer data and print statistics."""
