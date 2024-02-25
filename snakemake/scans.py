@@ -54,14 +54,13 @@ class Scan:
         except:
             print("load(): File name wrong!")
             return
-        if not os.path.isfile(os.path.join(out_paths[0].replace(".out", ""), fn)):
-            print(f"{fn} does not exist!")
-            return
         # Load by files
         self.results[key] = None
         for out_path in out_paths:
             # Get paths of different result files
             result_path, read = os.path.join(out_path.replace(".out", ""), fn), None
+            if not os.path.isfile(result_path):
+                continue
             # Get values from out_path
             svar_values = os.path.basename(out_path).replace(".out", "")
             svar_values = svar_values.split(",")

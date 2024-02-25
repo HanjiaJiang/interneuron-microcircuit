@@ -189,13 +189,17 @@ class Helper:
             if self.ctype_stim < 7:
                 self.set_ctype_stim(self.ctype_stim)
             # For L4 SOM test
-            elif self.ctype_stim > 100:
+            elif self.ctype_stim == 101 or self.ctype_stim == 102:
                 # Code 102: Half the L4_SOM=>L4_PV probability
                 if self.ctype_stim == 102:
                     pre_index = self.net_dict["populations"].index("L4_SOM")
                     post_index = self.net_dict["populations"].index("L4_PV")
                     self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
                 self.set_ctype_stim(6)
+            # For paradoxical effect
+            elif self.ctype_stim == 201:
+                CTYPE_STIM_RATES[1] = 400.0
+                self.set_ctype_stim(1)
             else:
                 raise ValueError(
                     "Cell-type-specific stimulation code must be 0--6, 101, or 102"
