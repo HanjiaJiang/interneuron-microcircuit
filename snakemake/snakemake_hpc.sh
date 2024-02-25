@@ -30,6 +30,9 @@ conda activate snake1
 cp -npr ../model/ ../analysis/ ../biology/ ../conn/ ../STP/ ../*.py ../*.csv .
 mkdir -p out
 
+# Remove result files (test)
+rm results_*.csv
+
 # Initiate the Snakemake workflow
 snakemake --unlock
 snakemake --jobs 50\

@@ -13,11 +13,12 @@ import plots
 class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
 
-    def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"]):
+    def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"], on_pc=False):
         self.svar_names = svar_names
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
+        self.on_pc = on_pc
         self.stp = 1 if os.path.isdir(os.path.join(inputs[0], "static")) else 0
         self.load_scan_dirs(inputs)
         self.load_timer()
@@ -28,9 +29,16 @@ class Scan:
         self.scan_dirs = []
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
+        # Copy simulations (max five) for reference
+        if self.on_pc:
+            return
+        for i in range(min(5, len(self.scan_dirs))):
+            os.system(f"cp -pr {self.scan_dirs[i]} result")
 
     def load_timer(self):
         """Load timer data and print statistics."""
+        if self.on_pc:
+            return
         columns = pd.read_csv(os.path.join(self.scan_dirs[0], "timers.csv")).columns
         self.timers = None
         for scan_dir in self.scan_dirs:
@@ -49,10 +57,11 @@ class Scan:
     def load(self, out_paths, fn):
         """Load result data from scanned directories."""
         # File name
-        try:
-            key = fn.split(".")[0].split("_")[1]
-        except:
-            print("load(): File name wrong!")
+        key = fn.split(".")[0].split("_")[1]
+        # Load all-data file if exists
+        if os.path.isfile(fn):
+            self.results[key] = pd.read_csv(fn)
+            print(f"Read directly from all-data file {fn}.")
             return
         # Load by files
         self.results[key] = None
@@ -317,8 +326,8 @@ class Scan:
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
         # Load data
-        if "tha-psth" not in self.results:
-            print("No data for tha-psth!")
+        if self.results["tha-psth"] is None:
+            print("wrap_psth(): No data for tha-psth!")
             return
         df = self.results["tha-psth"]
         xs = sorted(list(set(df["time"])))
@@ -368,8 +377,8 @@ class Scan:
     def wrap_latency(self, groupby=[0, 1, 2]):
         """Wrap function for the latency result of thalamic stimulation."""
         # Load data
-        if "tha-lat" not in self.results:
-            print("No data for tha-lat!")
+        if self.results["tha-lat"] is None:
+            print("wrap_latency(): No data for tha-lat!")
             return
         df = self.results["tha-lat"]
         xs = sorted(list(set(df["time"])))
@@ -460,8 +469,8 @@ class Scan:
     def wrap_th_heatmap(self, groupby=[0, 1, 2]):
         """Wrap function for the thalamic data heatmap."""
         # Load data
-        if "tha-psth" not in self.results:
-            print("No data for tha-psth (heatmap)!")
+        if self.results["tha-psth"] is None:
+            print("wrap_th_heatmap(): No data for tha-psth!")
             return
         df = self.results["tha-psth"]
         populations = self.populations["populations"].values.tolist()
@@ -544,14 +553,10 @@ def main():
     svar_names = sys.argv[1:5]
 
     # Initialize and load
-    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
+    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5], on_pc=True)
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
-
-    # Copy simulations (max five) for reference
-    for i in range(min(5, len(scan.scan_dirs))):
-        os.system(f"cp -pr {scan.scan_dirs[i]} result")
 
     # Ground state
     scan.wrap_fr()
