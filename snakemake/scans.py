@@ -91,7 +91,7 @@ class Scan:
         else:
             print("{} reading empty!".format(key))
 
-    def wrap_fr(self, ylims=None):
+    def wrap_fr(self):
         """Wrap function for firing rate calculation and plotting."""
         df_pop = self.results["pop"]
         colors = self.populations["colors"].values
@@ -112,7 +112,14 @@ class Scan:
             ckey="fr_cri_mu",
             cekey="fr_cri_se",
             spath=self.rdir,
-            ylims=ylims,
+            ftag=ftag_fr,
+            suffix=suffix_fr,
+        )
+        ftag_fr_median = "A3" if self.stp == 0 else "B3"
+        plots.plot_fr_median(
+            df,
+            colors,
+            spath=self.rdir,
             ftag=ftag_fr,
             suffix=suffix_fr,
         )
@@ -135,7 +142,7 @@ class Scan:
         ]
         # Plot
         suffix_ai = "_static" if self.stp == 0 else "_stp"
-        ftag_corr = "A3" if self.stp == 0 else "B3"
+        ftag_corr = "A4" if self.stp == 0 else "B4"
         plots.plotai(
             df_mean["corr_data_mu"],
             df_std["corr_data_mu"],
@@ -145,7 +152,7 @@ class Scan:
             ftag=ftag_corr,
             suffix=suffix_ai,
         )
-        ftag_cvisi = "A4" if self.stp == 0 else "B4"
+        ftag_cvisi = "A5" if self.stp == 0 else "B5"
         plots.plotai(
             df_mean["cv_data_mu"],
             df_std["cv_data_mu"],
@@ -555,7 +562,7 @@ def main():
     svar_names = sys.argv[1:5]
 
     # Initialize and load
-    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5], on_pc=True)
+    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")

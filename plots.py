@@ -527,9 +527,10 @@ def plot_fr_median(
     suffix="",
     xlims=None,
     ylims=None,
-    ftag="A2",
+    ftag="",
     yscale="linear",
     bw=0.15,
+    lw=0.5
 ):
     """Plot population firing rates of cortical neurons."""
     # Preparation
@@ -542,15 +543,15 @@ def plot_fr_median(
     if not isinstance(ylims, tuple):
         xlims = (-0.5, 12.5)
     if not isinstance(ylims, tuple):
-        ylims = (-1.0, 39.0)
+        ylims = (-1.0, 41.0)
 
     # Mark layers
     ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, 44.0, color="lightgray"))
     ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, 44.0, color="lightgray"))
-    plt.text(1.5, 40.0, "L2/3", ha="center", fontsize="xx-small")
-    plt.text(5.0, 40.0, "L4", ha="center", fontsize="xx-small")
-    plt.text(8.0, 40.0, "L5", ha="center", fontsize="xx-small")
-    plt.text(11.0, 40.0, "L6", ha="center", fontsize="xx-small")
+    plt.text(1.5, 44.0, "L2/3", ha="center", fontsize="xx-small")
+    plt.text(5.0, 44.0, "L4", ha="center", fontsize="xx-small")
+    plt.text(8.0, 44.0, "L5", ha="center", fontsize="xx-small")
+    plt.text(11.0, 44.0, "L6", ha="center", fontsize="xx-small")
 
     # Plot data and criteria
     data_median = df["fr_data_median"].values
@@ -561,12 +562,12 @@ def plot_fr_median(
     cri_75 = df["fr_cri_75"].values
     for i, (x, color) in enumerate(zip(xs, colors)):
         # criteria
-        ax.plot(x+bw, cri_median[i], marker="_", markersize=4.5, color='k')
-        rect_cri = patches.Rectangle((x, cri_25[i]), bw*2, cri_75[i]-cri_25[i], linewidth=0.4, edgecolor='k', facecolor='none')
+        ax.plot([x, x+2*bw], [cri_median[i]]*2, '-', color="k", linewidth=lw*2)
+        rect_cri = patches.Rectangle((x, cri_25[i]), bw*2, cri_75[i]-cri_25[i], linewidth=lw, edgecolor='k', facecolor='none')
         ax.add_patch(rect_cri)
         # data
-        ax.plot(x-bw, data_median[i], marker="_", markersize=4.5, color=color)
-        rect_data = patches.Rectangle((x-bw*2, data_25[i]), bw*2, data_75[i]-data_25[i], linewidth=0.4, edgecolor=color, facecolor='none')
+        ax.plot([x-2*bw, x], [data_median[i]]*2, "-", color=color, linewidth=lw*2)
+        rect_data = patches.Rectangle((x-bw*2, data_25[i]), bw*2, data_75[i]-data_25[i], linewidth=lw, edgecolor=color, facecolor='none')
         ax.add_patch(rect_data)
 
     # Handle tick labels
