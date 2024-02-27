@@ -19,6 +19,7 @@ class Scan:
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
         self.on_pc = on_pc
+        self.stp = 0
         self.load_scan_dirs(inputs)
         self.load_timer()
 
@@ -30,8 +31,10 @@ class Scan:
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
         # Figure out if STP is used
-        subdirs = [x for x in os.listdir(self.rdir) if os.path.isdir(os.path.join(self.rdir, x))]
-        self.stp = 1 if os.path.isdir(os.path.join(self.rdir, subdirs[0], "static")) else 0
+        for x in self.scan_dirs:
+            if os.path.isdir(os.path.join(x, "static")):
+                self.stp = 1
+                break
         # Copy simulations (max five) for reference
         if not self.on_pc:
             for i in range(min(5, len(self.scan_dirs))):
@@ -70,12 +73,15 @@ class Scan:
         for out_path in out_paths:
             # Get paths of different result files
             result_path, read = os.path.join(out_path.replace(".out", ""), fn), None
-            if not os.path.isfile(result_path):
-                continue
             # Get values from out_path
             svar_values = os.path.basename(out_path).replace(".out", "")
             svar_values = svar_values.split(",")
-            read = pd.read_csv(result_path)
+            try:
+                read = pd.read_csv(result_path)
+            except:
+                print(f"Failed reading {result_path}, dropping out.")
+                self.results[key] = None
+                break
             for name, value in zip(self.svar_names, svar_values):
                 read[name] = float(value)
             # Concatenate
