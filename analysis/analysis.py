@@ -274,23 +274,20 @@ class Analysis:
         conn_probs = np.array(self.net_dict["conn_probs"])
         N_full = self.net_dict["N_full"]
         psp_means = self.net_dict["psp_means"]
-        recurrent_input_exc = np.zeros(len(N_full))
-        recurrent_input_inh = np.zeros(len(N_full))
-        background_input = np.zeros(len(N_full))
+        mv_per_s_exc = np.zeros(len(N_full))
+        mv_per_s_inh = np.zeros(len(N_full))
+        mv_per_s_bg = np.zeros(len(N_full))
         exc_pops = [0, 4, 7, 10]
         inh_pops = list(set(range(len(N_full))) - set(exc_pops))
         for j in range(len(N_full)):  # postsynaptic
-            background_input[j] = self.net_dict["K_ext"][j]*self.net_dict["PSP_ext"]
+            mv_per_s_bg[j] = self.net_dict["K_ext"][j]*self.net_dict["PSP_ext"]
             for i in exc_pops:  # presynaptic
-                 recurrent_input_exc[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
+                 mv_per_s_exc[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
             for i in inh_pops:  # presynaptic
-                 recurrent_input_inh[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
-        print("Recurrent excitatory input: (mV/s)")
-        print(recurrent_input_exc)
-        print("Recurrent inhibitory input: (mV/s)")
-        print(recurrent_input_inh)
-        print("background input: (mV/s)")
-        print(background_input)
+                 mv_per_s_inh[j] += N_full[i]*conn_probs[j, i]*psp_means[j, i]*pop_frs[i]
+        self.rdict["results_pop"]["mv_per_s_exc"] = mv_per_s_exc.tolist()
+        self.rdict["results_pop"]["mv_per_s_inh"] = mv_per_s_inh.tolist()
+        self.rdict["results_pop"]["mv_per_s_bg"] = mv_per_s_bg.tolist()
 
     def wrap_raster(self, bounds):
         """Wrap function for raster plot."""

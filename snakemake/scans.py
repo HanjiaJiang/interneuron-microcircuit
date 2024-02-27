@@ -108,6 +108,7 @@ class Scan:
         )
         df["layer"] = self.populations["layer"].values
         df["subtype"] = self.populations["subtype"].values
+        df.to_csv("wrap_fr.csv", index=False)
         ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
