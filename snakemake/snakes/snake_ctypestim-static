@@ -17,6 +17,8 @@ rule all:
         '''
         mkdir -p result
         python scans.py stp thalamus ctype_stim seed {input}
+        cd ..
+        bash cp2home.sh
         '''
 
 rule simulate:

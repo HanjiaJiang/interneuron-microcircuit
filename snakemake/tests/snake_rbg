@@ -16,6 +16,8 @@ rule all:
         '''
         mkdir -p result
         python scans.py rbg_e rbg_pv rbg_som rbg_vip {input}
+        cd ..
+        bash cp2home.sh
         '''
 
 rule simulate:

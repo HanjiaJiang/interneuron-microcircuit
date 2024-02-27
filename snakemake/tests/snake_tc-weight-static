@@ -18,6 +18,8 @@ rule all:
         '''
         mkdir -p result
         python scans.py stp tc_exc tc_pv seed {input}
+        cd ..
+        bash cp2home.sh
         '''
 
 rule simulate:
