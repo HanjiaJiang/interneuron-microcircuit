@@ -122,12 +122,10 @@ class Scan:
             ftag=ftag_fr,
             suffix=suffix_fr,
         )
-        ftag_fr_median = "A3" if self.stp == 0 else "B3"
         plots.plot_fr_median(
             df,
             colors,
             spath=self.rdir,
-            ftag=ftag_fr,
             suffix=suffix_fr,
         )
 
