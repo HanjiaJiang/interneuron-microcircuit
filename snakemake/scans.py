@@ -35,10 +35,9 @@ class Scan:
             if os.path.isdir(os.path.join(x, "static")):
                 self.stp = 1
                 break
-        # Copy simulations (max five) for reference
+        # Copy a simulation for reference
         if not self.on_pc:
-            for i in range(min(5, len(self.scan_dirs))):
-                os.system(f"cp -pr {self.scan_dirs[i]} result")
+            os.system(f"cp -pr {self.scan_dirs[0]} result")
 
     def load_timer(self):
         """Load timer data and print statistics."""

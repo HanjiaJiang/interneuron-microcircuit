@@ -303,7 +303,7 @@ class Helper:
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L5_PV', 'L6_PV', 'L6_SOM'], 0.8, aspect='weight')
         self.set_conn_factors(
-            ['L6_PV'], ['L6_Exc'], 1.5, aspect='weight')
+            ['L6_PV'], ['L6_Exc'], 1.2, aspect='weight')
 
     # Set connectivity, with lists
     def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):
