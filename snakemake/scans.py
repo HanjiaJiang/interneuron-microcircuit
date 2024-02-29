@@ -243,7 +243,7 @@ class Scan:
         ax.set_position([0.44, 0.2, 0.5, 0.75])
         pname = os.path.join(self.rdir, f"{suffix}")
         # Save
-        plt.savefig(pname + ".tif", dpi=300)
+        plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
     def wrap_ctypestim(self, shaded="SD"):
@@ -555,7 +555,7 @@ class Scan:
         stp_str = "_static" if self.stp == 0 else "_stp"
         suffix = f"rmse_fr_matrix" + stp_str
         pname = os.path.join(self.rdir, f"{suffix}")
-        plt.savefig(pname + ".tif", dpi=300)
+        plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
         # plot heatmap for RMSE peak firing rate
@@ -564,7 +564,7 @@ class Scan:
         stp_str = "_static" if self.stp == 0 else "_stp"
         suffix = f"rmse_t_matrix" + stp_str
         pname = os.path.join(self.rdir, f"{suffix}")
-        plt.savefig(pname + ".tif", dpi=300)
+        plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
 def keep_df_numbers(df_in, group_cols):

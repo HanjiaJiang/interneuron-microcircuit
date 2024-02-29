@@ -139,7 +139,7 @@ class STP:
         )
         plt.figtext(0.0, 0.95, "B", ha="left", va="top")
         fig.tight_layout(pad=1.0)
-        plt.savefig(os.path.join(self.spath, "stp.tif"), dpi=300)
+        plt.savefig(os.path.join(self.spath, "stp.png"), dpi=300)
         plt.close()
 
 
@@ -150,4 +150,4 @@ def set_frame_width(ax, lw):
 
 if __name__ == "__main__":
     stp = STP(None, "stp.json", "")
-    print("STP parameters plotted to: stp.tif")
+    print("STP parameters plotted to: stp.png")

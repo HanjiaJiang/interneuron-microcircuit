@@ -44,7 +44,7 @@ def plotthlatency(
     ax.tick_params(axis="both", labelsize="x-small")
     plt.tight_layout()
     pname = os.path.join(spath, "th-latency_" + suffix)
-    plt.savefig(pname + ".tif", dpi=300)
+    plt.savefig(pname + ".png", dpi=300)
     plt.close()
 
 

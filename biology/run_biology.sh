@@ -4,11 +4,11 @@ echo "Running run_biology.sh ..."
 
 cd th-latency/
 python latency.py
-cp th-latency_exp.tif ..
+cp th-latency_exp.png ..
 
 cd ../vpm/
 python vpm.py
-cp vpm_fit.tif ..
+cp vpm_fit.png ..
 
 cd ..
 

@@ -466,7 +466,7 @@ class STPfit:
             plt.yticks(fontsize="xx-small")
             plt.tight_layout(pad=0.6)
             plt.savefig(
-                "plot/stpfit_{}.tif".format(
+                "plot/stpfit_{}.png".format(
                     self.conn_name,
                     self.syn_dict["U"],
                     self.syn_dict["tau_fac"],

@@ -334,7 +334,7 @@ class Analysis:
             pname += "_stp"
         else:
             pname += "_static"
-        plt.savefig(pname + ".tif", dpi=300)
+        plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
     def save_results(self):
