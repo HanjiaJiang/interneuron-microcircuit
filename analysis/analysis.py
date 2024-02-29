@@ -297,7 +297,7 @@ class Analysis:
             self.pdict["gids"],
             self.rdict["results_lyr"].layer.values,
             self.pdict["colors"],
-            ftag=ftag,
+            ftag="", #ftag,
             suffix="_" + str(int(bounds[0])) + "," + str(int(bounds[1])),
         )
 

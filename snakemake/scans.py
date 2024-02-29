@@ -109,7 +109,7 @@ class Scan:
         df["layer"] = self.populations["layer"].values
         df["subtype"] = self.populations["subtype"].values
         df.to_csv("wrap_fr.csv", index=False)
-        ftag_fr = "A2" if self.stp == 0 else "B2"
+        # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
             df,
@@ -119,7 +119,7 @@ class Scan:
             ckey="fr_cri_mu",
             cekey="fr_cri_se",
             spath=self.rdir,
-            ftag=ftag_fr,
+            ftag="", #ftag_fr,
             suffix=suffix_fr,
         )
         plots.plot_fr_median(
@@ -147,24 +147,24 @@ class Scan:
         ]
         # Plot
         suffix_ai = "_static" if self.stp == 0 else "_stp"
-        ftag_corr = "A4" if self.stp == 0 else "B4"
+        # ftag_corr = "A4" if self.stp == 0 else "B4"
         plots.plotai(
             df_mean["corr_data_mu"],
             df_std["corr_data_mu"],
             "corr",
             criteria=corr_criteria,
             spath=self.rdir,
-            ftag=ftag_corr,
+            ftag="", #ftag_corr,
             suffix=suffix_ai,
         )
-        ftag_cvisi = "A5" if self.stp == 0 else "B5"
+        # ftag_cvisi = "A5" if self.stp == 0 else "B5"
         plots.plotai(
             df_mean["cv_data_mu"],
             df_std["cv_data_mu"],
             "cvisi",
             criteria=cvisi_criteria,
             spath=self.rdir,
-            ftag=ftag_cvisi,
+            ftag="", #ftag_cvisi,
             suffix=suffix_ai,
         )
 
@@ -246,7 +246,7 @@ class Scan:
         plt.savefig(pname + ".tif", dpi=300)
         plt.close()
 
-    def wrap_ctypestim(self):
+    def wrap_ctypestim(self, shaded="SD"):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
@@ -284,11 +284,25 @@ class Scan:
                 poi = [4, 5, 6]
             y_data_in = y_data_in[poi]
             target_in = poi.index(target)
-            # Standard deviation (shaded area)
-            stds = group_.groupby(["pop_idx"]).std().reset_index()[col_fr].values
-            stds = stds[poi]
-            y_maxs = y_data_in + stds
-            y_mins = y_data_in - stds
+            # Determine shaded area
+            if shaded == "SD":
+                # Standard deviation (shaded area)
+                stds = group_.groupby(["pop_idx"]).std().reset_index()[col_fr].values
+                stds = stds[poi]
+                y_maxs = y_data_in + stds
+                y_mins = y_data_in - stds
+            elif shaded == "SEM":
+                # Standard error (shaded area)
+                sems = group_.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
+                sems = sems[poi]
+                y_maxs = y_data_in + sems
+                y_mins = y_data_in - sems
+            else:
+                # Max and min (shaded area)
+                maxs = group_.groupby(["pop_idx"]).max().reset_index()[col_fr].values
+                mins = group_.groupby(["pop_idx"]).min().reset_index()[col_fr].values
+                y_maxs = maxs[poi]
+                y_mins = mins[poi]
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
@@ -363,7 +377,7 @@ class Scan:
             for level in levels:
                 suffix += str(level) + '-'
             suffix = suffix[:-1]
-            plabel_layer = "A3" if self.stp == 0 else "B3"
+            # plabel_layer = "A3" if self.stp == 0 else "B3"
             plots.plotpsthlayer(
                 xs,
                 ys,
@@ -373,10 +387,10 @@ class Scan:
                 suffix=suffix,
                 cri_df=tfl,
                 spath=self.rdir,
-                plabel=plabel_layer,
+                # plabel=plabel_layer,
             )
             ys_ctype = df_tmp[cols_ctype].values.T
-            plabel_grand = "A2" if self.stp == 0 else "B2"
+            # plabel_grand = "A2" if self.stp == 0 else "B2"
             plots.plotpsthgrand(
                 xs,
                 ys_ctype,
@@ -384,7 +398,7 @@ class Scan:
                 cols_ctype,
                 suffix=suffix,
                 spath=self.rdir,
-                plabel=plabel_grand,
+                # plabel=plabel_grand,
                 cri_df=tfg,
             )
 
@@ -581,7 +595,7 @@ def main():
         scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
 
     # Cell-type-specific stimulation
-    scan.wrap_ctypestim()
+    scan.wrap_ctypestim(shaded="SEM")
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")

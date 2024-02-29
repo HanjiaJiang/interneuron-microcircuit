@@ -54,6 +54,7 @@ class Helper:
             print(f"Use connection probability matrix from: {conn_file}")
         self.set_model_by_argv()
         self.set_Ks(Ks)
+        self.tweak_conn()
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
@@ -283,6 +284,45 @@ class Helper:
         self.sim_dict["t_sim"] += dict_in["n_repeat"] * n_levels * seg
         self.stim_dict["ctype_stims"]["end"] = self.sim_dict["t_sim"]
 
+    # Tweak connectivity
+    def tweak_conn(self):
+        len_pop = len(self.net_dict['populations'])
+        self.net_dict['w_mod_custom'] = np.ones((len_pop, len_pop)).tolist()
+        # # L2/3
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+        #     ['L23_SOM'], 0.9, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'], ['L23_Exc', 'L23_VIP'], 0.5,
+        #     aspect='weight')
+        # self.set_conn_factors(['L23_Exc'], ['L23_PV'], 1.5, aspect='weight')
+        # # L4
+        # self.set_conn_factors(['L4_Exc'], ['L4_PV'], 1.5, aspect='weight')
+        # L5, L6
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_PV', 'L6_PV', 'L6_SOM'], 0.8, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc'], 1.5, aspect='weight')
+
+    # Set connectivity, with lists
+    def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):
+        for pre in pre_list:
+            for post in post_list:
+                self.factor_conn(pre, post, factor, aspect)
+
+    # Scale connectivity (probability or weight) by a factor
+    def factor_conn(self, pre, post, factor, aspect):
+        for i, prepop in enumerate(self.net_dict['populations']):
+            for j, postpop in enumerate(self.net_dict['populations']):
+                if (pre == prepop and post == postpop) or \
+                    (pre == i and post == j):
+                    if aspect == 'prob':
+                        self.net_dict['conn_probs'][j][i] *= float(factor)
+                    elif aspect == 'weight':
+                        self.net_dict['psp_means'][j][i] *= float(factor)
+                    else:
+                        print('factor_conn(): Aspect error')
 
 def save_rtf(btime, stime, mtime, spath):
     """Helper function to save timer data and calculate real-time factors"""

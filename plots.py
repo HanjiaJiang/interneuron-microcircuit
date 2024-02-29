@@ -447,7 +447,7 @@ def plotfr(
     suffix="",
     xlims=None,
     ylims=None,
-    ftag="A2",
+    ftag="",
     yscale="linear",
     plot_cri=True,
     lw=0.6,

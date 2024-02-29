@@ -32,10 +32,12 @@ WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
 if __name__ == "__main__":
     # Initialize the network
-    network = Network(scale_n_only=1.0)
+    network = Network(w_scale_key=None)
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
-    Helper(network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv") # Ks={"SOM": 2250}
+    Helper(
+        network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
+        Ks={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200}) # Ks={"SOM": 2250}
 
     # Save parameters and code actually used
     helper.save_params(
