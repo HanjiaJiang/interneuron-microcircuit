@@ -584,11 +584,22 @@ def plot_fr_median(
     plt.text(8.0, ylims[1]+padding, "L5", ha="center", fontsize="xx-small")
     plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
 
+    labels = ["Exc", "PV", "SOM", "VIP"]
+    for i in range(4):
+        plt.scatter([], [], marker='s', facecolors="none", s=4, label=labels[i], color=colors[i], linewidth=0.6)
+    plt.legend(
+        loc="upper left",
+        ncol=1,
+        fontsize=4,
+        frameon=False,
+    )
+
     # Tweak plot and save
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
     plt.ylabel("spikes/s", fontsize="x-small")
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+    plt.title("Population firing rate", fontsize="x-small", pad=10)
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr_median{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
@@ -631,7 +642,7 @@ def plotai(
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     # Settings and save
     if subject == "corr":
-        title = "Spike count corr."
+        title = "Pairwise spike\ncount correlation"
         ax.set_ylim((0.0, 0.015))
     elif subject == "cvisi":
         title = "CV ISI"
