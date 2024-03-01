@@ -116,6 +116,7 @@ class Scan:
             self.populations["colors"].values,
             spath=self.rdir,
             suffix=suffix,
+            ylims=(-1.0, 56.0)
         )
 
     def wrap_fr_mean(self):
