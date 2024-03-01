@@ -96,35 +96,47 @@ class Scan:
         else:
             print("{} reading empty!".format(key))
 
-    def wrap_fr(self):
-        """Wrap function for firing rate calculation and plotting."""
-        df_pop = self.results["pop"]
-        colors = self.populations["colors"].values
-        df_ = keep_df_numbers(df_pop, ["populations"])
-        df = df_.groupby(["populations"]).mean().reset_index()
-        df["fr_data_mu_sd"] = (
-            df_.groupby(["populations"]).std().reset_index()["fr_data_mu"]
+    def wrap_fr_median(self):
+        """Wrap function for firing rate median plot."""
+        # keep only "number" columns + specified column(s)
+        df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
+        df = df_.groupby(["layer", "subtype"]).mean().reset_index()
+        # data
+        df["fr_data_25"] = (df_.groupby(["layer", "subtype"]).quantile(0.25).reset_index()["fr"])
+        df["fr_data_median"] = (df_.groupby(["layer", "subtype"]).quantile(0.5).reset_index()["fr"])
+        df["fr_data_75"] = (df_.groupby(["layer", "subtype"]).quantile(0.75).reset_index()["fr"])
+        # criteria
+        df = pd.concat((df, self.populations[["fr_cri_25", "fr_cri_median", "fr_cri_75"]]), axis=1)
+        # save
+        df.to_csv("wrap_fr_median.csv", index=False)
+        # plot
+        suffix = "_static" if self.stp == 0 else "_stp"
+        plots.plot_fr_median(
+            df,
+            self.populations["colors"].values,
+            spath=self.rdir,
+            suffix=suffix,
         )
-        df["layer"] = self.populations["layer"].values
-        df["subtype"] = self.populations["subtype"].values
-        df.to_csv("wrap_fr.csv", index=False)
+
+    def wrap_fr_mean(self):
+        """Wrap function for firing rate mean plot."""
+        df_ = keep_df_numbers(self.results["pop"], ["populations"])
+        df = df_.groupby(["populations"]).mean().reset_index()
+        # standard deviation across SIMULATIONS
+        df["fr_data_mu_sd"] = df_.groupby(["populations"]).std().reset_index()["fr_data_mu"]
+        df = pd.concat((df, self.populations[["layer", "subtype"]]), axis=1)
+        df.to_csv("wrap_fr_mean.csv", index=False)
         # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
             df,
-            colors,
+            self.populations["colors"].values,
             dkey="fr_data_mu",
             dekey="fr_data_mu_sd",
             ckey="fr_cri_mu",
             cekey="fr_cri_se",
             spath=self.rdir,
             ftag="", #ftag_fr,
-            suffix=suffix_fr,
-        )
-        plots.plot_fr_median(
-            df,
-            colors,
-            spath=self.rdir,
             suffix=suffix_fr,
         )
 
@@ -586,7 +598,8 @@ def main():
     scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    scan.wrap_fr()
+    scan.wrap_fr_mean()
+    scan.wrap_fr_median()
     scan.wrap_ai()
 
     # RMSE heatmap
