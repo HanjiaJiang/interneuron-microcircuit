@@ -121,19 +121,18 @@ class Scan:
 
     def wrap_fr_mean(self):
         """Wrap function for firing rate mean plot."""
-        df_ = keep_df_numbers(self.results["pop"], ["populations"])
-        df = df_.groupby(["populations"]).mean().reset_index()
-        # standard deviation across SIMULATIONS
-        df["fr_data_mu_sd"] = df_.groupby(["populations"]).std().reset_index()["fr_data_mu"]
-        df = pd.concat((df, self.populations[["layer", "subtype"]]), axis=1)
+        df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
+        df = df_.groupby(["layer", "subtype"]).mean().reset_index()
+        # data
+        df["fr_data_se"] = (df_.groupby(["layer", "subtype"]).sem().reset_index()["fr"])
         df.to_csv("wrap_fr_mean.csv", index=False)
         # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
             df,
             self.populations["colors"].values,
-            dkey="fr_data_mu",
-            dekey="fr_data_mu_sd",
+            dkey="fr",
+            dekey="fr_data_se",
             ckey="fr_cri_mu",
             cekey="fr_cri_se",
             spath=self.rdir,
