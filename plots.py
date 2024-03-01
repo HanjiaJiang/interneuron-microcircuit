@@ -529,7 +529,7 @@ def plot_fr_median(
     ylims=None,
     ftag="",
     yscale="linear",
-    bw=0.15,
+    bw=0.12,
     lw=0.5
 ):
     """Plot population firing rates of cortical neurons."""
@@ -544,14 +544,6 @@ def plot_fr_median(
         xlims = (-0.5, 12.5)
     if not isinstance(ylims, tuple):
         ylims = (-1.0, 41.0)
-
-    # Mark layers
-    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, 44.0, color="lightgray"))
-    ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, 44.0, color="lightgray"))
-    plt.text(1.5, 44.0, "L2/3", ha="center", fontsize="xx-small")
-    plt.text(5.0, 44.0, "L4", ha="center", fontsize="xx-small")
-    plt.text(8.0, 44.0, "L5", ha="center", fontsize="xx-small")
-    plt.text(11.0, 44.0, "L6", ha="center", fontsize="xx-small")
 
     # Plot data and criteria
     data_median = df["fr_data_median"].values
@@ -572,18 +564,30 @@ def plot_fr_median(
 
     # Handle tick labels
     plt.xticks(ticks=[])
-    plt.yticks(ticks=np.arange(0.0, 40.1, 5.0), fontsize="xx-small")
+    plt.yticks(ticks=np.arange(0.0, ylims[1], 10.0), fontsize="xx-small")
     ax.tick_params(axis="x", which="major")
     for tick in ax.xaxis.get_major_ticks():
         tick.tick1line.set_visible(False)
         tick.tick2line.set_visible(False)
 
+    # Set limits
+    plt.xlim(xlims)
+    plt.ylim(ylims)
+
+    # Mark layers
+    height = ylims[1]-ylims[0]
+    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, height, color="lightgray", zorder=0))
+    ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, height, color="lightgray", zorder=0))
+    padding = 1
+    plt.text(1.5, ylims[1]+padding, "L2/3", ha="center", fontsize="xx-small")
+    plt.text(5.0, ylims[1]+padding, "L4", ha="center", fontsize="xx-small")
+    plt.text(8.0, ylims[1]+padding, "L5", ha="center", fontsize="xx-small")
+    plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
+
     # Tweak plot and save
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
     plt.ylabel("spikes/s", fontsize="x-small")
-    plt.xlim(xlims)
-    plt.ylim(ylims)
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr_median{}".format(suffix))
