@@ -554,13 +554,23 @@ def plot_fr_median(
     cri_75 = df["fr_cri_75"].values
     for i, (x, color) in enumerate(zip(xs, colors)):
         # criteria
-        ax.plot([x, x+2*bw], [cri_median[i]]*2, '-', color="k", linewidth=lw*2)
+        ax.plot([x, x+2*bw], [cri_median[i]]*2, '-', color="k", linewidth=lw)
         rect_cri = patches.Rectangle((x, cri_25[i]), bw*2, cri_75[i]-cri_25[i], linewidth=lw, edgecolor='k', facecolor='none')
         ax.add_patch(rect_cri)
         # data
-        ax.plot([x-2*bw, x], [data_median[i]]*2, "-", color=color, linewidth=lw*2)
+        # median
+        ax.plot([x-2*bw, x], [data_median[i]]*2, "-", color=color, linewidth=lw)
+        # Q1, Q3
         rect_data = patches.Rectangle((x-bw*2, data_25[i]), bw*2, data_75[i]-data_25[i], linewidth=lw, edgecolor=color, facecolor='none')
         ax.add_patch(rect_data)
+        # Q0, Q4 (whisker)
+        if "fr_data_max" in df and "fr_data_min" in df:
+            # vertical
+            ax.plot([x-bw, x-bw], [data_75[i], df["fr_data_max"].values[i]], "-", color=color, linewidth=lw)
+            ax.plot([x-bw, x-bw], [df["fr_data_min"].values[i], data_25[i]], "-", color=color, linewidth=lw)
+            # horizontal
+            ax.plot([x-1.5*bw, x-0.5*bw], [df["fr_data_max"].values[i], df["fr_data_max"].values[i]], "-", color=color, linewidth=lw)
+            ax.plot([x-1.5*bw, x-0.5*bw], [df["fr_data_min"].values[i], df["fr_data_min"].values[i]], "-", color=color, linewidth=lw)
 
     # Handle tick labels
     plt.xticks(ticks=[])

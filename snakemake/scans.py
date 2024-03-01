@@ -105,6 +105,8 @@ class Scan:
         df["fr_data_25"] = (df_.groupby(["layer", "subtype"]).quantile(0.25).reset_index()["fr"])
         df["fr_data_median"] = (df_.groupby(["layer", "subtype"]).quantile(0.5).reset_index()["fr"])
         df["fr_data_75"] = (df_.groupby(["layer", "subtype"]).quantile(0.75).reset_index()["fr"])
+        df["fr_data_max"] = df_.groupby(["layer", "subtype"]).max().reset_index()["fr"]
+        df["fr_data_min"] = df_.groupby(["layer", "subtype"]).min().reset_index()["fr"]
         # criteria
         df = pd.concat((df, self.populations[["fr_cri_25", "fr_cri_median", "fr_cri_75"]]), axis=1)
         # save
@@ -116,7 +118,7 @@ class Scan:
             self.populations["colors"].values,
             spath=self.rdir,
             suffix=suffix,
-            ylims=(-1.0, 56.0)
+            ylims=(-5.0, 115.0)
         )
 
     def wrap_fr_mean(self):
