@@ -292,7 +292,7 @@ class Helper:
 
     # Tweak connectivity
     def tweak_conn(self):
-        # # L2/3
+        # L2/3
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L23_Exc', 'L23_VIP'], 0.4, aspect='weight')
@@ -306,6 +306,8 @@ class Helper:
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
+        self.set_conn_factors(
+            ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
 
