@@ -35,7 +35,7 @@ CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 class Helper:
     """A helper class to help build the model with optional features."""
 
-    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None, Ks=None):
+    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None, Ks_static=None, Ks_stp=None):
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
@@ -47,14 +47,17 @@ class Helper:
         self.ctype_stim = ctype_stim
         self.seed = seed
         self.weight_record = weight_record
+        # set Ks before STP setup
+        self.set_Ks(Ks_static)
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
             self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
-        self.set_model_by_argv()
-        self.set_Ks(Ks)
         self.tweak_conn()
+        self.set_model_by_argv()
+        # set Ks after STP setup
+        self.set_Ks(Ks_stp)
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
@@ -99,6 +102,7 @@ class Helper:
     def set_model_by_argv(self):
         """Set the model with input arguments."""
         if len(sys.argv) < 7:
+            self.set_module_default()
             return
         self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
         self.module = sys.argv[2]
@@ -167,12 +171,10 @@ class Helper:
             self.set_module_default()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
-    def set_stp(self, rbg_som=2250):
+    def set_stp(self):
         print("Use STP.")
         stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
         stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
-        for x in [2, 6, 9, 12]:
-            self.network.net_dict["K_ext"][x] = rbg_som
 
     def set_thalamus(self):
         print("Use thalamic input.")
@@ -286,24 +288,22 @@ class Helper:
 
     # Tweak connectivity
     def tweak_conn(self):
-        len_pop = len(self.net_dict['populations'])
-        self.net_dict['w_mod_custom'] = np.ones((len_pop, len_pop)).tolist()
         # # L2/3
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-        #     ['L23_SOM'], 0.9, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'], ['L23_Exc', 'L23_VIP'], 0.5,
-        #     aspect='weight')
-        # self.set_conn_factors(['L23_Exc'], ['L23_PV'], 1.5, aspect='weight')
-        # # L4
-        # self.set_conn_factors(['L4_Exc'], ['L4_PV'], 1.5, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L23_Exc', 'L23_VIP'], 0.4, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L23_SOM'], 0.7, aspect='weight')
         # L5, L6
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_PV', 'L6_PV', 'L6_SOM'], 0.8, aspect='weight')
+            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
         self.set_conn_factors(
-            ['L6_PV'], ['L6_Exc'], 1.2, aspect='weight')
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
 
     # Set connectivity, with lists
     def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):

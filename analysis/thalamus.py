@@ -100,6 +100,7 @@ class Thalamus:
                 ["#FFAABB", "#77AADD", "black", "black"],
                 spath=self.main.path,
                 ylims=(0.0, 0.2),
+                suffix="_stp" if self.main.has_stp else "_static"
             )
 
     # Calculate PSTH
@@ -165,6 +166,7 @@ class Thalamus:
                 pp["colors"].values,
                 cri_df=tfl,
                 spath=self.main.path,
+                suffix="_stp" if self.main.has_stp else "_static"
             )
             plots.plotpsthgrand(
                 ts,
@@ -173,4 +175,5 @@ class Thalamus:
                 pp["subtype"][:4],
                 cri_df=tfg,
                 spath=self.main.path,
+                suffix="_stp" if self.main.has_stp else "_static"
             )

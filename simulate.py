@@ -37,7 +37,9 @@ if __name__ == "__main__":
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
-        Ks={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200}) # Ks={"SOM": 2250}
+        Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
+        # Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2100, "VIP": 3200}
+    )
 
     # Save parameters and code actually used
     helper.save_params(
