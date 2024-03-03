@@ -35,7 +35,9 @@ CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 class Helper:
     """A helper class to help build the model with optional features."""
 
-    def __init__(self, network, use_stp, thalamus, ctype_stim, seed, weight_record, conn_file=None, Ks_static=None, Ks_stp=None):
+    def __init__(
+        self, network, use_stp, thalamus, ctype_stim, seed, weight_record,
+        conn_file=None, Ks_static=None, Ks_stp=None, tweak=True):
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
@@ -54,10 +56,12 @@ class Helper:
             self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
-        self.tweak_conn()
+        if tweak:
+            self.tweak_conn()
         self.set_model_by_argv()
         # set Ks after STP setup
-        self.set_Ks(Ks_stp)
+        if self.use_stp:
+            self.set_Ks(Ks_stp)
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""

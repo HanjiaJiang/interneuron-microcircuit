@@ -38,7 +38,8 @@ if __name__ == "__main__":
     Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
-        # Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2100, "VIP": 3200}
+        Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2100, "VIP": 3200},
+        tweak=False
     )
 
     # Save parameters and code actually used
