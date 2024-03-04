@@ -22,6 +22,8 @@ import copy
 import json
 import numpy as np
 
+import matplotlib.pyplot as plt
+
 from analysis.analysis import Analysis
 from STP.stp import STP
 from STP.stpwfit import STPwfit
@@ -292,6 +294,7 @@ class Helper:
 
     # Tweak connectivity
     def tweak_conn(self):
+        psp_before = np.array(self.net_dict['psp_means'])
         # L2/3
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
@@ -300,16 +303,33 @@ class Helper:
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L23_SOM'], 0.7, aspect='weight')
         # L5, L6
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
-        self.set_conn_factors(
-            ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
-        self.set_conn_factors(
-            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+        #     ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+        #     ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
+        # Plot tweak matrix
+        tweak_matrix = np.array(self.net_dict['psp_means'])/psp_before
+        fig, ax = plt.subplots()
+        im = ax.imshow(tweak_matrix, cmap="RdBu_r", vmin=0.0, vmax=2.0)
+        # Set ticks and label them
+        ax.set_xticks(np.arange(len(tweak_matrix)), labels=self.net_dict['populations'])
+        ax.set_yticks(np.arange(len(tweak_matrix)), labels=self.net_dict['populations'])
+        # Rotate the tick labels and set their alignment.
+        plt.setp(ax.get_xticklabels(), rotation=30, ha="right", rotation_mode="anchor")
+        # Loop over data dimensions and create text annotations.
+        for i in range(len(tweak_matrix)):
+            for j in range(len(tweak_matrix)):
+                text = ax.text(j, i, tweak_matrix[i, j], ha="center", va="center", color="k")
+        ax.set_title("PSP tweak matrix")
+        fig.tight_layout()
+        plt.savefig(os.path.join(self.network.sim_dict["data_path"], "tweak_matrix.png"))
+        plt.close()
 
     # Set connectivity, with lists
     def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):
