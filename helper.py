@@ -169,8 +169,7 @@ class Helper:
                     self.stim_dict["delay_th"][i] *= factor
                     self.stim_dict["delay_th_sd"][i] *= factor
         elif self.module == "tweak_deep":
-            self.tweak_deep(
-                pv_factor=float(sys.argv[3]), som_factor=float(sys.argv[4]), l6_factor=float(sys.argv[5]))
+            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
@@ -296,25 +295,24 @@ class Helper:
         self.stim_dict["ctype_stims"]["end"] = self.sim_dict["t_sim"]
 
     def plot_tweak(self, matrix_before, matrix_after, title="tweak"):
-        matrix_before_ = np.array(matrix_before)
-        matrix_after_ = np.array(matrix_after)
+        matrix_tweak = (np.array(matrix_after)/np.array(matrix_before))
         fig, ax = plt.subplots()
-        im = ax.imshow(matrix_after_/matrix_before_, cmap="RdBu_r", vmin=0.0, vmax=2.0)
+        im = ax.imshow(matrix_tweak, cmap="RdBu_r", vmin=0.0, vmax=2.0)
         # Set ticks and label them
-        ax.set_xticks(np.arange(len(matrix_before_)), labels=self.net_dict['populations'])
-        ax.set_yticks(np.arange(len(matrix_before_)), labels=self.net_dict['populations'])
+        ax.set_xticks(np.arange(len(matrix_tweak)), labels=self.net_dict['populations'])
+        ax.set_yticks(np.arange(len(matrix_tweak)), labels=self.net_dict['populations'])
         # Rotate the tick labels and set their alignment.
         plt.setp(ax.get_xticklabels(), rotation=30, ha="right", rotation_mode="anchor")
         # Loop over data dimensions and create text annotations.
-        for i in range(len(matrix_before_)):
-            for j in range(len(matrix_before_)):
-                text = ax.text(j, i, matrix_before_[i, j], ha="center", va="center", color="k")
+        for i in range(len(matrix_tweak)):
+            for j in range(len(matrix_tweak)):
+                text = ax.text(j, i, matrix_tweak[i, j], ha="center", va="center", color="k")
         ax.set_title(title)
         fig.tight_layout()
         plt.savefig(os.path.join(self.network.sim_dict["data_path"], title + ".png"))
         plt.close()
 
-    def tweak_deep(pv_factor, som_factor, l6_factor):
+    def tweak_deep(self, pv_factor, som_factor, l6_factor):
         psp_before = copy.deepcopy(self.net_dict['psp_means'])
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
@@ -324,30 +322,28 @@ class Helper:
             ['L5_SOM', 'L6_SOM'], som_factor, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
-       psp_after = copy.deepcopy(self.net_dict['psp_means'])
-       self.plot_tweak(psp_before, psp_after, title="tweak_deep")
+        psp_after = copy.deepcopy(self.net_dict['psp_means'])
+        self.plot_tweak(psp_before, psp_after, title="tweak_deep")
 
     # Tweak connectivity
     def tweak_conn(self):
         psp_before = copy.deepcopy(self.net_dict['psp_means'])
         # L2/3
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L23_Exc', 'L23_VIP'], 0.4, aspect='weight')
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L23_SOM'], 0.7, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+        #     ['L23_Exc', 'L23_VIP'], 0.4, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+        #     ['L23_SOM'], 0.7, aspect='weight')
         # L5, L6
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-        #     ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-        #     ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.3, aspect='weight')
         # Plot tweak matrix
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_conn")
