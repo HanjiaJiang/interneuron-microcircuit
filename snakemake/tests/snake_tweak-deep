@@ -1,0 +1,36 @@
+MODULE = "tweak_deep"
+
+PV_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+SOM_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+L6_FACTOR = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2"]
+NONE = [0]
+
+WEIGHT_RECORD = 0
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a},{b},{c},{d}.out', a=PV_FACTOR, b=SOM_FACTOR, c=L6_FACTOR, d=NONE)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py pv_factor som_factor l6_factor none {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a},{b},{c},{d}/touched'
+    output: 'scans/{a},{b},{c},{d}.out'
+    params: module=MODULE, wr=WEIGHT_RECORD
+    shell:
+        '''
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=PV_FACTOR, b=SOM_FACTOR, c=L6_FACTOR, d=NONE))
+    shell:
+       '''
+       echo {output}
+       '''

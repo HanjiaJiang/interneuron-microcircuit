@@ -168,6 +168,9 @@ class Helper:
                 elif self.module == "tc_delay":
                     self.stim_dict["delay_th"][i] *= factor
                     self.stim_dict["delay_th_sd"][i] *= factor
+        elif self.module == "tweak_deep":
+            self.tweak_deep(
+                pv_factor=float(sys.argv[3]), som_factor=float(sys.argv[4]), l6_factor=float(sys.argv[5]))
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
@@ -311,6 +314,19 @@ class Helper:
         plt.savefig(os.path.join(self.network.sim_dict["data_path"], title + ".png"))
         plt.close()
 
+    def tweak_deep(pv_factor, som_factor, l6_factor):
+        psp_before = copy.deepcopy(self.net_dict['psp_means'])
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_PV', 'L6_PV'], pv_factor, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_SOM', 'L6_SOM'], som_factor, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
+       psp_after = copy.deepcopy(self.net_dict['psp_means'])
+       self.plot_tweak(psp_before, psp_after, title="tweak_deep")
+
     # Tweak connectivity
     def tweak_conn(self):
         psp_before = copy.deepcopy(self.net_dict['psp_means'])
@@ -334,7 +350,7 @@ class Helper:
         #     ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
         # Plot tweak matrix
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
-        self.plot_tweak(psp_before, psp_after, title="tweak_psp")
+        self.plot_tweak(psp_before, psp_after, title="tweak_conn")
 
     # Set connectivity, with lists
     def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):

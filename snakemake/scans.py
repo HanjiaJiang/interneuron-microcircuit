@@ -607,6 +607,8 @@ def main():
     # RMSE heatmap
     if "rbg_e" in svar_names:
         scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
+    if "pv_factor" in svar_names:
+        scan.heatmap_rmse(filter=[7, 8, 9, 10, 11, 12], filteriskeep=True)
 
     # Cell-type-specific stimulation
     scan.wrap_ctypestim(shaded="SEM")
