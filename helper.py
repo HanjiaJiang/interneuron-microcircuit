@@ -176,7 +176,7 @@ class Helper:
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
             self.seed = int(sys.argv[6])
-            self.weight_record = bool(int(sys.argv[5]))
+            self.weight_record = bool(int(sys.argv[7]))
             self.set_module_default()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
 
