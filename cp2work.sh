@@ -34,5 +34,5 @@ ssh -J $proxy $host "mkdir -p ${work_path}"
 # sync to folder
 echo "rsync files to ${host}:${work_path} ..."
 rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" \
-  *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake .git $host:$work_path
+  *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake $host:$work_path
 echo "done!"
