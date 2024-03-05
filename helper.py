@@ -315,6 +315,10 @@ class Helper:
         ax.set_title(title)
         fig.tight_layout()
         plt.savefig(os.path.join(self.network.sim_dict["data_path"], title + ".png"))
+        try:
+            plt.savefig(title + ".png")
+        except:
+            pass
         plt.close()
 
     def tweak_shallow(self, exc_vip_factor, som_factor):
