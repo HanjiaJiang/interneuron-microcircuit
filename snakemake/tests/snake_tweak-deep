@@ -1,9 +1,9 @@
 MODULE = "tweak_deep"
 
-PV_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
-SOM_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
-L6_FACTOR = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2"]
-NONE = [0]
+PV_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2"]
+SOM_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2"]
+L5_FACTOR = ["110e-2", "120e-2", "130e-2", "140e-2", "150e-2"]
+L6_FACTOR = ["110e-2", "120e-2", "130e-2", "140e-2", "150e-2"]
 
 WEIGHT_RECORD = 0
 
@@ -11,11 +11,11 @@ WEIGHT_RECORD = 0
 localrules: all, touch
 
 rule all:
-    input: expand('scans/{a},{b},{c},{d}.out', a=PV_FACTOR, b=SOM_FACTOR, c=L6_FACTOR, d=NONE)
+    input: expand('scans/{a},{b},{c},{d}.out', a=PV_FACTOR, b=SOM_FACTOR, c=L5_FACTOR, d=L6_FACTOR)
     shell:
         '''
         mkdir -p result
-        python scans.py pv_factor som_factor l6_factor none {input}
+        python scans.py pv_factor som_factor l5_factor l6_factor {input}
         '''
 
 rule simulate:
@@ -29,7 +29,7 @@ rule simulate:
         '''
 
 rule touch:
-    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=PV_FACTOR, b=SOM_FACTOR, c=L6_FACTOR, d=NONE))
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=PV_FACTOR, b=SOM_FACTOR, c=L5_FACTOR, d=L6_FACTOR))
     shell:
        '''
        echo {output}

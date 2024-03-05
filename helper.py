@@ -169,7 +169,12 @@ class Helper:
                     self.stim_dict["delay_th"][i] *= factor
                     self.stim_dict["delay_th_sd"][i] *= factor
         elif self.module == "tweak_deep":
-            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
+            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
+        elif self.module == "tweak_shallow":
+            self.tweak_shallow(float(sys.argv[3]), float(sys.argv[4]))
+            if int(float(sys.argv[5])) > 0:
+                self.set_thalamus()
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
@@ -312,7 +317,18 @@ class Helper:
         plt.savefig(os.path.join(self.network.sim_dict["data_path"], title + ".png"))
         plt.close()
 
-    def tweak_deep(self, pv_factor, som_factor, l6_factor):
+    def tweak_shallow(self, exc_vip_factor, som_factor):
+        psp_before = copy.deepcopy(self.net_dict['psp_means'])
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L23_Exc', 'L23_VIP'], exc_vip_factor, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L23_SOM'], som_factor, aspect='weight')
+        psp_after = copy.deepcopy(self.net_dict['psp_means'])
+        self.plot_tweak(psp_before, psp_after, title="tweak_shallow")
+
+    def tweak_deep(self, pv_factor, som_factor, l5_factor, l6_factor):
         psp_before = copy.deepcopy(self.net_dict['psp_means'])
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
@@ -320,6 +336,8 @@ class Helper:
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L5_SOM', 'L6_SOM'], som_factor, aspect='weight')
+        self.set_conn_factors(
+            ['L5_PV'], ['L5_SOM'], l5_factor, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
@@ -338,12 +356,14 @@ class Helper:
         # L5, L6
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
+            ['L5_PV', 'L6_PV'], 0.6, aspect='weight')
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_SOM', 'L6_SOM'], 0.7, aspect='weight')
+            ['L5_SOM', 'L6_SOM'], 0.9, aspect='weight')
         self.set_conn_factors(
-            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.3, aspect='weight')
+            ['L5_PV'], ['L5_SOM'], 1.1, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
         # Plot tweak matrix
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_conn")
