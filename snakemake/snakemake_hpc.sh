@@ -27,7 +27,7 @@ conda activate snake1
 # source /path/to/conda/
 # conda activate ENV_NAME
 
-cp -npr ../model/ ../analysis/ ../biology/ ../conn/ ../STP/ ../*.py ../*.csv .
+rsync -au ../model ../analysis ../biology ../conn ../STP *.py *.csv .
 mkdir -p out
 
 # Remove result files (test)

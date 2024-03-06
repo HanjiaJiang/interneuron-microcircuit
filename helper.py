@@ -45,6 +45,7 @@ class Helper:
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
         self.sim_dict["local_num_threads"] = min(os.cpu_count(), 24)  # n of threads
+        self.on_pc = True if os.cpu_count() < 10 else False
         self.module = "default"
         self.use_stp = use_stp
         self.thalamus = thalamus
@@ -314,11 +315,11 @@ class Helper:
                 text = ax.text(j, i, matrix_tweak[i, j], ha="center", va="center", color="k")
         ax.set_title(title)
         fig.tight_layout()
-        plt.savefig(os.path.join(self.network.sim_dict["data_path"], title + ".png"))
-        try:
-            plt.savefig(title + ".png")
-        except:
-            pass
+        file_name = title + ".png"
+        # Save figure
+        if not os.path.isfile(file_name):
+            plt.savefig(file_name)
+            os.system(f"cp -n {file_name} ../{file_name}")
         plt.close()
 
     def tweak_shallow(self, exc_vip_factor, som_factor):
@@ -341,7 +342,7 @@ class Helper:
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L5_SOM', 'L6_SOM'], som_factor, aspect='weight')
         self.set_conn_factors(
-            ['L5_PV'], ['L5_SOM'], l5_factor, aspect='weight')
+            ['L5_PV'], ['L6_Exc', 'L5_SOM'], l5_factor, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
@@ -360,12 +361,12 @@ class Helper:
         # L5, L6
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_PV', 'L6_PV'], 0.6, aspect='weight')
+            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
         self.set_conn_factors(
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_SOM', 'L6_SOM'], 0.9, aspect='weight')
+            ['L5_SOM', 'L6_SOM'], 0.8, aspect='weight')
         self.set_conn_factors(
-            ['L5_PV'], ['L5_SOM'], 1.1, aspect='weight')
+            ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
         # Plot tweak matrix
@@ -425,8 +426,8 @@ def save_params(params, fnames, data_path):
 
 def save_code(data_path):
     """Helper function to save the code used."""
-    os.system(f"rsync -a *.py {data_path}")
-    os.system(f'rsync -a model analysis biology STP --exclude="*.png" --exclude="*.tif" {data_path}')
+    if self.on_pc:
+        os.system(f'rsync -a *.py model analysis biology STP --exclude="*.png" --exclude="*.tif" {data_path}')
 
 
 def clean(dpath, dev_list):

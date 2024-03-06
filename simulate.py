@@ -25,7 +25,7 @@ from helper import Helper
 import helper
 
 USE_STP = False  # Turn on/off STP
-THALAMUS = True  # Turn on/off thalamic input
+THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 SEED = 55  # Random seed for the simulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
@@ -38,8 +38,8 @@ if __name__ == "__main__":
     Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
-        Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2100, "VIP": 3200},
-        tweak=True
+        Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2000, "VIP": 3200},
+        tweak=False
     )
 
     # Save parameters and code actually used
