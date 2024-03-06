@@ -22,9 +22,9 @@ import time
 from model.network import Network
 from analysis.analysis import Analysis
 from helper import Helper
-import helper
+import helper as helper_functions
 
-USE_STP = False  # Turn on/off STP
+USE_STP = True  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 SEED = 55  # Random seed for the simulation
@@ -35,7 +35,7 @@ if __name__ == "__main__":
     network = Network(w_scale_key=None)
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
-    Helper(
+    helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
         Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2000, "VIP": 3200},
@@ -43,12 +43,13 @@ if __name__ == "__main__":
     )
 
     # Save parameters and code actually used
-    helper.save_params(
+    helper_functions.save_params(
         [network.net_dict, network.sim_dict, network.stim_dict],
         ["net_dict.json", "sim_dict.json", "stim_dict.json"],
         network.sim_dict["data_path"],
     )
-    helper.save_code(network.sim_dict["data_path"])
+    if helper.on_pc:
+        helper_functions.save_code(network.sim_dict["data_path"])
 
     # Build the network
     prebuild = time.time()
@@ -59,13 +60,18 @@ if __name__ == "__main__":
     postsim = time.time()
     # Save real time factor
     spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
-    helper.save_rtf(
+    helper_functions.save_rtf(
         postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath
     )
 
     # Do data analysis
-    analysis = Analysis(network)
+    save_data = True if helper.on_pc or not os.path.exists("instance") else False
+    analysis = Analysis(network, save_data=save_data)
     analysis.run(network.rs_window)
 
     # Clean spike recording data after analysis is done
-    helper.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])
+    helper_functions.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])
+
+    if not os.path.exists("instance"):
+        os.system("mkdir -p instance")
+        os.system(f"cp -r {network.sim_dict['data_path']} instance")

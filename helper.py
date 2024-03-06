@@ -426,8 +426,7 @@ def save_params(params, fnames, data_path):
 
 def save_code(data_path):
     """Helper function to save the code used."""
-    if self.on_pc:
-        os.system(f'rsync -a *.py model analysis biology STP --exclude="*.png" --exclude="*.tif" {data_path}')
+    os.system(f'rsync -a *.py model analysis biology STP --exclude="*.png" --exclude="*.tif" {data_path}')
 
 
 def clean(dpath, dev_list):

@@ -26,11 +26,13 @@ class Analysis:
         args=None,
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
+        save_data=False
     ):
         self.network = network
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict
         self.stim_dict = network.stim_dict
+        self.save_data = save_data
         if len(self.net_dict["stp_dict"]) > 0:
             self.has_stp = True
         else:
@@ -46,18 +48,19 @@ class Analysis:
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)
         self.calc_estimate_inputs()
-        self.ai.calc_ai(start, stop, plot=True)
+        self.ai.calc_ai(start, stop, plot=self.save_data)
         if self.stim_dict["thalamic_input"] == True:
-            self.th.calc_th(self.stim_dict["times"], plot=True)
+            self.th.calc_th(self.stim_dict["times"], plot=self.save_data)
             self.wrap_raster((stop + 400, stop + 600.0))
         if self.stim_dict["ctype_stims"]["n_repeat"] > 0:
             self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"])
         self.save_results()
-        self.make_plots()
+        if self.save_data:
+            self.make_heatmaps()
         self.calc_stp_steady_weight()
 
-    def make_plots(self):
-        """Make plots for the analsis results."""
+    def make_heatmaps(self):
+        """Make heatmaps for connection probability, PSC, and STP weight modification."""
         subtypes = self.populations["subtype"].values.tolist()
         # Connection probability
         prob_grid = np.concatenate(
@@ -470,7 +473,8 @@ class Analysis:
                         self.df[dev_type] = pd.concat(
                             [self.df[dev_type], df], axis=0, ignore_index=True
                         )
-            self.df[dev_type].to_pickle(pkl, compression="gzip")
+            if self.save_data:
+                self.df[dev_type].to_pickle(pkl, compression="gzip")
         print("load_data() running time = {:.3f} s".format(time.time() - t0))
 
     def calc_stp_steady_weight(self):
