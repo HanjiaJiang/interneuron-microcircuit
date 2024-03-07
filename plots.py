@@ -209,7 +209,7 @@ def plotpsthgrand(
                     cri_x, cri_y, s=12, c=colors[i], marker="x", linewidth=lw, zorder=3
                 )
         except:
-            print("plotpsthgrand(): no criteria for subtype {}!".format(i))
+            pass
     if isinstance(xlims, tuple):
         plt.xlim(xlims)
     if isinstance(ylims, tuple):

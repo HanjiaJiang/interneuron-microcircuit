@@ -535,15 +535,16 @@ class Scan:
 
         # calculate peak data
         df_peak = None
+        init_flag = True
         for i, pop_name in enumerate(populations):
-            if pop_name not in poi:
+            if i not in poi:
                 continue
             max_indices = df_averaged.groupby(groupby)[pop_name].idxmax()
             df_tmp = df_averaged.loc[max_indices]
-            if not isinstance(df_peak, pd.DataFrame):
+            if init_flag:
                 df_peak = df_tmp.copy()
-            else:
-                df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
+                init_flag = False
+            df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
         df_peak = df_peak.drop(columns=["time"])
         # print(df_peak)
 
@@ -551,6 +552,8 @@ class Scan:
         df_peak_rmse_fr = df_peak.copy()
         df_peak_rmse_fr["SSE"] = 0.0
         for i, pop_name in enumerate(populations):
+            if i not in poi:
+                continue
             if tfl["fr"].values[i] != 0.0:
                 df_peak_rmse_fr[pop_name] = ((df_peak[pop_name] - tfl["fr"].values[i])/tfl["fr"].values[i])**2
             else:
@@ -564,6 +567,8 @@ class Scan:
         df_peak_rmse_t["SSE"] = 0.0
         cols = []
         for i, pop_name_ in enumerate(populations):
+            if i not in poi:
+                continue
             pop_name = pop_name_ + "_peak_time"
             cols.append(pop_name)
             if tfl["fr"].values[i] != 0.0:
