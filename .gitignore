@@ -4,6 +4,9 @@ fitness/
 log/
 plot/
 snake/
+Ax2/
+Rx2/
+instance/
 __pycache__/
 .snakemake/
 *.png
