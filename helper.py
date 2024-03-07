@@ -40,29 +40,33 @@ class Helper:
     def __init__(
         self, network, use_stp, thalamus, ctype_stim, seed, weight_record,
         conn_file=None, Ks_static=None, Ks_stp=None, tweak=True):
+        # set general parameters
         self.network = network
         self.net_dict = network.net_dict
         self.stim_dict = network.stim_dict
         self.sim_dict = network.sim_dict
         self.sim_dict["local_num_threads"] = min(os.cpu_count(), 24)  # n of threads
         self.on_pc = True if os.cpu_count() < 10 else False
-        self.module = "default"
-        self.use_stp = use_stp
-        self.thalamus = thalamus
-        self.ctype_stim = ctype_stim
-        self.seed = seed
-        self.weight_record = weight_record
-        # set Ks before STP setup
-        self.set_Ks(Ks_static)
+        # set connection probability
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
             self.hybrid_conn(conn)
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
+        # tweak connectivity
         if tweak:
             self.tweak_conn()
-        self.set_model_by_argv()
-        # set Ks after STP setup
+        # set background input rate for static synapse case
+        self.set_Ks(Ks_static)
+        # set module-relevant parameters
+        self.module = "default"
+        self.use_stp = use_stp
+        self.thalamus = thalamus
+        self.ctype_stim = ctype_stim
+        self.sim_dict["master_seed"] = seed
+        self.weight_record = weight_record
+        self.set_model_by_module()
+        # set background input rate for STP case
         if self.use_stp:
             self.set_Ks(Ks_stp)
 
@@ -106,35 +110,29 @@ class Helper:
         conn[idx_L6_SOM][idx_L6_PV] = conn[idx_L5_SOM][idx_L5_PV]
         conn[idx_L6_SOM][ idx_L6_SOM] = conn[idx_L5_SOM][idx_L5_SOM]
 
-    def set_model_by_argv(self):
-        """Set the model with input arguments."""
+    def set_model_by_module(self):
+        """Set the model by module."""
         if len(sys.argv) < 7:
-            self.set_module_default()
+            self.set_default_module()
             return
+        # data path
         self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
+        # module
         self.module = sys.argv[2]
+        # weight recording
+        self.weight_record = bool(int(sys.argv[7]))
+        # set model by module
         if self.module == "tau_m":
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
             self.net_dict["ctsp"]["tau_m"] = [x*float(sys.argv[3]) for x in tau_m_list]
             if int(sys.argv[4]) > 0:
                 self.set_stp()
-            print("Use cell-type-specific stimulation.")
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "rbg":
-            self.net_dict["K_ext"][0] = int(sys.argv[3])
-            self.net_dict["K_ext"][1] = int(sys.argv[4])
-            self.net_dict["K_ext"][2] = int(sys.argv[5])
-            self.net_dict["K_ext"][3] = int(sys.argv[6])
-            self.net_dict["K_ext"][4] = int(sys.argv[3])
-            self.net_dict["K_ext"][5] = int(sys.argv[4])
-            self.net_dict["K_ext"][6] = int(sys.argv[5])
-            self.net_dict["K_ext"][7] = int(sys.argv[3])
-            self.net_dict["K_ext"][8] = int(sys.argv[4])
-            self.net_dict["K_ext"][9] = int(sys.argv[5])
-            self.net_dict["K_ext"][10] = int(sys.argv[3])
-            self.net_dict["K_ext"][11] = int(sys.argv[4])
-            self.net_dict["K_ext"][12] = int(sys.argv[5])
+            self.set_Ks(
+                {"Exc": int(sys.argv[3]), "PV": int(sys.argv[4]), "SOM": int(sys.argv[5]), "VIP": int(sys.argv[6])}
+            )
         elif self.module == "neuron":
             np.random.seed(int(sys.argv[6]))
             self.param_sd = int(sys.argv[3])/100
@@ -178,10 +176,11 @@ class Helper:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
-            self.seed = int(sys.argv[6])
-            self.weight_record = bool(int(sys.argv[7]))
-            self.set_module_default()
+            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.set_default_module()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
+        if self.weight_record:
+            self.net_dict["rec_dev"] += ["weight_recorder"]
 
     def set_stp(self):
         print("Use STP.")
@@ -194,7 +193,7 @@ class Helper:
         self.sim_dict["t_sim"] = 20000.0
         self.network.rs_window = (5000.0, 10000.0)
 
-    def set_module_default(self):
+    def set_default_module(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         if self.use_stp:
             self.set_stp()
@@ -217,11 +216,8 @@ class Helper:
                 self.set_ctype_stim(1)
             else:
                 raise ValueError(
-                    "Cell-type-specific stimulation code must be 0--6, 101, or 102"
+                    "Cell-type-specific stimulation code must be 0--6, 101, 102, or 201"
                 )
-        self.sim_dict["master_seed"] = self.seed
-        if self.weight_record:
-            self.net_dict["rec_dev"] += ["weight_recorder"]
 
     def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""
@@ -363,16 +359,16 @@ class Helper:
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L23_SOM'], 0.7, aspect='weight')
         # L5, L6
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-        #     ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-        #     ['L5_SOM', 'L6_SOM'], 0.8, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
-        # self.set_conn_factors(
-        #     ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
+        self.set_conn_factors(
+            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
+            ['L5_SOM', 'L6_SOM'], 0.8, aspect='weight')
+        self.set_conn_factors(
+            ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
+        self.set_conn_factors(
+            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
         # Plot tweak matrix
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_conn")
@@ -398,9 +394,8 @@ class Helper:
 
 def save_rtf(btime, stime, mtime, spath):
     """Helper function to save timer data and calculate real-time factors"""
-    print(f"Build time & RTF: {btime:.3f} & {1000*btime/mtime:.3f}")
+    print(f"Build time: {btime:.3f}")
     print(f"Simulate time & RTF: {stime:.3f} & {1000*stime/mtime:.3f}")
-    print(f"Total time & RTF: {btime+stime:.3f} & {1000*(btime+stime)/mtime:.3f}")
     with open(spath, "w") as f:
         f.write(
             "build_time,simulate_time,total_time,build_rtf,simulate_rtf,total_rtf\n"
