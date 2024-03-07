@@ -1,9 +1,9 @@
 MODULE = "tweak_shallow"
 
-EXC_VIP_FACTOR = ["030e-2", "040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
-SOM_FACTOR = ["030e-2", "040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
-THALAMUS = [1]
-SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+EXC_FACTOR = ["040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+PV_FACTOR = ["040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+SOM_FACTOR = ["040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+VIP_FACTOR = ["040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
 
 WEIGHT_RECORD = 0
 
@@ -11,11 +11,11 @@ WEIGHT_RECORD = 0
 localrules: all, touch
 
 rule all:
-    input: expand('scans/{a},{b},{c},{d}.out', a=EXC_VIP_FACTOR, b=SOM_FACTOR, c=THALAMUS, d=SEED)
+    input: expand('scans/{a},{b},{c},{d}.out', a=EXC_FACTOR, b=PV_FACTOR, c=SOM_FACTOR, d=VIP_FACTOR)
     shell:
         '''
         mkdir -p result
-        python scans.py exc_vip_factor som_factor thalamus seed {input}
+        python scans.py exc_factor pv_factor som_factor vip_factor {input}
         '''
 
 rule simulate:
@@ -29,7 +29,7 @@ rule simulate:
         '''
 
 rule touch:
-    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=EXC_VIP_FACTOR, b=SOM_FACTOR, c=THALAMUS, d=SEED))
+    output: touch(expand('scans/{a},{b},{c},{d}/touched', a=EXC_FACTOR, b=PV_FACTOR, c=SOM_FACTOR, d=VIP_FACTOR))
     shell:
        '''
        echo {output}
