@@ -72,9 +72,15 @@ class Scan:
         for out_path in out_paths:
             # Get paths of different result files
             result_path, read = os.path.join(out_path.replace(".out", ""), fn), None
-            # Get values from out_path
-            svar_values = os.path.basename(out_path).replace(".out", "")
-            svar_values = svar_values.split(",")
+            # Get values from basename of out_path
+            basename = os.path.basename(out_path).replace(".out", "")
+            if "," in basename:
+                svar_values = basename.split(",")
+            elif "_" in basename:
+                svar_values = basename.split("_")
+            else:
+                print("load(): basename error!")
+                return
             try:
                 read = pd.read_csv(result_path)
             except:
@@ -507,7 +513,7 @@ class Scan:
             os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
                 by, dstr.replace('_', ''), fstr)), index=False)
 
-    def wrap_th_heatmap(self, groupby=[0, 1, 2]):
+    def wrap_th_heatmap(self, groupby=[0, 1, 2], poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -524,14 +530,20 @@ class Scan:
         # get averaged waveform
         df_averaged = df.groupby(groupby + ["time"]).mean().reset_index()[groupby + ["time"] + populations]
 
+        # Populations of interest
+        poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
+
         # calculate peak data
         df_peak = None
         for i, pop_name in enumerate(populations):
+            if pop_name not in poi:
+                continue
             max_indices = df_averaged.groupby(groupby)[pop_name].idxmax()
             df_tmp = df_averaged.loc[max_indices]
-            if i == 0:
+            if not isinstance(df_peak, pd.DataFrame):
                 df_peak = df_tmp.copy()
-            df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
+            else:
+                df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
         df_peak = df_peak.drop(columns=["time"])
         # print(df_peak)
 
@@ -618,7 +630,7 @@ def main():
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_psth()
     scan.wrap_latency()
-    scan.wrap_th_heatmap()
+    scan.wrap_th_heatmap(poi=[0, 1, 2, 3])
 
 
 if __name__ == "__main__":

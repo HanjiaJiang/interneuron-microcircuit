@@ -24,7 +24,7 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper as helper_functions
 
-USE_STP = True  # Turn on/off STP
+USE_STP = False  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 SEED = 55  # Random seed for the simulation
