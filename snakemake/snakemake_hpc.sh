@@ -43,6 +43,6 @@ snakemake --jobs 50\
                             --mem={cluster.mem} \
                             --partition=blaustein \
                             --time={cluster.time}" \
-          --rerun-incomplete\
+          --keep-incomplete\
           --latency-wait 120\
           --jobname "scan.{jobid}"
