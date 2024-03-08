@@ -516,7 +516,7 @@ class Scan:
     def plot_th_heatmap(self, df_in, index_name, column_name, value_name, folder_name, file_name, suffix):
         # plot heatmap for given variable
         matrix = df_in.pivot_table(index=index_name, columns=column_name, values=value_name)
-        sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f", vmin=0.0, vmax=2.0)
+        sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
         pname = os.path.join(self.rdir, folder_name, f"{file_name + suffix}")
         os.system(f"mkdir -p {os.path.join(self.rdir, folder_name)}")
         plt.savefig(pname + ".png", dpi=300)
@@ -557,19 +557,21 @@ class Scan:
 
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
+        populations_poi = [populations[i] for i in poi]
 
         # Calculate peak data
         df_peak = None
         init_flag = True
-        for i, pop_name in enumerate(populations):
-            if i not in poi:
-                continue
-            max_indices = df_averaged.groupby(self.svar_names)[pop_name].idxmax()
-            df_tmp = df_averaged.loc[max_indices]
+        for levels, group in df_averaged.groupby(self.svar_names):
+            df_max = pd.DataFrame(group.max()).T
+            for pop_name in populations_poi:
+                max_index = group[pop_name].idxmax()
+                df_max[pop_name + "_peak_time"] = group["time"].loc[max_index]
             if init_flag:
-                df_peak = df_tmp.copy()
+                df_peak = df_max.copy()
                 init_flag = False
-            df_peak[pop_name + "_peak_time"] = df_tmp["time"].values
+            else:
+                df_peak = pd.concat((df_peak, df_max), axis=0)
         df_peak = df_peak.drop(columns=["time"])
         df_peak.to_csv(os.path.join(self.rdir, "df_peak.csv"), index=False)
 
