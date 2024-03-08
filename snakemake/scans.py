@@ -522,14 +522,14 @@ class Scan:
         plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
-    def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=True):
+    def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=False):
         # get RMSE of given columns
         assert len(columns) == len(baseline_values), "get_rmse_df(): lengths do not match!"
         df_rmse = df_in.copy()
         for i, col in enumerate(columns):
             if i not in poi:
                 continue
-            if baseline_values[i] != 0.0:
+            if baseline_values[i] != 0.0 or percentage == False:
                 if percentage:
                     df_rmse[col] = ((df_in[col] - baseline_values[i])/baseline_values[i])**2
                 else:
