@@ -386,6 +386,10 @@ class Scan:
         tfg = pd.read_csv("biology/biology_psth-grand.csv")
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
+        save_path_layer = os.path.join(self.rdir, "PSTH_layer")
+        save_path_grand = os.path.join(self.rdir, "PSTH_grand")
+        os.system(f"mkdir -p {save_path_layer}")
+        os.system(f"mkdir -p {save_path_grand}")
         for levels, group in df.groupby(groupby):
             group_ = keep_df_numbers(group, ["time"])
             df_tmp = group_.groupby(["time"]).mean().reset_index()
@@ -405,7 +409,7 @@ class Scan:
                 colors,
                 suffix=suffix,
                 cri_df=tfl,
-                spath=self.rdir,
+                spath=save_path_layer,
                 # plabel=plabel_layer,
             )
             ys_ctype = df_tmp[cols_ctype].values.T
@@ -416,7 +420,7 @@ class Scan:
                 colors[:4],
                 cols_ctype,
                 suffix=suffix,
-                spath=self.rdir,
+                spath=save_path_grand,
                 # plabel=plabel_grand,
                 cri_df=tfg,
             )
@@ -553,7 +557,8 @@ class Scan:
         model_suffix = "_static" if self.stp == 0 else "_stp"
 
         # Get averaged waveform
-        df_averaged = df.groupby(self.svar_names + ["time"]).mean().reset_index()[self.svar_names + ["time"] + populations]
+        groupby = [self.svar_names[i] for i in main_dim + sub_dim]
+        df_averaged = df.groupby(groupby + ["time"]).mean().reset_index()[self.svar_names + ["time"] + populations]
 
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
@@ -586,11 +591,11 @@ class Scan:
         for levels, group in df_peak_rmse_fr.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSEfr", "RMSEfr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
+            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_fr", "RMSE_fr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
         for levels, group in df_peak_rmse_t.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSEt", "RMSEt_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
+            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_t", "RMSE_t_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -617,7 +622,7 @@ def main():
     scan.wrap_ai()
 
     # RMSE heatmap
-    if "rbg_e" in svar_names:
+    if "rbg_pv" in svar_names:
         scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
     if "pv_factor" in svar_names:
         scan.heatmap_rmse(filter=[7, 8, 9, 10, 11, 12], filteriskeep=True)

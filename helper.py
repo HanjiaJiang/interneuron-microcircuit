@@ -133,6 +133,11 @@ class Helper:
             self.set_Ks(
                 {"Exc": int(sys.argv[3]), "PV": int(sys.argv[4]), "SOM": int(sys.argv[5]), "VIP": int(sys.argv[6])}
             )
+        elif self.module == "rbg_seed":
+            self.set_Ks(
+                {"Exc": int(sys.argv[8]), "PV": int(sys.argv[3]), "SOM": int(sys.argv[4]), "VIP": int(sys.argv[5])}
+            )
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "neuron":
             np.random.seed(int(sys.argv[6]))
             self.param_sd = int(sys.argv[3])/100
@@ -171,6 +176,10 @@ class Helper:
             self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
         elif self.module == "tweak_shallow":
             self.tweak_shallow(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
+            self.set_thalamus()
+        elif self.module == "th_l23":
+            self.tweak_shallow(float(sys.argv[3]), 1.0, float(sys.argv[4]), float(sys.argv[5]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         else:
             self.use_stp = bool(int(sys.argv[3]))
