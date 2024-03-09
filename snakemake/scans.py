@@ -437,6 +437,8 @@ class Scan:
         colors = ["#FFAABB", "#77AADD", "black", "black"]
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
+        save_path = os.path.join(self.rdir, "th-latency")
+        os.system(f"mkdir =-p {save_path}")
         for levels, group in df.groupby(groupby):
             df_tmp = group.groupby(["time"]).sum().reset_index()
             ys = df_tmp[cols].values.T
@@ -452,7 +454,7 @@ class Scan:
                 ys,
                 ["L2/3", "L4", "L5", "L6"],
                 colors,
-                spath=self.rdir,
+                spath=save_path,
                 suffix=suffix,
                 ylims=(0.0, 0.2),
                 plabel=plabel,
@@ -526,7 +528,7 @@ class Scan:
         plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
-    def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=False):
+    def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=True):
         # get RMSE of given columns
         assert len(columns) == len(baseline_values), "get_rmse_df(): lengths do not match!"
         df_rmse = df_in.copy()
@@ -545,7 +547,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, main_dim=[0, 1], sub_dim=[2, 3], poi=None):
+    def wrap_th_heatmap(self, main_dim=[2], sub_dim=[0, 1], poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -632,10 +634,10 @@ def main():
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
-    scan.load(inputs, "results_tha-lat.csv")
+    scan.wrap_th_heatmap(poi=[0, 1, 2])
     scan.wrap_psth()
+    scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()
-    scan.wrap_th_heatmap(poi=[0, 1, 2, 3])
 
 
 if __name__ == "__main__":
