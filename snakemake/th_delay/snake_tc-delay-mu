@@ -1,8 +1,8 @@
 MODULE = "tc_delay_mu"
 
 STP = [0]
-TC_EXC = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2"] # factor for TC=>Exc
-TC_PV = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2"] # factor for TC=>PV
+TC_EXC = ["100e-2", "125e-2", "150e-2", "175e-2", "200e-2"] # factor for TC=>Exc
+TC_PV = ["100e-2", "125e-2", "150e-2", "175e-2", "200e-2"]  # factor for TC=>PV
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 
 WEIGHT_RECORD = 0
@@ -24,7 +24,7 @@ rule simulate:
     params: module=MODULE, wr=WEIGHT_RECORD
     shell:
         '''
-        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.module} {params.wr}
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
         > {output}
         '''
 
