@@ -473,7 +473,7 @@ class Scan:
         varA, varB = self.svar_names[0], self.svar_names[1]
         varC, varD = self.svar_names[2], self.svar_names[3]
         df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
-        df_csv = df.groupby([varA, varB, varC, varD]).mean().reset_index()
+        df_csv = df.groupby([varA, varB, varC]).mean().reset_index()
         # Filter
         if isinstance(filter, list):
             print('filter!!')
@@ -487,7 +487,7 @@ class Scan:
             print(df[:10])
         # Calculate RMSE
         df['RMSE'] = ((df[dstr] - df[cstr])/df[cstr]).pow(2)
-        df = df.groupby([varA, varB, varC, varD]).mean().pow(1/2).reset_index()
+        df = df.groupby([varA, varB, varC]).mean().pow(1/2).reset_index()
         df_csv['RMSE'] = df['RMSE']
         print(df[:100])
         print(df_csv[:100])
@@ -518,6 +518,60 @@ class Scan:
         df_csv.to_csv(
             os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
                 by, dstr.replace('_', ''), fstr)), index=False)
+
+    # def heatmap_rmse(self, result='pop', by='pop_idx', filter=None,
+    #     filteriskeep=False, dstr='fr_data_mu', cstr='fr_cri_mu', vmax=1.,
+    #     figsize=(20, 20)):
+    #     sns.set_context('poster')
+    #     # Prepare
+    #     varA, varB = self.svar_names[0], self.svar_names[1]
+    #     varC, varD = self.svar_names[2], self.svar_names[3]
+    #     df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
+    #     df_csv = df.groupby([varA, varB, varC, varD]).mean().reset_index()
+    #     # Filter
+    #     if isinstance(filter, list):
+    #         print('filter!!')
+    #         if filteriskeep:
+    #             df = df[df[by].isin(filter)]
+    #         else:
+    #             df = df[~df[by].isin(filter)]
+    #         print(df[:10])
+    #     else:
+    #         print('no filter!!')
+    #         print(df[:10])
+    #     # Calculate RMSE
+    #     df['RMSE'] = ((df[dstr] - df[cstr])/df[cstr]).pow(2)
+    #     df = df.groupby([varA, varB, varC, varD]).mean().pow(1/2).reset_index()
+    #     df_csv['RMSE'] = df['RMSE']
+    #     print(df[:100])
+    #     print(df_csv[:100])
+    #     # Plot
+    #     fig, axs = plt.subplots(
+    #         len(set(df[varA])), len(set(df[varB])), sharex=True, sharey=True,
+    #         figsize=figsize)
+    #     for i, A in enumerate(sorted(set(df[varA]))):
+    #         for j, B in enumerate(sorted(set(df[varB]))):
+    #             df_tmp = df[(df[varA]==A)&(df[varB]==B)]
+    #             df_tmp = df_tmp.pivot(
+    #                 index=varC, columns=varD, values='RMSE')
+    #             sns.heatmap(
+    #                 df_tmp, vmin=0., vmax=vmax, cmap='RdBu_r', ax=axs[i, j],
+    #                 annot=True, fmt='.2f')
+    #             axs[i, j].set_title('{}={}\n{}={}'.format(varA, A, varB, B))
+    #     plt.tight_layout()
+    #     # Suffix for filter
+    #     if isinstance(filter, list):
+    #         tag = 'keep' if filteriskeep else 'exclude'
+    #         fstr = '_{}='.format(tag) + '-'.join(str(x) for x in filter)
+    #     else:
+    #         fstr = ''
+    #     pname = os.path.join(self.rdir, 'RMSE-by-{}_{}{}'.format(
+    #         by, dstr.replace('_', ''), fstr))
+    #     plt.savefig(pname + '.png')
+    #     plt.close()
+    #     df_csv.to_csv(
+    #         os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
+    #             by, dstr.replace('_', ''), fstr)), index=False)
 
     def plot_th_heatmap(self, df_in, index_name, column_name, value_name, folder_name, file_name, suffix):
         # plot heatmap for given variable

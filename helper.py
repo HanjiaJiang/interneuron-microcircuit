@@ -39,7 +39,7 @@ class Helper:
 
     def __init__(
         self, network, use_stp, thalamus, ctype_stim, seed, weight_record,
-        conn_file=None, Ks_static=None, Ks_stp=None, tweak=True):
+        conn_file=None, Ks_static=None, Ks_stp=None, tweak=False, tweak_shallow=False, tweak_deep=False):
         # set general parameters
         self.network = network
         self.net_dict = network.net_dict
@@ -56,6 +56,10 @@ class Helper:
         # tweak connectivity
         if tweak:
             self.tweak_conn()
+        if tweak_shallow:
+            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.6, vip_factor=0.2)
+        if tweak_deep:
+            self.tweak_deep(pv_factor=0.5, som_factor=0.8, l5_factor=1.2, l6_factor=1.5)
         # set background input rate for static synapse case
         self.set_Ks(Ks_static)
         # set module-relevant parameters
@@ -152,7 +156,7 @@ class Helper:
                 self.set_stp()
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
-        elif self.module == "tc_weight" or self.module == "tc_delay":
+        elif self.module == "tc_weight" or self.module == "tc_delay_mu" or self.module == "tc_delay_mu_sig":
             if int(sys.argv[3]) > 0:
                 self.set_stp()
             tc_exc_factor = float(sys.argv[4])
@@ -169,7 +173,9 @@ class Helper:
                     continue
                 if self.module == "tc_weight":
                     self.stim_dict["PSP_th"][i] *= factor
-                elif self.module == "tc_delay":
+                elif self.module == "tc_delay_mu":
+                    self.stim_dict["delay_th"][i] *= factor
+                elif self.module == "tc_delay_mu_sig":
                     self.stim_dict["delay_th"][i] *= factor
                     self.stim_dict["delay_th_sd"][i] *= factor
         elif self.module == "tweak_deep":
@@ -351,7 +357,9 @@ class Helper:
             ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
             ['L5_SOM', 'L6_SOM'], som_factor, aspect='weight')
         self.set_conn_factors(
-            ['L5_PV'], ['L6_Exc', 'L5_SOM'], l5_factor, aspect='weight')
+            ['L5_PV'], ['L5_SOM'], l5_factor, aspect='weight')
+        # self.set_conn_factors(
+        #     ['L5_PV'], ['L6_Exc', 'L5_SOM'], l5_factor, aspect='weight')
         self.set_conn_factors(
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
