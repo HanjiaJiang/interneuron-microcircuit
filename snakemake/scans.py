@@ -438,7 +438,7 @@ class Scan:
         # Plot
         groupby = [self.svar_names[x] for x in groupby]
         save_path = os.path.join(self.rdir, "th-latency")
-        os.system(f"mkdir =-p {save_path}")
+        os.system(f"mkdir -p {save_path}")
         for levels, group in df.groupby(groupby):
             df_tmp = group.groupby(["time"]).sum().reset_index()
             ys = df_tmp[cols].values.T
@@ -601,7 +601,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, main_dim=[2], sub_dim=[0, 1], poi=None):
+    def wrap_th_heatmap(self, main_dim=[0], sub_dim=[1, 2], poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -639,7 +639,7 @@ class Scan:
         df_peak_rmse_fr = self.get_rmse_df(df_peak, populations, tfl["fr"].values, poi)
         df_peak_rmse_fr.to_csv(os.path.join(self.rdir, "df_peak_rmse_fr.csv"), index=False)
         cols_peak_time = [x + "_peak_time" for x in populations]
-        df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, tfl["time"].values, poi)
+        df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, tfl["time"].values, poi, percentage=False)
         df_peak_rmse_t.to_csv(os.path.join(self.rdir, "df_peak_rmse_t.csv"), index=False)
 
         main_svar_names = [self.svar_names[x] for x in main_dim]
@@ -688,7 +688,7 @@ def main():
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
-    scan.wrap_th_heatmap(poi=[0, 1, 2])
+    scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     scan.wrap_psth()
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()

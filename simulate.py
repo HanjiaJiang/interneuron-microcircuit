@@ -39,7 +39,8 @@ if __name__ == "__main__":
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
         Ks_stp={"Exc": 5000, "PV": 6700, "SOM": 2000, "VIP": 3200},
-        tweak_shallow=True
+        tweak_shallow=True,
+        # tweak_deep=True
     )
 
     # Save parameters and code actually used

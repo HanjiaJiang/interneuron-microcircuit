@@ -73,6 +73,25 @@ class Helper:
         # set background input rate for STP case
         if self.use_stp:
             self.set_Ks(Ks_stp)
+        # self.test()
+
+    def test(self):
+        self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
+
+    def tweak_tc(self, rate_time_factor, delay_factor, psp_factor):
+        rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
+        dt = self.sim_dict["sim_resolution"]
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_factor/dt)*dt for x in rate_times]
+        self.stim_dict["delay_th"][0] *= delay_factor
+        self.stim_dict["delay_th"][4] *= delay_factor
+        self.stim_dict["delay_th"][6] *= delay_factor
+        self.stim_dict["delay_th"][7] *= delay_factor
+        self.stim_dict["delay_th"][10] *= delay_factor
+        self.stim_dict["PSP_th"][0] *= psp_factor
+        self.stim_dict["PSP_th"][4] *= psp_factor
+        self.stim_dict["PSP_th"][6] *= psp_factor
+        self.stim_dict["PSP_th"][7] *= psp_factor
+        self.stim_dict["PSP_th"][10] *= psp_factor
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
@@ -185,6 +204,10 @@ class Helper:
             self.set_thalamus()
         elif self.module == "th_l23":
             self.tweak_shallow(float(sys.argv[3]), 1.0, float(sys.argv[4]), float(sys.argv[5]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.set_thalamus()
+        elif self.module == "tweak-tc":
+            self.tweak_tc(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         else:

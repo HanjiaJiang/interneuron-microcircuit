@@ -1,8 +1,8 @@
 MODULE = "rbg_seed"
 
-RBG_PV = [6600, 6800, 7000, 7200, 7400]
-RBG_SOM = [2100, 2300, 2500, 2700, 2900]
-RBG_VIP = [3100, 3300, 3500, 3700, 3900]
+RBG_PV = [6600, 6700, 6800, 6900, 7000]
+RBG_SOM = [2200, 2300, 2400, 2500, 2600, 2700, 2800]
+RBG_VIP = [3200, 3300, 3400, 3500, 3600, 3700, 3800]
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 
 WEIGHT_RECORD = 0
@@ -24,7 +24,7 @@ rule simulate:
     params: module=MODULE, wr=WEIGHT_RECORD
     shell:
         '''
-        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr} 5400
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr} 5200
         > {output}
         '''
 
