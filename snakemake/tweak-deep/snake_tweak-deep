@@ -1,0 +1,35 @@
+MODULE = "tweak_deep"
+
+PV_FACTOR = ["050e-2", "075e-2", "100e-2"]
+SOM_FACTOR = ["050e-2", "075e-2", "100e-2"]
+L5_FACTOR = ["100e-2", "125e-2", "150e-2"]
+L6_FACTOR = ["100e-2", "125e-2", "150e-2"]
+SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}_{e}.out', a=PV_FACTOR, b=SOM_FACTOR, c=L5_FACTOR, d=L6_FACTOR, e=SEED)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py pv_factor som_factor l5_factor l6_factor {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}_{e}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}_{e}.out'
+    params: module=MODULE
+    shell:
+        '''
+        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {wildcards.e}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}_{e}/touched', a=PV_FACTOR, b=SOM_FACTOR, c=L5_FACTOR, d=L6_FACTOR, e=SEED))
+    shell:
+       '''
+       echo {output}
+       '''
