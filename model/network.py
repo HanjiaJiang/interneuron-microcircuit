@@ -206,6 +206,11 @@ class Network:
             self.thalamic_population = nest.Create(
                 "parrot_neuron", self.stim_dict["n_thal"]
             )
+            #
+            if "thalamic_inhomogeneous" in self.stim_dict and "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
+                self.thalamic_population_excsom = nest.Create(
+                    "parrot_neuron", self.stim_dict["n_thal"]
+                )#
             for i, t in enumerate(self.stim_dict["times"]):
                 # Create inhomogeneous generator
                 if "thalamic_inhomogeneous" in self.stim_dict:
@@ -219,6 +224,17 @@ class Network:
                         generator,
                         {"rate_times": rate_times.tolist(), "rate_values": rate_shape},
                     )
+                    #
+                    if "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
+                        generator_excsom = nest.Create("inhomogeneous_poisson_generator")
+                        rate_times_excsom = (
+                            np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"])
+                            + t
+                        )
+                        nest.SetStatus(
+                            generator_excsom,
+                            {"rate_times": rate_times_excsom.tolist(), "rate_values": rate_shape},
+                        )#
                 # Create homogeneous generator
                 else:
                     duration = self.stim_dict["thalamic_homogeneous"]["duration"]
@@ -229,6 +245,9 @@ class Network:
                     )
                 # Connect generator
                 nest.Connect(generator, self.thalamic_population)
+                #
+                if "thalamic_inhomogeneous" in self.stim_dict and "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
+                    nest.Connect(generator_excsom, self.thalamic_population_excsom)#
         else:
             if nest.Rank() == 0:
                 print("Thalamic input not provided")
@@ -430,6 +449,13 @@ class Network:
                     ),
                 }
             )
+            #
+            if "thalamic_inhomogeneous" in self.stim_dict and \
+                "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"] and \
+                i not in [1, 5, 8, 11]:
+                    print(f"Population {i} connecting to adjusted thalamic input.")
+                    nest.Connect(self.thalamic_population_excsom, target_pop, conn_dict, syn_dict_th)
+                    continue
             # Connect
             nest.Connect(self.thalamic_population, target_pop, conn_dict, syn_dict_th)
 

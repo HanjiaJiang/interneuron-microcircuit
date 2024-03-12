@@ -39,7 +39,7 @@ class Helper:
 
     def __init__(
         self, network, use_stp, thalamus, ctype_stim, seed, weight_record,
-        conn_file=None, Ks_static=None, Ks_stp=None, tweak=False, tweak_shallow=False, tweak_deep=False):
+        conn_file=None, Ks_static=None, Ks_stp=None, tweak=False, tweak_shallow=False, tweak_deep=False, test=False):
         # set general parameters
         self.network = network
         self.net_dict = network.net_dict
@@ -73,20 +73,32 @@ class Helper:
         # set background input rate for STP case
         if self.use_stp:
             self.set_Ks(Ks_stp)
-        # self.test()
+        if test:
+            self.test()
 
     def test(self):
-        self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
+        self.tweak_tc(rate_time_factor=1.5, rate_time_factor_excsom=1.5, delay_factor=1.25, psp_factor=1.0)
+        # self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
 
-    def tweak_tc(self, rate_time_factor, delay_factor, psp_factor):
+    def tweak_tc(self, rate_time_factor_pv, rate_time_factor_excsom, delay_factor, psp_factor, delay_sd=True):
+        # Time course
         rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
         dt = self.sim_dict["sim_resolution"]
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_factor/dt)*dt for x in rate_times]
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_factor_pv/dt)*dt for x in rate_times]
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_factor_excsom/dt)*dt for x in rate_times]
+        # Delay
         self.stim_dict["delay_th"][0] *= delay_factor
         self.stim_dict["delay_th"][4] *= delay_factor
         self.stim_dict["delay_th"][6] *= delay_factor
         self.stim_dict["delay_th"][7] *= delay_factor
         self.stim_dict["delay_th"][10] *= delay_factor
+        if delay_sd:
+            self.stim_dict["delay_th_sd"][0] *= delay_factor
+            self.stim_dict["delay_th_sd"][4] *= delay_factor
+            self.stim_dict["delay_th_sd"][6] *= delay_factor
+            self.stim_dict["delay_th_sd"][7] *= delay_factor
+            self.stim_dict["delay_th_sd"][10] *= delay_factor
+        # PSP
         self.stim_dict["PSP_th"][0] *= psp_factor
         self.stim_dict["PSP_th"][4] *= psp_factor
         self.stim_dict["PSP_th"][6] *= psp_factor
@@ -207,7 +219,7 @@ class Helper:
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         elif self.module == "tweak-tc":
-            self.tweak_tc(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
+            self.tweak_tc(float(sys.argv[3]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         else:
