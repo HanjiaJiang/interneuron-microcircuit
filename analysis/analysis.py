@@ -23,7 +23,7 @@ class Analysis:
         run_sim=True,
         load=True,
         suffix="",
-        args=None,
+        args=None, # obsolete?
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
         save_data=False

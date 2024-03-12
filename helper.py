@@ -150,8 +150,6 @@ class Helper:
         self.network.sim_dict["data_path"] = sys.argv[1].split("touched")[0]
         # module
         self.module = sys.argv[2]
-        # weight recording
-        self.weight_record = bool(int(sys.argv[7]))
         # set model by module
         if self.module == "tau_m":
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
@@ -207,6 +205,7 @@ class Helper:
                     self.stim_dict["delay_th_sd"][i] *= factor
         elif self.module == "tweak_deep":
             self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
+            self.sim_dict["master_seed"] = int(sys.argv[7])
         elif self.module == "tweak_shallow":
             self.tweak_shallow(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
             self.set_thalamus()
