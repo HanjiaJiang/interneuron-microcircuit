@@ -77,33 +77,29 @@ class Helper:
             self.test()
 
     def test(self):
-        self.tweak_tc(rate_time_factor=1.5, rate_time_factor_excsom=1.5, delay_factor=1.25, psp_factor=1.0)
+        self.tweak_tc(rate_time_factor_pv=1.5, rate_time_factor_excsom=1.5, delay_factor_pv=0.75, delay_factor_excsom=1.25, psp_factor_excsom=1.0)
         # self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
 
-    def tweak_tc(self, rate_time_factor_pv, rate_time_factor_excsom, delay_factor, psp_factor, delay_sd=True):
+    def tweak_tc(self, rate_time_factor_pv, rate_time_factor_excsom, delay_factor_pv, delay_factor_excsom, psp_factor_excsom, delay_sd=True):
         # Time course
         rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
         dt = self.sim_dict["sim_resolution"]
         self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_factor_pv/dt)*dt for x in rate_times]
         self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_factor_excsom/dt)*dt for x in rate_times]
-        # Delay
-        self.stim_dict["delay_th"][0] *= delay_factor
-        self.stim_dict["delay_th"][4] *= delay_factor
-        self.stim_dict["delay_th"][6] *= delay_factor
-        self.stim_dict["delay_th"][7] *= delay_factor
-        self.stim_dict["delay_th"][10] *= delay_factor
-        if delay_sd:
-            self.stim_dict["delay_th_sd"][0] *= delay_factor
-            self.stim_dict["delay_th_sd"][4] *= delay_factor
-            self.stim_dict["delay_th_sd"][6] *= delay_factor
-            self.stim_dict["delay_th_sd"][7] *= delay_factor
-            self.stim_dict["delay_th_sd"][10] *= delay_factor
-        # PSP
-        self.stim_dict["PSP_th"][0] *= psp_factor
-        self.stim_dict["PSP_th"][4] *= psp_factor
-        self.stim_dict["PSP_th"][6] *= psp_factor
-        self.stim_dict["PSP_th"][7] *= psp_factor
-        self.stim_dict["PSP_th"][10] *= psp_factor
+        # PV
+        for i in [1, 5, 8, 11]:
+            # Delay
+            self.stim_dict["delay_th"][i] *= delay_factor_pv
+            if delay_sd:
+                self.stim_dict["delay_th_sd"][i] *= delay_factor_pv
+        # Exc + SOM
+        for i in [0, 4, 6, 7, 10]:
+            # Delay
+            self.stim_dict["delay_th"][i] *= delay_factor_excsom
+            if delay_sd:
+                self.stim_dict["delay_th_sd"][i] *= delay_factor_excsom
+            # PSP
+            self.stim_dict["PSP_th"][i] *= psp_factor_excsom
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
