@@ -41,7 +41,7 @@ snakemake --jobs 50\
                             --output=out/{jobid}.out \
                             --cpus-per-task={cluster.nCPUs} \
                             --mem={cluster.mem} \
-                            --partition=blaustein \
+                            --partition=blaustein,hamstein \
                             --time={cluster.time}" \
           --keep-incomplete\
           --latency-wait 120\

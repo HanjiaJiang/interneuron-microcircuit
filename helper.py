@@ -29,7 +29,7 @@ from STP.stp import STP
 from STP.stpwfit import STPwfit
 
 # Cell-type-specific stimulation parameters
-CTYPE_STIM_N_REPEAT = 20
+CTYPE_STIM_N_REPEAT = 10
 CTYPE_STIM_N_LEVELS = 8
 CTYPE_STIM_RATES = [500.0, 2000.0, 50.0, 200.0, 200.0, 1000.0, 200.0]
 
@@ -59,7 +59,8 @@ class Helper:
         if tweak_shallow:
             self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.6, vip_factor=0.2)
         if tweak_deep:
-            self.tweak_deep(pv_factor=0.5, som_factor=0.8, l5_factor=1.2, l6_factor=1.5)
+            self.tweak_deep(pv_factor=0.5, som_factor=0.75, l5_factor=1.25, l6_factor=1.5)
+            # self.tweak_deep(pv_factor=0.5, som_factor=0.8, l5_factor=1.2, l6_factor=1.5)
         # set background input rate for static synapse case
         self.set_Ks(Ks_static)
         # set module-relevant parameters
