@@ -40,7 +40,7 @@ if __name__ == "__main__":
         # Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
         Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
         Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2000, "VIP": 3300},
-        tweak_shallow=True,
+        # tweak_shallow=True,
         # tweak_deep=True,
         # test=True
     )

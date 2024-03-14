@@ -19,7 +19,7 @@ for file in "$directory"/*; do
   fi
 done
 
-echo "deploy_tweak-tc.sh done!"
+echo "deploy done!"
 
 # Then, Snakemake workflows can be initiated with such steps:
 # cd snake_gs-static

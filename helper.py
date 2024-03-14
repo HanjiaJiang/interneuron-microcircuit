@@ -78,29 +78,29 @@ class Helper:
             self.test()
 
     def test(self):
-        self.tweak_tc(rate_time_factor_pv=1.5, rate_time_factor_excsom=1.5, delay_factor_pv=0.75, delay_factor_excsom=1.25, psp_factor_excsom=1.0)
+        self.tweak_tc(1.5, 1.5, 0.75, 1.25, 1.0)
         # self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
 
-    def tweak_tc(self, rate_time_factor_pv, rate_time_factor_excsom, delay_factor_pv, delay_factor_excsom, psp_factor_excsom, delay_sd=True):
+    def tweak_tc(self, rate_time_pv, rate_time_excsom, delay_pv, delay_excsom, psp_excsom, delay_sd=True):
         # Time course
         rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
         dt = self.sim_dict["sim_resolution"]
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_factor_pv/dt)*dt for x in rate_times]
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_factor_excsom/dt)*dt for x in rate_times]
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_pv/dt)*dt for x in rate_times]
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
         # PV
         for i in [1, 5, 8, 11]:
             # Delay
-            self.stim_dict["delay_th"][i] *= delay_factor_pv
+            self.stim_dict["delay_th"][i] *= delay_pv
             if delay_sd:
-                self.stim_dict["delay_th_sd"][i] *= delay_factor_pv
+                self.stim_dict["delay_th_sd"][i] *= delay_pv
         # Exc + SOM
         for i in [0, 4, 6, 7, 10]:
             # Delay
-            self.stim_dict["delay_th"][i] *= delay_factor_excsom
+            self.stim_dict["delay_th"][i] *= delay_excsom
             if delay_sd:
-                self.stim_dict["delay_th_sd"][i] *= delay_factor_excsom
+                self.stim_dict["delay_th_sd"][i] *= delay_excsom
             # PSP
-            self.stim_dict["PSP_th"][i] *= psp_factor_excsom
+            self.stim_dict["PSP_th"][i] *= psp_excsom
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
@@ -207,16 +207,13 @@ class Helper:
         elif self.module == "tweak_deep":
             self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
             self.sim_dict["master_seed"] = int(sys.argv[7])
-        elif self.module == "tweak_shallow":
-            self.tweak_shallow(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
-            self.set_thalamus()
-        elif self.module == "th_l23":
+        elif self.module == "tweak-shallow":
             self.tweak_shallow(float(sys.argv[3]), 1.0, float(sys.argv[4]), float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         elif self.module == "tweak-tc":
-            self.tweak_tc(float(sys.argv[3]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]))
-            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.tweak_tc(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
+            self.sim_dict["master_seed"] = int(sys.argv[7])
             self.set_thalamus()
         else:
             self.use_stp = bool(int(sys.argv[3]))

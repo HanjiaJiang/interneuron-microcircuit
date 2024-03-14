@@ -1,4 +1,4 @@
-MODULE = "th_l23"
+MODULE = "tweak-shallow"
 
 EXC_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
 SOM_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]

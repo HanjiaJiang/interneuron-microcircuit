@@ -6,7 +6,7 @@
 ################################################################################
 
 # Create list of workflow folders
-directory="snakemake/th_23"
+directory="snakemake/tweak-shallow"
 
 # Create folders and copy files to them from templates in ./snakemake/
 for file in "$directory"/*; do
@@ -19,7 +19,7 @@ for file in "$directory"/*; do
   fi
 done
 
-echo "deploy_th-l23.sh done!"
+echo "deploy done!"
 
 # Then, Snakemake workflows can be initiated with such steps:
 # cd snake_gs-static
