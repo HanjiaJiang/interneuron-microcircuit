@@ -127,7 +127,7 @@ class Scan:
             ylims=(-5.0, 115.0)
         )
 
-    def wrap_fr_mean(self):
+    def wrap_fr_mean(self, analysis_groupby=[0, 1, 2]):
         """Wrap function for firing rate mean plot."""
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
@@ -147,6 +147,10 @@ class Scan:
             ftag="", #ftag_fr,
             suffix=suffix_fr,
         )
+        # extra analysis
+        groupby = [self.svar_names[i] for i in analysis_groupby]
+        df_analysis = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
+        df_analysis.to_csv("wrap_fr_mean_analysis.csv", index=False)
 
     def wrap_ai(self):
         """Wrap function for AI state calculation and plotting."""

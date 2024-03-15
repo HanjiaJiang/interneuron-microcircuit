@@ -47,6 +47,8 @@ class Helper:
         self.sim_dict = network.sim_dict
         self.sim_dict["local_num_threads"] = min(os.cpu_count(), 24)  # n of threads
         self.on_pc = True if os.cpu_count() < 10 else False
+        self.Ks_static = Ks_static
+        self.Ks_stp = Ks_stp
         # set connection probability
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
@@ -57,12 +59,11 @@ class Helper:
         if tweak:
             self.tweak_conn()
         if tweak_shallow:
-            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.6, vip_factor=0.2)
+            # based on RMSE of PSTH peak amplitutde
+            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4)
         if tweak_deep:
+            # self.tweak_deep(pv_factor=0.5, som_factor=0.5, l5_factor=1.0, l6_factor=1.0)
             self.tweak_deep(pv_factor=0.5, som_factor=0.75, l5_factor=1.25, l6_factor=1.5)
-            # self.tweak_deep(pv_factor=0.5, som_factor=0.8, l5_factor=1.2, l6_factor=1.5)
-        # set background input rate for static synapse case
-        self.set_Ks(Ks_static)
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
@@ -71,36 +72,36 @@ class Helper:
         self.sim_dict["master_seed"] = seed
         self.weight_record = weight_record
         self.set_model_by_module()
-        # set background input rate for STP case
-        if self.use_stp:
-            self.set_Ks(Ks_stp)
-        if test:
-            self.test()
 
-    def test(self):
-        self.tweak_tc(1.5, 1.5, 0.75, 1.25, 1.0)
-        # self.tweak_tc(rate_time_factor=1.5, delay_factor=1.25, psp_factor=1.15)
-
-    def tweak_tc(self, rate_time_pv, rate_time_excsom, delay_pv, delay_excsom, psp_excsom, delay_sd=True):
+    def tweak_tc(self, rate_time_pv, rate_time_excsom, psp_pv, psp_exc, delay_pv, delay_exc, delay_som, delay_sd=True):
         # Time course
         rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
         dt = self.sim_dict["sim_resolution"]
         self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_pv/dt)*dt for x in rate_times]
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
+        if rate_time_pv != rate_time_excsom:
+            self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
         # PV
         for i in [1, 5, 8, 11]:
             # Delay
             self.stim_dict["delay_th"][i] *= delay_pv
             if delay_sd:
                 self.stim_dict["delay_th_sd"][i] *= delay_pv
-        # Exc + SOM
-        for i in [0, 4, 6, 7, 10]:
-            # Delay
-            self.stim_dict["delay_th"][i] *= delay_excsom
-            if delay_sd:
-                self.stim_dict["delay_th_sd"][i] *= delay_excsom
             # PSP
-            self.stim_dict["PSP_th"][i] *= psp_excsom
+            self.stim_dict["PSP_th"][i] *= psp_pv
+        # Exc
+        exc_list = [0, 4, 7, 10]
+        for i in exc_list:
+            # Delay
+            self.stim_dict["delay_th"][i] *= delay_exc
+            if delay_sd:
+                self.stim_dict["delay_th_sd"][i] *= delay_exc
+            # PSP
+            self.stim_dict["PSP_th"][i] *= psp_exc
+        # SOM
+        self.stim_dict["delay_th"][6] *= delay_som
+        if delay_sd:
+            self.stim_dict["delay_th_sd"][6] *= delay_som
+
 
     def set_Ks(self, Ks):
         """Set background input rate with given dictionary."""
@@ -156,17 +157,15 @@ class Helper:
             tau_m_list = self.net_dict["ctsp"]["tau_m"]
             self.net_dict["ctsp"]["tau_m"] = [x*float(sys.argv[3]) for x in tau_m_list]
             if int(sys.argv[4]) > 0:
-                self.set_stp()
+                self.use_stp = True
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
-        elif self.module == "rbg":
-            self.set_Ks(
-                {"Exc": int(sys.argv[3]), "PV": int(sys.argv[4]), "SOM": int(sys.argv[5]), "VIP": int(sys.argv[6])}
-            )
         elif self.module == "rbg_seed":
-            self.set_Ks(
-                {"Exc": int(sys.argv[8]), "PV": int(sys.argv[3]), "SOM": int(sys.argv[4]), "VIP": int(sys.argv[5])}
-            )
+            Ks = {"Exc": int(sys.argv[7]), "PV": int(sys.argv[3]), "SOM": int(sys.argv[4]), "VIP": int(sys.argv[5])}
+            if self.use_stp:
+                self.Ks_stp = Ks
+            else:
+                self.Ks_static = Ks
             self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "neuron":
             np.random.seed(int(sys.argv[6]))
@@ -179,12 +178,12 @@ class Helper:
                 self.net_dict["ctsp"]["C_m"][i] = np.random.uniform(C_m*(1-2*self.param_sd), C_m*(1+2*self.param_sd))
                 self.net_dict["ctsp"]["V_th"][i] = np.random.uniform(V_th*(1+2*self.param_sd), V_th*(1-2*self.param_sd))
             if int(sys.argv[4]) > 0:
-                self.set_stp()
+                self.use_stp = True
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "tc_weight" or self.module == "tc_delay_mu" or self.module == "tc_delay_mu_sig":
             if int(sys.argv[3]) > 0:
-                self.set_stp()
+                self.use_stp = True
             tc_exc_factor = float(sys.argv[4])
             tc_pv_factor = float(sys.argv[5])
             self.sim_dict["master_seed"] = int(sys.argv[6])
@@ -212,7 +211,9 @@ class Helper:
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         elif self.module == "tweak-tc":
-            self.tweak_tc(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
+            self.tweak_tc(
+                float(sys.argv[3]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[4]),
+                float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[6]))
             self.sim_dict["master_seed"] = int(sys.argv[7])
             self.set_thalamus()
         else:
@@ -220,7 +221,7 @@ class Helper:
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
-            self.set_default_module()
+        self.set_default_module()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
         if self.weight_record:
             self.net_dict["rec_dev"] += ["weight_recorder"]
@@ -238,6 +239,7 @@ class Helper:
 
     def set_default_module(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
+        self.set_Ks(self.Ks_static)
         if self.use_stp:
             self.set_stp()
         if self.thalamus:
@@ -261,6 +263,8 @@ class Helper:
                 raise ValueError(
                     "Cell-type-specific stimulation code must be 0--6, 101, 102, or 201"
                 )
+        if self.use_stp:
+            self.set_Ks(self.Ks_stp)
 
     def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""
