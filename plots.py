@@ -448,17 +448,13 @@ def plotfr(
     xlims=None,
     ylims=None,
     ftag="",
-    yscale="linear",
-    plot_cri=True,
-    lw=0.6,
+    ytick_interval=10.0
 ):
-    """Plot population firing rates of cortical neurons."""
+    """Plot population firing rates of cortical neurons (mean)."""
     # Preparation
-    df_num = df_in.select_dtypes(include=["number"])
-    df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
+    df_num = pd.concat([df_in[["layer", "subtype"]], df_in.select_dtypes(include=["number"])], axis=1)
     df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)
-    plt.yscale(yscale)
     xs = list(range(len(df[dkey].values)))
     if not isinstance(ylims, tuple):
         xlims = (-0.5, 12.5)
@@ -468,7 +464,7 @@ def plotfr(
     # Mark layers
     height = ylims[1]-ylims[0]
     padding = 1
-    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, height, color="lightgray"))
+    ax.add_patch(patches.Rectangle((xlims[0], ylims[0]), 4.0, height, color="lightgray"))
     ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, height, color="lightgray"))
     plt.text(1.5, ylims[1]+padding, "L2/3", ha="center", fontsize="xx-small")
     plt.text(5.0, ylims[1]+padding, "L4", ha="center", fontsize="xx-small")
@@ -476,20 +472,20 @@ def plotfr(
     plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
 
     # Plot data (bar)
+    # (error: average error across simulations)
     hs_d = df[dkey].values
     errs_d = df[dekey].values
     for x, y, err, color in zip(xs, hs_d, errs_d, colors):
         ax.bar(x, y, color=color, edgecolor="none", width=0.7)
-        ax.errorbar(x, y, err, color=color, lw=lw, mew=lw, capsize=1.5, marker="")
+        ax.errorbar(x, y, err, color=color, lw=0.6, mew=0.6, capsize=1.5, marker="")
 
     # Plot criteria (cross)
-    if plot_cri:
-        hs_c = df[ckey].values
-        errs_c = df[cekey].values
-        for x, y, err in zip(xs, hs_c, errs_c):
-            ax.errorbar(
-                x, y, err, color="k", marker="x", lw=0.5, ms=3, mew=0.5, capsize=1
-            )
+    hs_c = df[ckey].values
+    errs_c = df[cekey].values
+    for x, y, err in zip(xs, hs_c, errs_c):
+        ax.errorbar(
+            x, y, err, color="k", marker="x", lw=0.5, ms=3, mew=0.5, capsize=1
+        )
 
     # Mark percentages
     ps = (df[dkey].values / df[ckey].values).round(4)
@@ -503,7 +499,7 @@ def plotfr(
 
     # Label xticks
     plt.xticks(ticks=[])
-    plt.yticks(ticks=np.arange(0.0, ylims[1], 10.0), fontsize="xx-small")
+    plt.yticks(ticks=np.arange(0.0, ylims[1], ytick_interval), fontsize="xx-small")
     ax.tick_params(axis="x", which="major")
     for tick in ax.xaxis.get_major_ticks():
         tick.tick1line.set_visible(False)
@@ -517,8 +513,9 @@ def plotfr(
     plt.ylim(ylims)
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.tight_layout(pad=0.8)
-    pname = os.path.join(spath, "fr{}".format(suffix))
+    pname = os.path.join(spath, "fr" + suffix)
     plt.savefig(pname + ".png", dpi=400)
+    plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 def plot_fr_median(
@@ -530,17 +527,16 @@ def plot_fr_median(
     xlims=None,
     ylims=None,
     ftag="",
-    yscale="linear",
     bw=0.12,
-    lw=0.5
+    lw=0.5,
+    ytick_interval=20.0
 ):
-    """Plot population firing rates of cortical neurons."""
+    """Plot population firing rates of cortical neurons (median)."""
     # Preparation
-    df_num = df_in.select_dtypes(include=["number"])
-    df_num = pd.concat([df_in[["layer", "subtype"]], df_num], axis=1)
-    df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
+    df = df_in
+    # df_num = pd.concat([df_in[["layer", "subtype"]], df_in.select_dtypes(include=["number"])], axis=1)
+    # df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)
-    plt.yscale(yscale)
     xs = list(range(len(df)))
     if not isinstance(ylims, tuple):
         xlims = (-0.5, 12.5)
@@ -574,13 +570,13 @@ def plot_fr_median(
             ax.plot([x-1.5*bw, x-0.5*bw], [df["fr_data_max"].values[i], df["fr_data_max"].values[i]], "-", color=color, linewidth=lw)
             ax.plot([x-1.5*bw, x-0.5*bw], [df["fr_data_min"].values[i], df["fr_data_min"].values[i]], "-", color=color, linewidth=lw)
 
-    # Handle tick labels
+    # Handle ticks and tick labels
     plt.xticks(ticks=[])
-    plt.yticks(ticks=np.arange(0.0, ylims[1], 10.0), fontsize="xx-small")
-    ax.tick_params(axis="x", which="major")
-    for tick in ax.xaxis.get_major_ticks():
-        tick.tick1line.set_visible(False)
-        tick.tick2line.set_visible(False)
+    plt.yticks(ticks=np.arange(0.0, ylims[1], ytick_interval), fontsize="xx-small")
+    # ax.tick_params(axis="x", which="major")
+    # for tick in ax.xaxis.get_major_ticks():
+    #     tick.tick1line.set_visible(False)
+    #     tick.tick2line.set_visible(False)
 
     # Set limits
     plt.xlim(xlims)
@@ -588,7 +584,7 @@ def plot_fr_median(
 
     # Mark layers
     height = ylims[1]-ylims[0]
-    ax.add_patch(patches.Rectangle((-0.5, ylims[0]), 4.0, height, color="lightgray", zorder=0))
+    ax.add_patch(patches.Rectangle((xlims[0], ylims[0]), 4.0, height, color="lightgray", zorder=0))
     ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, height, color="lightgray", zorder=0))
     padding = 1
     plt.text(1.5, ylims[1]+padding, "L2/3", ha="center", fontsize="xx-small")
@@ -596,15 +592,11 @@ def plot_fr_median(
     plt.text(8.0, ylims[1]+padding, "L5", ha="center", fontsize="xx-small")
     plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
 
+    # Label cell types
     labels = ["Exc", "PV", "SOM", "VIP"]
     for i in range(4):
         plt.scatter([], [], marker='s', facecolors="none", s=4, label=labels[i], color=colors[i], linewidth=0.6)
-    plt.legend(
-        loc="upper left",
-        ncol=1,
-        fontsize=4,
-        frameon=False,
-    )
+    plt.legend(loc="upper left", ncol=1, fontsize=4, frameon=False)
 
     # Tweak plot and save
     ax.spines["right"].set_visible(False)
@@ -615,6 +607,7 @@ def plot_fr_median(
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr_median{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
+    plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 def plotai(

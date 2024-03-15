@@ -124,7 +124,7 @@ class Scan:
             self.populations["colors"].values,
             spath=self.rdir,
             suffix=suffix,
-            ylims=(-5.0, 115.0)
+            ylims=(-5.0, 105.0)
         )
 
     def wrap_fr_mean(self, analysis_groupby=[0, 1, 2]):
@@ -133,6 +133,7 @@ class Scan:
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
         # data
         df["fr_data_se"] = (df_.groupby(["layer", "subtype"]).sem().reset_index()["fr"])
+        df["fr_data_sd"] = (df_.groupby(["layer", "subtype"]).std().reset_index()["fr"])
         df.to_csv("wrap_fr_mean.csv", index=False)
         # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
