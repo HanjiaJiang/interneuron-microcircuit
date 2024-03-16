@@ -456,7 +456,7 @@ def plotfr(
     df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)
     xs = list(range(len(df[dkey].values)))
-    if not isinstance(ylims, tuple):
+    if not isinstance(xlims, tuple):
         xlims = (-0.5, 12.5)
     if not isinstance(ylims, tuple):
         ylims = (-1.0, 51.0)
@@ -538,7 +538,7 @@ def plot_fr_median(
     # df = df_num.groupby(["layer", "subtype"]).mean().reset_index()
     fig, ax = plt.subplots(figsize=figsize)
     xs = list(range(len(df)))
-    if not isinstance(ylims, tuple):
+    if not isinstance(xlims, tuple):
         xlims = (-0.5, 12.5)
     if not isinstance(ylims, tuple):
         ylims = (-1.0, 51.0)

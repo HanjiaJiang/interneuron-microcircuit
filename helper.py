@@ -78,8 +78,8 @@ class Helper:
         rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
         dt = self.sim_dict["sim_resolution"]
         self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_pv/dt)*dt for x in rate_times]
-        if rate_time_pv != rate_time_excsom:
-            self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
+        # if rate_time_pv != rate_time_excsom:
+        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
         # PV
         for i in [1, 5, 8, 11]:
             # Delay
@@ -212,7 +212,7 @@ class Helper:
             self.set_thalamus()
         elif self.module == "tweak-tc":
             self.tweak_tc(
-                float(sys.argv[3]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[4]),
+                1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
                 float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[6]))
             self.sim_dict["master_seed"] = int(sys.argv[7])
             self.set_thalamus()

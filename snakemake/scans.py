@@ -552,7 +552,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, main_dim=[0], sub_dim=[1, 2], poi=None):
+    def wrap_th_heatmap(self, main_dim=[0, 1], sub_dim=[2, 3], poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -640,7 +640,7 @@ def main():
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
     scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
-    scan.wrap_psth()
+    scan.wrap_psth(groupby=[0, 1, 2, 3])
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()
 
