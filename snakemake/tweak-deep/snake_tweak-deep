@@ -23,7 +23,11 @@ rule simulate:
     params: module=MODULE
     shell:
         '''
-        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {wildcards.e}
+        if [[ -f "scans/{wildcards.a}_{wildcards.b}_{wildcards.c}_{wildcards.d}_{wildcards.e}/results_pop.csv" ]]; then
+          echo "Simulation {input} already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {wildcards.e}
+        fi
         > {output}
         '''
 

@@ -39,7 +39,8 @@ class Helper:
 
     def __init__(
         self, network, use_stp, thalamus, ctype_stim, seed, weight_record,
-        conn_file=None, Ks_static=None, Ks_stp=None, tweak=False, tweak_shallow=False, tweak_deep=False, test=False):
+        conn_file=None, Ks_static=None, Ks_stp=None, tweak=False, tweak_shallow=False, tweak_deep=False, tweak_tc=False,
+        test=False):
         # set general parameters
         self.network = network
         self.net_dict = network.net_dict
@@ -59,11 +60,13 @@ class Helper:
         if tweak:
             self.tweak_conn()
         if tweak_shallow:
-            # based on RMSE of PSTH peak amplitutde
+            # based on RMSE of PSTH peak amplitutdes in L2/3 and L4
             self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4)
         if tweak_deep:
-            # self.tweak_deep(pv_factor=0.5, som_factor=0.5, l5_factor=1.0, l6_factor=1.0)
-            self.tweak_deep(pv_factor=0.5, som_factor=0.75, l5_factor=1.25, l6_factor=1.5)
+            # based on RMSE of PSTH peak amplitutdes in L5 and L6
+            self.tweak_deep(pv_factor=0.5, som_factor=0.5, l5_factor=1.0, l6_factor=1.25)
+        if tweak_tc:
+            self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5)
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
@@ -72,6 +75,8 @@ class Helper:
         self.sim_dict["master_seed"] = seed
         self.weight_record = weight_record
         self.set_model_by_module()
+        if test:
+            self.set_conn_factors(["L4_Exc"], ["L23_Exc"], 0.0, aspect="weight")
 
     def tweak_tc(self, rate_time_pv, rate_time_excsom, psp_pv, psp_exc, delay_pv, delay_exc, delay_som, delay_sd=True):
         # Time course
@@ -213,7 +218,10 @@ class Helper:
         elif self.module == "tweak-tc":
             self.tweak_tc(
                 1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
-                float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[6]))
+                float(sys.argv[5]), float(sys.argv[5]), float(sys.argv[5]))
+            # self.tweak_tc(
+            #     1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
+            #     float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[6]))
             self.sim_dict["master_seed"] = int(sys.argv[7])
             self.set_thalamus()
         else:
@@ -358,9 +366,7 @@ class Helper:
         fig.tight_layout()
         file_name = title + ".png"
         # Save figure
-        if not os.path.isfile(file_name):
-            plt.savefig(file_name)
-            os.system(f"cp -n {file_name} ../{file_name}")
+        plt.savefig(file_name)
         plt.close()
 
     def tweak_shallow(self, exc_factor, pv_factor, som_factor, vip_factor):
