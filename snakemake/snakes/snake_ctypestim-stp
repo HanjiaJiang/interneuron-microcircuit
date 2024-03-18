@@ -22,11 +22,11 @@ rule all:
 rule simulate:
     input: 'scans/{a},{b},{c},{d}/touched'
     output: 'scans/{a},{b},{c},{d}.out'
-    params: module=MODULE, wr=WEIGHT_RECORD
+    params: module=MODULE, result='scans/{a}_{b}_{c}_{d}/results_pop.csv', wr=WEIGHT_RECORD
     shell:
         '''
-        if [[ -f "scans/{wildcards.a},{wildcards.b},{wildcards.c},{wildcards.d}/results_pop.csv" ]]; then
-          echo "Simulation {input} already done."
+        if [[ -f {params.result} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
         else
           python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
         fi

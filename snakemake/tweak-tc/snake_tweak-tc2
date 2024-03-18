@@ -1,0 +1,39 @@
+MODULE = "tweak-tc"
+
+RATE_TIME_EXCSOM = ["100e-2", "150e-2", "200e-2"]
+PSP_EXC = ["100e-2", "110e-2", "120e-2", "130e-2"]
+DELAY_PV = ["100e-2", "125e-2", "150e-2", "175e-2"]
+DELAY_EXCSOM = ["100e-2", "125e-2", "150e-2", "175e-2"]
+SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}_{e}.out', a=RATE_TIME_EXCSOM, b=PSP_EXC, c=DELAY_PV, d=DELAY_EXCSOM, e=SEED)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py rate_time_excsom psp_excsom delay_pv delay_excsom {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}_{e}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}_{e}.out'
+    params: module=MODULE, result='scans/{a}_{b}_{c}_{d}_{e}/results_pop.csv'
+    shell:
+        '''
+        if [[ -f {params.result} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {wildcards.e}
+        fi
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}_{e}/touched', a=RATE_TIME_EXCSOM, b=PSP_EXC, c=DELAY_PV, d=DELAY_EXCSOM, e=SEED))
+    shell:
+       '''
+       echo {output}
+       '''

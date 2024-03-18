@@ -5,8 +5,6 @@ SOM_FACTOR = ["050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
 VIP_FACTOR = ["000e-2", "010e-2", "020e-2", "030e-2", "040e-2", "050e-2"]
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 
-WEIGHT_RECORD = 0
-
 # Rules
 localrules: all, touch
 
@@ -21,10 +19,14 @@ rule all:
 rule simulate:
     input: 'scans/{a},{b},{c},{d}/touched'
     output: 'scans/{a},{b},{c},{d}.out'
-    params: module=MODULE, wr=WEIGHT_RECORD
+    params: module=MODULE, result='scans/{a}_{b}_{c}_{d}/results_pop.csv'
     shell:
         '''
-        python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
+        if [[ -f {params.result} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
+        fi
         > {output}
         '''
 

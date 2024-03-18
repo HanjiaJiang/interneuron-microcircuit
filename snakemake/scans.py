@@ -18,7 +18,7 @@ class Scan:
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
-        self.on_pc = on_pc
+        self.on_pc = on_pc if os.cpu_count() > 10 else True
         self.stp = 0
         self.load_scan_dirs(inputs)
         self.load_timer()
