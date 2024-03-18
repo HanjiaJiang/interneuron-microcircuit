@@ -116,7 +116,7 @@ class Scan:
         # criteria
         df = pd.concat((df, self.populations[["fr_cri_25", "fr_cri_median", "fr_cri_75"]]), axis=1)
         # save
-        df.to_csv("wrap_fr_median.csv", index=False)
+        df.to_csv(os.path.join(self.rdir, "wrap_fr_median.csv"), index=False)
         # plot
         suffix = "_static" if self.stp == 0 else "_stp"
         plots.plot_fr_median(
@@ -134,7 +134,7 @@ class Scan:
         # data
         df["fr_data_se"] = (df_.groupby(["layer", "subtype"]).sem().reset_index()["fr"])
         df["fr_data_sd"] = (df_.groupby(["layer", "subtype"]).std().reset_index()["fr"])
-        df.to_csv("wrap_fr_mean.csv", index=False)
+        df.to_csv(os.path.join(self.rdir, "wrap_fr_mean.csv"), index=False)
         # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
@@ -151,7 +151,7 @@ class Scan:
         # extra analysis
         groupby = [self.svar_names[i] for i in analysis_groupby]
         df_analysis = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
-        df_analysis.to_csv("wrap_fr_mean_analysis.csv", index=False)
+        df_analysis.to_csv(os.path.join(self.rdir, "wrap_fr_mean_analysis.csv"), index=False)
 
     def wrap_ai(self):
         """Wrap function for AI state calculation and plotting."""
