@@ -64,7 +64,7 @@ class Helper:
             self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4)
         if tweak_deep:
             # based on RMSE of PSTH peak amplitutdes in L5 and L6
-            self.tweak_deep(pv_factor=0.5, som_factor=0.5, l5_factor=1.0, l6_factor=1.25)
+            self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2)
         if tweak_tc:
             self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5)
         # set module-relevant parameters
