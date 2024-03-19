@@ -4,6 +4,7 @@ import copy
 
 import numpy as np
 import pandas as pd
+import scipy
 import seaborn as sns
 import matplotlib.pyplot as plt
 
@@ -654,7 +655,7 @@ def main():
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
     scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
-    scan.wrap_psth(groupby=[0, 1, 2, 3])
+    scan.wrap_psth(groupby=[0, 1, 2])
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()
 
