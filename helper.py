@@ -68,7 +68,8 @@ class Helper:
             self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2) # VIP=3200
         if tweak_tc:
             # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5) # tweak-shallow only
-            self.tweak_tc(1.0, 1.2, 1.0, 1.1, 2.0, 2.0, 2.0) # tweak-shallow + tweak-deep
+            # self.tweak_tc(1.0, 1.2, 1.0, 1.1, 2.0, 2.0, 2.0) # tweak-shallow + tweak-deep (PSP factor 1.0 to 1.1)
+            self.tweak_tc(1.0, 1.4, 1.0, 1.2, 1.8, 1.8, 1.8) # tweak-shallow + tweak-deep (PSP factor 1.2 to 1.3)
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
