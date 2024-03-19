@@ -270,33 +270,44 @@ class Scan:
         plt.savefig(pname + ".png", dpi=300)
         plt.close()
 
-    def wrap_ctypestim(self, shaded="SD"):
+    def wrap_ctypestim(self, shaded="SEM"):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
         df = self.results["pop"]
         if "ctype_stim" not in df or df["ctype_stim"].values[0] < 0:
             print("No cell-type-specific stimulation data.")
             return
-        # Groupby
-        groupby = [self.svar_names.index("ctype_stim")]
         # Headers for firing rate
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df.columns))
-        # Headers for grouping
-        groupby_len = min(len(groupby), len(self.svar_names))
-        groupby_vars = [self.svar_names[x] for x in groupby[:groupby_len]]
         # Loop groups and plot
-        for groupby_levels, group in df.groupby(groupby_vars):
-            # X values: levels
+        # df: for statistical test
+        dict_empty = dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[])
+        df_stats = pd.DataFrame(data=dict_empty)
+        for levels, group in df.groupby(["ctype_stim"]):
+            # get group data (numbers only)
+            df_target = keep_df_numbers(group, [])
+            #df_target = keep_df_numbers(group, ["pop_idx"])
+            # X values: stimulation levels
             xlevels = group[col_lvl].iloc[0].values
-            # Y values:
-            group_ = keep_df_numbers(group, ["pop_idx"])
-            y_data_in = group_.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+            # Y values: average firing rates in response to stimulation
+            y_data_in = df_target.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
             # L4 SOM test code
-            l4_test_code = int(group["ctype_stim"].iloc[0])
-            # Get target from results
+            ctype_stim = int(group["ctype_stim"].iloc[0])
+            # Get target index from data (not necessarily equal to ctype_stim)
             target = int(group["ctypestim-target"].iloc[0])
+            # Do statistical tests
+            stim = int(levels[0])
+            for levels_b, group_b in df_target.groupby(["pop_idx"]):
+                pop = levels_b[0]
+                for i, col in enumerate(col_fr[1:]):
+                    values = group_b[col].values
+                    t, p = scipy.stats.ttest_1samp(values, 1.0)
+                    t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
+                    t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
+                    dict_tmp = dict(stimulated=[stim], observed=[pop], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
+                    df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
             # Settings and labeling
             legend = True if target == 0 else False
             plot_label, layer_label = "", ""
@@ -311,20 +322,20 @@ class Scan:
             # Determine shaded area
             if shaded == "SD":
                 # Standard deviation (shaded area)
-                stds = group_.groupby(["pop_idx"]).std().reset_index()[col_fr].values
+                stds = df_target.groupby(["pop_idx"]).std().reset_index()[col_fr].values
                 stds = stds[poi]
                 y_maxs = y_data_in + stds
                 y_mins = y_data_in - stds
             elif shaded == "SEM":
                 # Standard error (shaded area)
-                sems = group_.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
+                sems = df_target.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
                 sems = sems[poi]
                 y_maxs = y_data_in + sems
                 y_mins = y_data_in - sems
             else:
                 # Max and min (shaded area)
-                maxs = group_.groupby(["pop_idx"]).max().reset_index()[col_fr].values
-                mins = group_.groupby(["pop_idx"]).min().reset_index()[col_fr].values
+                maxs = df_target.groupby(["pop_idx"]).max().reset_index()[col_fr].values
+                mins = df_target.groupby(["pop_idx"]).min().reset_index()[col_fr].values
                 y_maxs = maxs[poi]
                 y_mins = mins[poi]
             # Celltype tags and colors
@@ -339,10 +350,10 @@ class Scan:
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = f"ctype_stim_{target}" + stp_str
             # L4 SOM test settings
-            if l4_test_code > 100:
+            if ctype_stim == 101 or ctype_stim == 102:
                 normline = True
-                suffix += f"_adjust={l4_test_code-101}"
-                if l4_test_code == 101:
+                suffix += f"_adjust={ctype_stim-101}"
+                if ctype_stim == 101:
                     legend = True
             # Make plot
             self.plotctypestim(
@@ -359,7 +370,7 @@ class Scan:
                 llabel=layer_label,
                 legend=legend,
             )
-        # Calculate changes from basline
+        # Calculate percentage changes from baseline
         cols = []
         for col in df.columns:
             if "ctypestim_frs-norm" in col:
@@ -374,6 +385,9 @@ class Scan:
         df_mean[cols] -= 1.0
         df_mean[cols] *= 100.0
         df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
+        # Save statistical test results
+        save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
+        df_stats.to_csv(save_path_stats, index=False, float_format="%.4f")
 
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
