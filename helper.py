@@ -61,12 +61,14 @@ class Helper:
             self.tweak_conn()
         if tweak_shallow:
             # based on RMSE of PSTH peak amplitutdes in L2/3 and L4
-            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4)
+            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4) # VIP=3200
+            # self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.4) # VIP=3300
         if tweak_deep:
             # based on RMSE of PSTH peak amplitutdes in L5 and L6
-            self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2)
+            self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2) # VIP=3200
         if tweak_tc:
-            self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5)
+            # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5) # tweak-shallow only
+            self.tweak_tc(1.0, 1.2, 1.0, 1.1, 2.0, 2.0, 2.0) # tweak-shallow + tweak-deep
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
