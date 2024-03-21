@@ -31,7 +31,7 @@ from STP.stpwfit import STPwfit
 # Cell-type-specific stimulation parameters
 CTYPE_STIM_N_REPEAT = 20
 CTYPE_STIM_N_LEVELS = 8
-CTYPE_STIM_RATES = [200.0, 1000.0, 200.0, 200.0, 200.0, 1000.0, 200.0]
+CTYPE_STIM_RATES = [100.0, 1000.0, 100.0, 200.0, 200.0, 1000.0, 200.0]
 
 
 class Helper:
