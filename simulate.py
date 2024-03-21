@@ -37,14 +37,11 @@ if __name__ == "__main__":
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
-        # Ks_static={"Exc": 5000, "PV": 6700, "SOM": 2400, "VIP": 3200},
         Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3200},
-        # Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2000, "VIP": 3300},
-        Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3600}, # 3500 to approximate VIP firing rate
+        Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
         # tweak_deep=True,
         # tweak_tc=True,
-        # test=True
     )
 
     # Save parameters and code actually used

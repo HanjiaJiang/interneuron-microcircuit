@@ -170,10 +170,8 @@ class Helper:
             self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "rbg_seed":
             Ks = {"Exc": int(sys.argv[7]), "PV": int(sys.argv[3]), "SOM": int(sys.argv[4]), "VIP": int(sys.argv[5])}
-            if self.use_stp:
-                self.Ks_stp = Ks
-            else:
-                self.Ks_static = Ks
+            self.Ks_static = Ks
+            self.Ks_stp = Ks
             self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "neuron":
             np.random.seed(int(sys.argv[6]))
