@@ -26,23 +26,117 @@ import matplotlib.colors as mplcolors
 import matplotlib.patches as patches
 from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
+import seaborn as sns
 
+def plot_th_heatmap(df_in, index_name, column_name, value_name, folder_name, file_name, suffix, spath):
+    # plot heatmap for given variable
+    matrix = df_in.pivot_table(index=index_name, columns=column_name, values=value_name)
+    sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
+    pname = os.path.join(spath, folder_name, f"{file_name + suffix}")
+    os.system(f"mkdir -p {os.path.join(spath, folder_name)}")
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
 
-def set_frame_width(ax, lw):
-    """Set plot frame width."""
-    for axis in ["top", "bottom", "left", "right"]:
-        ax.spines[axis].set_linewidth(lw)
+def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
+    len_A = len(set(df[var_names[0]]))
+    len_B = len(set(df[var_names[1]]))
+    # Plot
+    figsize = (len_B*6, len_A*3)
+    fig, axs = plt.subplots(len_A, len_B, sharex=True, sharey=True, figsize=figsize)
+    # Try flatten, otherwise 1-dimensional
+    try:
+        axs_flat = axs.flatten()
+    except:
+        axs_flat = None
+    for i, (levels, group) in enumerate(df.groupby(var_names[0:2])):
+        df_pivot = group.pivot(index=var_names[2], columns=var_names[3], values='RMSE')
+        if axs_flat is None:
+            ax = axs
+        else:
+            ax = axs_flat[i]
+        sns.heatmap(df_pivot, vmin=0., vmax=vmax, cmap='RdBu_r', ax=ax, annot=True, fmt='.2f')
+        ax.set_title(f'{var_names[0]}={levels[0]}\n{var_names[1]}={levels[1]}')
+    plt.tight_layout()
+    plt.savefig(os.path.join(spath, file_name) + '.png')
+    plt.close()
 
-
-def label_replace(label_in):
-    """Replace layer label strings with a newer version."""
-    label_out = copy.deepcopy(label_in)
-    if isinstance(label_out, str):
-        label_out = label_out.replace("L23_", "L2/3 ")
-        label_out = label_out.replace("L4_", "L4 ")
-        label_out = label_out.replace("L5_", "L5 ")
-        label_out = label_out.replace("L6_", "L6 ")
-    return label_out
+def plotctypestim(
+    xs,
+    frs,
+    target,
+    ctypes,
+    colors,
+    frs_max=None,
+    frs_min=None,
+    ylims=(None, None),
+    suffix="",
+    figsize=(1.25, 2),
+    normline=False,
+    plabel="",
+    llabel="",
+    legend=False,
+    spath="",
+):
+    """Plot results of cell-type-specific stimulation."""
+    # Data: x is dimension 0
+    if len(frs) != len(xs) and len(frs[0]) == len(xs):
+        frs = frs.T
+    df = pd.DataFrame(data=frs, columns=ctypes, index=xs)
+    # Style
+    plt.figure(figsize=figsize)
+    # Set dashes for stimulated target
+    dashes = [(1, 0) for i in range(len(df.columns))]
+    if isinstance(target, int):
+        dashes[target] = (2, 2)
+    # Plot main lines and dots
+    ax = sns.lineplot(data=df, dashes=dashes, palette=colors, markers=False, lw=1)
+    sns.scatterplot(
+        data=df,
+        palette=colors,
+        s=8,
+        legend=False,
+        linewidth=0,
+        ax=ax,
+        markers=["o"] * len(df.columns),
+    )
+    if normline:
+        ax.hlines(
+            1,
+            ax.get_xlim()[0],
+            ax.get_xlim()[1],
+            colors=["k"],
+            linestyles="dotted",
+            linewidths=0.75,
+        )
+    # Plot filled areas
+    try:
+        for i, (fmax, fmin) in enumerate(zip(frs_max, frs_min)):
+            ax.fill_between(xs, fmax, fmin, color=colors[i], alpha=0.2, linewidth=0)
+    except:
+        print("plotctypestim(): fill_between() failed")
+    # Add legend
+    ax.set_xlabel(
+        "$r_\mathrm{stim}$" + f" on {ctypes[target]}\n(spikes/s)",
+        fontsize=6,
+        labelpad=0,
+    )
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize=6, labelpad=0)
+    ax.set_ylim(ylims)
+    if legend:
+        plt.legend(frameon=False, fontsize=5, loc="upper left")
+    else:
+        plt.legend().set_visible(False)
+    # Set tick label font size
+    ax.tick_params(axis="both", labelsize=6)
+    # Figure and layer labels
+    plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
+    plt.figtext(0.0, 0.6, llabel, ha="left", fontsize=7)
+    # Tweak axes positions
+    ax.set_position([0.44, 0.2, 0.5, 0.75])
+    pname = os.path.join(spath, f"{suffix}")
+    # Save
+    plt.savefig(pname + ".png", dpi=300)
+    plt.close()
 
 
 def plotthlatency(
@@ -222,34 +316,6 @@ def plotpsthgrand(
     pname = os.path.join(spath, "psth_grand{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
     plt.close()
-
-
-def get_rounded_str(value, level=0):
-    """Return a string for the given value and rounding level.
-    <0: in %
-    0: in integer
-    1~4: in decimal
-    others: default.
-    """
-    if level < 0:
-        text = (
-            "{:.1f}".format(value * 100)
-            if value >= 0.001
-            else "{:.2f}".format(value * 100)
-        )
-    elif level == 0:
-        text = "{:.0f}".format(value)
-    elif level == 1:
-        text = "{:.1f}".format(value)
-    elif level == 2:
-        text = "{:.2f}".format(value)
-    elif level == 3:
-        text = "{:.3f}".format(value)
-    elif level == 4:
-        text = "{:.4f}".format(value)
-    else:
-        text = "{}".format(value)
-    return text
 
 
 def plotgrid(
@@ -659,3 +725,48 @@ def plotai(
     pname = os.path.join(spath, "{}{}".format(subject, suffix))
     plt.savefig(pname + ".png", dpi=400)
     plt.close()
+
+
+def set_frame_width(ax, lw):
+    """Set plot frame width."""
+    for axis in ["top", "bottom", "left", "right"]:
+        ax.spines[axis].set_linewidth(lw)
+
+
+def label_replace(label_in):
+    """Replace layer label strings with a newer version."""
+    label_out = copy.deepcopy(label_in)
+    if isinstance(label_out, str):
+        label_out = label_out.replace("L23_", "L2/3 ")
+        label_out = label_out.replace("L4_", "L4 ")
+        label_out = label_out.replace("L5_", "L5 ")
+        label_out = label_out.replace("L6_", "L6 ")
+    return label_out
+
+
+def get_rounded_str(value, level=0):
+    """Return a string for the given value and rounding level.
+    <0: in %
+    0: in integer
+    1~4: in decimal
+    others: default.
+    """
+    if level < 0:
+        text = (
+            "{:.1f}".format(value * 100)
+            if value >= 0.001
+            else "{:.2f}".format(value * 100)
+        )
+    elif level == 0:
+        text = "{:.0f}".format(value)
+    elif level == 1:
+        text = "{:.1f}".format(value)
+    elif level == 2:
+        text = "{:.2f}".format(value)
+    elif level == 3:
+        text = "{:.3f}".format(value)
+    elif level == 4:
+        text = "{:.4f}".format(value)
+    else:
+        text = "{}".format(value)
+    return text

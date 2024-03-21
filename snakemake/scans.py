@@ -5,8 +5,6 @@ import copy
 import numpy as np
 import pandas as pd
 import scipy
-import seaborn as sns
-import matplotlib.pyplot as plt
 
 import plots
 
@@ -206,84 +204,6 @@ class Scan:
             suffix=suffix_ai,
         )
 
-    def plotctypestim(
-        self,
-        xs,
-        frs,
-        target,
-        ctypes,
-        colors,
-        frs_max=None,
-        frs_min=None,
-        ylims=(None, None),
-        suffix="",
-        figsize=(1.25, 2),
-        normline=False,
-        plabel="",
-        llabel="",
-        legend=False,
-    ):
-        """Plot results of cell-type-specific stimulation."""
-        # Data: x is dimension 0
-        if len(frs) != len(xs) and len(frs[0]) == len(xs):
-            frs = frs.T
-        df = pd.DataFrame(data=frs, columns=ctypes, index=xs)
-        # Style
-        plt.figure(figsize=figsize)
-        # Set dashes for stimulated target
-        dashes = [(1, 0) for i in range(len(df.columns))]
-        if isinstance(target, int):
-            dashes[target] = (2, 2)
-        # Plot main lines and dots
-        ax = sns.lineplot(data=df, dashes=dashes, palette=colors, markers=False, lw=1)
-        sns.scatterplot(
-            data=df,
-            palette=colors,
-            s=8,
-            legend=False,
-            linewidth=0,
-            ax=ax,
-            markers=["o"] * len(df.columns),
-        )
-        if normline:
-            ax.hlines(
-                1,
-                ax.get_xlim()[0],
-                ax.get_xlim()[1],
-                colors=["k"],
-                linestyles="dotted",
-                linewidths=0.75,
-            )
-        # Plot filled areas
-        try:
-            for i, (fmax, fmin) in enumerate(zip(frs_max, frs_min)):
-                ax.fill_between(xs, fmax, fmin, color=colors[i], alpha=0.2, linewidth=0)
-        except:
-            print("plotctypestim(): fill_between() failed")
-        # Add legend
-        ax.set_xlabel(
-            "$r_\mathrm{stim}$" + f" on {ctypes[target]}\n(spikes/s)",
-            fontsize=6,
-            labelpad=0,
-        )
-        ax.set_ylabel("$r_\mathrm{norm}$", fontsize=6, labelpad=0)
-        ax.set_ylim(ylims)
-        if legend:
-            plt.legend(frameon=False, fontsize=5, loc="upper left")
-        else:
-            plt.legend().set_visible(False)
-        # Set tick label font size
-        ax.tick_params(axis="both", labelsize=6)
-        # Figure and layer labels
-        plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
-        plt.figtext(0.0, 0.6, llabel, ha="left", fontsize=7)
-        # Tweak axes positions
-        ax.set_position([0.44, 0.2, 0.5, 0.75])
-        pname = os.path.join(self.rdir, f"{suffix}")
-        # Save
-        plt.savefig(pname + ".png", dpi=300)
-        plt.close()
-
     def wrap_ctypestim(self, shaded="SEM"):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load data
@@ -370,7 +290,7 @@ class Scan:
                 if ctype_stim == 101:
                     legend = True
             # Make plot
-            self.plotctypestim(
+            plots.plotctypestim(
                 xlevels,
                 y_data_in,
                 target_in,
@@ -383,6 +303,7 @@ class Scan:
                 plabel=plot_label,
                 llabel=layer_label,
                 legend=legend,
+                spath=self.rdir
             )
         # Calculate percentage changes from baseline
         cols = []
@@ -498,68 +419,36 @@ class Scan:
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
-    def heatmap_rmse(self, result='pop', by='pop_idx', filter=None,
-        filteriskeep=False, dstr='fr_data_mu', cstr='fr_cri_mu', vmax=1.,
-        figsize=(20, 20)):
-        sns.set_context('poster')
-        # Prepare
-        varA, varB = self.svar_names[0], self.svar_names[1]
-        varC, varD = self.svar_names[2], self.svar_names[3]
-        df = self.results[result][[by, varA, varB, varC, varD, dstr, cstr]]
-        df_csv = df.groupby([varA, varB, varC, varD]).mean().reset_index()
-        # Filter
-        if isinstance(filter, list):
-            print('filter!!')
-            if filteriskeep:
-                df = df[df[by].isin(filter)]
-            else:
-                df = df[~df[by].isin(filter)]
-            print(df[:10])
+    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', n_dim=3, vmax=1.0, percentage=True):
+        # Prepare data
+        df = self.results['pop'][self.svar_names + ['pop_idx', data_name, criteria]]
+        # Filter by POI (population of interest)
+        if isinstance(poi, list):
+            df = df[df['pop_idx'].isin(poi)]
+            poi_str = f'poi=' + '-'.join(str(x) for x in poi)
         else:
             print('no filter!!')
-            print(df[:10])
+            poi_str = "poi=all"
+        # Handle dimension
+        #if n_dim == 3:
+            #df = df.groupby(self.svar_names[:3] + ['pop_idx']).mean().reset_index()
         # Calculate RMSE
-        df['RMSE'] = ((df[dstr] - df[cstr])/df[cstr]).pow(2)
-        df = df.groupby([varA, varB, varC, varD]).mean().pow(1/2).reset_index()
-        df_csv['RMSE'] = df['RMSE']
-        print(df[:100])
-        print(df_csv[:100])
-        # Plot
-        fig, axs = plt.subplots(
-            len(set(df[varA])), len(set(df[varB])), sharex=True, sharey=True,
-            figsize=figsize)
-        for i, A in enumerate(sorted(set(df[varA]))):
-            for j, B in enumerate(sorted(set(df[varB]))):
-                df_tmp = df[(df[varA]==A)&(df[varB]==B)]
-                df_tmp = df_tmp.pivot(
-                    index=varC, columns=varD, values='RMSE')
-                sns.heatmap(
-                    df_tmp, vmin=0., vmax=vmax, cmap='RdBu_r', ax=axs[i, j],
-                    annot=True, fmt='.2f')
-                axs[i, j].set_title('{}={}\n{}={}'.format(varA, A, varB, B))
-        plt.tight_layout()
-        # Suffix for filter
-        if isinstance(filter, list):
-            tag = 'keep' if filteriskeep else 'exclude'
-            fstr = '_{}='.format(tag) + '-'.join(str(x) for x in filter)
+        print(df.iloc[:20, :])
+        if percentage:
+            df['MSE'] = ((df[data_name] - df[criteria])/df[criteria]).pow(2)
         else:
-            fstr = ''
-        pname = os.path.join(self.rdir, 'RMSE-by-{}_{}{}'.format(
-            by, dstr.replace('_', ''), fstr))
-        plt.savefig(pname + '.png')
-        plt.close()
-        df_csv.to_csv(
-            os.path.join(self.rdir, 'RMSE-by-{}_{}{}.csv'.format(
-                by, dstr.replace('_', ''), fstr)), index=False)
-
-    def plot_th_heatmap(self, df_in, index_name, column_name, value_name, folder_name, file_name, suffix):
-        # plot heatmap for given variable
-        matrix = df_in.pivot_table(index=index_name, columns=column_name, values=value_name)
-        sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
-        pname = os.path.join(self.rdir, folder_name, f"{file_name + suffix}")
-        os.system(f"mkdir -p {os.path.join(self.rdir, folder_name)}")
-        plt.savefig(pname + ".png", dpi=300)
-        plt.close()
+            df['MSE'] = (df[data_name] - df[criteria]).pow(2)
+        print(df.iloc[:20, :])
+        df = df.groupby(self.svar_names).mean().reset_index()
+        print(df.iloc[:20, :])
+        df["RMSE"] = df["MSE"].pow(1/2)
+        print(df.iloc[:20, :])
+        if n_dim == 3:
+            df = df.groupby(self.svar_names[:3]).mean().reset_index()
+        print(df.iloc[:20, :])
+        file_name = f"RMSE_percentage={percentage}_data={data_name}_{poi_str}"
+        plots.plot_rbg_heatmap(df, self.svar_names, file_name, self.rdir, vmax)
+        df[self.svar_names + ["RMSE"]].to_csv(os.path.join(self.rdir, file_name) + ".csv", index=False)
 
     def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=True):
         # get RMSE of given columns
@@ -626,11 +515,14 @@ class Scan:
         for levels, group in df_peak_rmse_fr.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_fr", "RMSE_fr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
+            plots.plot_th_heatmap(
+                df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_fr",
+                "RMSE_fr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
         for levels, group in df_peak_rmse_t.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            self.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_t", "RMSE_t_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix)
+            plots.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_t",
+            "RMSE_t_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -657,10 +549,8 @@ def main():
     scan.wrap_ai()
 
     # RMSE heatmap
-    if "rbg_pv" in svar_names:
-        scan.heatmap_rmse(filter=[0, 1, 2, 3, 4, 5, 6], filteriskeep=True)
-    if "pv_factor" in svar_names:
-        scan.heatmap_rmse(filter=[7, 8, 9, 10, 11, 12], filteriskeep=True)
+    scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
+    scan.heatmap_rmse(poi=[7, 8, 9, 10, 11, 12])
 
     # Cell-type-specific stimulation
     scan.wrap_ctypestim(shaded="SEM")
