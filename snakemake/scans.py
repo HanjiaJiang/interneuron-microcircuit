@@ -144,7 +144,6 @@ class Scan:
             ckey="fr_cri_mu",
             cekey="fr_cri_se",
             spath=self.rdir,
-            ftag="", #ftag_fr,
             suffix=suffix_fr,
         )
         # extra analysis
@@ -161,7 +160,6 @@ class Scan:
                 ckey="fr_cri_mu",
                 cekey="fr_cri_se",
                 spath=self.rdir,
-                ftag="", #ftag_fr,
                 suffix=f"_{','.join([str(x) for x in levels])}",
             )#
 

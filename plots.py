@@ -28,13 +28,17 @@ from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
 import seaborn as sns
 
+EPS_ON = True
+
 def plot_th_heatmap(df_in, index_name, column_name, value_name, folder_name, file_name, suffix, spath):
     # plot heatmap for given variable
     matrix = df_in.pivot_table(index=index_name, columns=column_name, values=value_name)
     sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
     pname = os.path.join(spath, folder_name, f"{file_name + suffix}")
     os.system(f"mkdir -p {os.path.join(spath, folder_name)}")
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
@@ -58,6 +62,8 @@ def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
         ax.set_title(f'{var_names[0]}={levels[0]}\n{var_names[1]}={levels[1]}')
     plt.tight_layout()
     plt.savefig(os.path.join(spath, file_name) + '.png')
+    if EPS_ON:
+        plt.savefig(os.path.join(spath, file_name) + '.eps')
     plt.close()
 
 def plotctypestim(
@@ -135,7 +141,9 @@ def plotctypestim(
     ax.set_position([0.44, 0.2, 0.5, 0.75])
     pname = os.path.join(spath, f"{suffix}")
     # Save
-    plt.savefig(pname + ".png", dpi=300)
+    plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -186,6 +194,8 @@ def plotthlatency(
     pname = os.path.join(spath, "th-latency" + suffix)
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
     plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -270,6 +280,8 @@ def plotpsthlayer(
     plt.tight_layout()
     pname = os.path.join(spath, "psth{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -315,6 +327,8 @@ def plotpsthgrand(
     plt.tight_layout()
     pname = os.path.join(spath, "psth_grand{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -498,6 +512,41 @@ def plotgrid(
         plt.tight_layout(pad=0.2)
     plt.figtext(0.0, 0.95, plabel, ha="left", va="top")
     plt.savefig(pname + ".png", dpi=dpi)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=dpi)
+    plt.close()
+
+
+def plotraster(data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", spath="", s=5):
+    """Create raster plot."""
+    gids_ = abs(np.asarray(gids) - gids[-1][-1]) + 1
+    label_pos = [
+        (gids_[0, 0] + gids_[3, 1]) / 2,
+        (gids_[4, 0] + gids_[6, 1]) / 2,
+        (gids_[7, 0] + gids_[9, 1]) / 2,
+        (gids_[10, 0] + gids_[12, 1]) / 2,
+    ]
+    fig, ax = plt.subplots(figsize=figsize)
+    for i, tmp in enumerate(data):
+        if len(tmp) > 0:
+            times = tmp[:, 1]
+            pos = np.abs(tmp[:, 0] - gids[-1, -1]) + 1
+            plt.scatter(times, pos, marker=".", color=colors[i], s=s, lw=0)
+    ax.set_xlabel("Time (ms)", fontsize="xx-small")
+    set_legend(
+        ["Exc", "PV", "SOM", "VIP"], colors[:4], fontsize=5, ncol=4, y=1.2, s=4
+    )
+    # set top and right frames invisible
+    set_frame_invisible(ax)
+    # tag
+    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
+    plt.xticks(fontsize="xx-small")
+    plt.yticks(label_pos, ylabels, rotation=10, fontsize="xx-small")
+    plt.tight_layout(pad=0.5)
+    pname = os.path.join(spath, f"plotraster{suffix}")
+    plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -513,7 +562,6 @@ def plotfr(
     suffix="",
     xlims=None,
     ylims=None,
-    ftag="",
     ytick_interval=10.0
 ):
     """Plot population firing rates of cortical neurons (mean)."""
@@ -577,11 +625,11 @@ def plotfr(
     plt.ylabel("spikes/s", fontsize="x-small")
     plt.xlim(xlims)
     plt.ylim(ylims)
-    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr" + suffix)
     plt.savefig(pname + ".png", dpi=400)
-    plt.savefig(pname + ".eps", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 def plot_fr_median(
@@ -592,7 +640,6 @@ def plot_fr_median(
     suffix="",
     xlims=None,
     ylims=None,
-    ftag="",
     bw=0.12,
     lw=0.5,
     ytick_interval=20.0
@@ -668,12 +715,12 @@ def plot_fr_median(
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
     plt.ylabel("spikes/s", fontsize="x-small")
-    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.title("Population firing rate", fontsize="x-small", pad=10)
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr_median{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
-    plt.savefig(pname + ".eps", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 def plotai(
@@ -683,7 +730,6 @@ def plotai(
     title="",
     criteria=None,
     figsize=(1.5, 1.5),
-    ftag="",
     spath="",
     suffix="",
     xlabels=None,
@@ -709,8 +755,6 @@ def plotai(
             ax.text(x=ax.get_xlim()[1], y=cri, s=text, va="center", fontsize=5)
     except:
         print("plotai(): No criteria data.")
-    # Figure tag
-    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     # Settings and save
     if subject == "corr":
         title = "Pairwise spike\ncount correlation"
@@ -724,6 +768,8 @@ def plotai(
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "{}{}".format(subject, suffix))
     plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 
@@ -770,3 +816,23 @@ def get_rounded_str(value, level=0):
     else:
         text = "{}".format(value)
     return text
+
+
+def set_legend(labels, colors, marker=None, fontsize=30, ncol=2, y=1.2, s=200):
+    for i in range(4):
+        plt.scatter([], [], marker=marker, s=s, label=labels[i], color=colors[i])
+    plt.legend(
+        loc="upper center",
+        ncol=ncol,
+        bbox_to_anchor=(0.5, y),
+        fontsize=fontsize,
+        frameon=False,
+    )
+
+
+def set_frame_invisible(ax_in, all=False):
+    ax_in.spines["right"].set_visible(False)
+    ax_in.spines["top"].set_visible(False)
+    if all:
+        ax_in.spines["left"].set_visible(False)
+        ax_in.spines["bottom"].set_visible(False)

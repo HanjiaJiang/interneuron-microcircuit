@@ -24,6 +24,8 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper as helper_functions
 
+RUN_SIM = True
+
 USE_STP = False  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
@@ -37,7 +39,7 @@ if __name__ == "__main__":
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
-        Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3200},
+        Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
         Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
         # tweak_deep=True,
@@ -58,7 +60,8 @@ if __name__ == "__main__":
     network.build()
     postbuild = time.time()
     # Run simulation
-    network.simulate()
+    if RUN_SIM:
+        network.simulate()
     postsim = time.time()
     # Save real time factor
     spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
@@ -68,7 +71,7 @@ if __name__ == "__main__":
 
     # Do data analysis
     save_data = True if helper.on_pc or not os.path.exists("instance") else False
-    analysis = Analysis(network, save_data=save_data)
+    analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM)
     analysis.run(network.rs_window)
 
     # Clean spike recording data after analysis is done

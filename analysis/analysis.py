@@ -5,9 +5,7 @@ import pickle
 
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
-from .tools import *
 from .ai import AI
 from .thalamus import Thalamus
 from .ctypestim import CtypeStim
@@ -262,13 +260,12 @@ class Analysis:
         self.rdict["results_pop"] = df_pop
         if plot:
             df_tmp = self.rdict["results_pop"]
-            ftag = "B2" if self.has_stp else "A2"
             suffix = "_stp" if self.has_stp else "_static"
             plots.plotfr(
-                df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
+                df_tmp, df_tmp["colors"], spath=self.path, suffix=suffix
             )
             plots.plot_fr_median(
-                df_tmp, df_tmp["colors"], spath=self.path, ftag=ftag, suffix=suffix
+                df_tmp, df_tmp["colors"], spath=self.path, suffix=suffix
             )
 
     def calc_estimate_inputs(self):
@@ -294,51 +291,19 @@ class Analysis:
 
     def wrap_raster(self, bounds):
         """Wrap function for raster plot."""
-        ftag = "A1" if len(self.net_dict["stp_dict"]) == 0 else "B1"
-        self.plotraster(
+        suffix = "_" + str(int(bounds[0])) + "," + str(int(bounds[1]))
+        if self.has_stp:
+            suffix += "_stp"
+        else:
+            suffix += "_static"
+        plots.plotraster(
             self.get_data(bounds[0], bounds[1]),
             self.pdict["gids"],
             self.rdict["results_lyr"].layer.values,
             self.pdict["colors"],
-            ftag="", #ftag,
-            suffix="_" + str(int(bounds[0])) + "," + str(int(bounds[1])),
+            suffix=suffix,
+            spath=self.sim_dict["data_path"]
         )
-
-    def plotraster(
-        self, data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", s=5
-    ):
-        """Create raster plot."""
-        gids_ = abs(np.asarray(gids) - gids[-1][-1]) + 1
-        label_pos = [
-            (gids_[0, 0] + gids_[3, 1]) / 2,
-            (gids_[4, 0] + gids_[6, 1]) / 2,
-            (gids_[7, 0] + gids_[9, 1]) / 2,
-            (gids_[10, 0] + gids_[12, 1]) / 2,
-        ]
-        fig, ax = plt.subplots(figsize=figsize)
-        for i, tmp in enumerate(data):
-            if len(tmp) > 0:
-                times = tmp[:, 1]
-                pos = np.abs(tmp[:, 0] - gids[-1, -1]) + 1
-                plt.scatter(times, pos, marker=".", color=colors[i], s=s, lw=0)
-        ax.set_xlabel("Time (ms)", fontsize="xx-small")
-        set_legend(
-            ["Exc", "PV", "SOM", "VIP"], colors[:4], fontsize=5, ncol=4, y=1.2, s=4
-        )
-        # set top and right frames invisible
-        set_frame_invisible(ax)
-        # tag
-        plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
-        plt.xticks(fontsize="xx-small")
-        plt.yticks(label_pos, ylabels, rotation=10, fontsize="xx-small")
-        plt.tight_layout(pad=0.5)
-        pname = os.path.join(self.path, "{}{}".format("plotraster", suffix))
-        if self.has_stp:
-            pname += "_stp"
-        else:
-            pname += "_static"
-        plt.savefig(pname + ".png", dpi=300)
-        plt.close()
 
     def save_results(self):
         """Save results to .csv files."""

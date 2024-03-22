@@ -6,9 +6,6 @@ import numpy as np
 import pandas as pd
 from scipy import stats, interpolate, signal, fftpack
 
-import matplotlib
-import matplotlib.pyplot as plt
-
 from .tools import *
 import plots
 

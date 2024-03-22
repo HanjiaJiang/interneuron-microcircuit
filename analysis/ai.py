@@ -195,7 +195,6 @@ class AI:
 
         # Plot
         if plot:
-            ftag = "B3" if self.main.has_stp else "A3"
             suffix = "_stp" if self.main.has_stp else "_static"
             plots.plotai(
                 corr_mu,
@@ -203,16 +202,13 @@ class AI:
                 "corr",
                 criteria=cri_corr,
                 spath=self.main.path,
-                ftag=ftag,
                 suffix=suffix,
             )
-            ftag = "B4" if self.main.has_stp else "A4"
             plots.plotai(
                 cv_mu,
                 cv_se,
                 "cvisi",
                 criteria=cri_cvisi,
                 spath=self.main.path,
-                ftag=ftag,
                 suffix=suffix,
             )
