@@ -28,7 +28,7 @@ from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
 import seaborn as sns
 
-EPS_ON = False
+EPS_ON = True
 
 def plot_th_heatmap(df_in, index_name, column_name, value_name, folder_name, file_name, suffix, spath):
     # plot heatmap for given variable

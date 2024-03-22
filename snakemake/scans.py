@@ -134,7 +134,6 @@ class Scan:
         df["fr_data_se"] = (df_.groupby(["layer", "subtype"]).sem().reset_index()["fr"])
         df["fr_data_sd"] = (df_.groupby(["layer", "subtype"]).std().reset_index()["fr"])
         df.to_csv(os.path.join(self.rdir, "wrap_fr_mean.csv"), index=False)
-        # ftag_fr = "A2" if self.stp == 0 else "B2"
         suffix_fr = "_static" if self.stp == 0 else "_stp"
         plots.plotfr(
             df,
@@ -181,24 +180,20 @@ class Scan:
         ]
         # Plot
         suffix_ai = "_static" if self.stp == 0 else "_stp"
-        # ftag_corr = "A4" if self.stp == 0 else "B4"
         plots.plotai(
             df_mean["corr_data_mu"],
             df_std["corr_data_mu"],
             "corr",
             criteria=corr_criteria,
             spath=self.rdir,
-            ftag="", #ftag_corr,
             suffix=suffix_ai,
         )
-        # ftag_cvisi = "A5" if self.stp == 0 else "B5"
         plots.plotai(
             df_mean["cv_data_mu"],
             df_std["cv_data_mu"],
             "cvisi",
             criteria=cvisi_criteria,
             spath=self.rdir,
-            ftag="", #ftag_cvisi,
             suffix=suffix_ai,
         )
 
@@ -336,7 +331,13 @@ class Scan:
         lyrs = self.populations["layer_idx"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
         tfg = pd.read_csv("biology/biology_psth-grand.csv")
-        # Plot
+        # Plot lumped
+        df_lumped = keep_df_numbers(df, ["time"])
+        df_lumped = df_lumped.groupby(["time"]).mean().reset_index()
+        suffix = "_static" if self.stp == 0 else "_stp"
+        plots.plotpsthlayer(xs, df_lumped[cols].values.T, cols, lyrs, colors, suffix=suffix, cri_df=tfl, spath=self.rdir)
+        plots.plotpsthgrand(xs, df_lumped[cols_ctype].values.T, colors[:4], cols_ctype, suffix=suffix, cri_df=tfg, spath=self.rdir)
+        # Plot with groupby
         groupby = [self.svar_names[x] for x in groupby]
         save_path_layer = os.path.join(self.rdir, "PSTH_layer")
         save_path_grand = os.path.join(self.rdir, "PSTH_grand")
@@ -352,30 +353,9 @@ class Scan:
             for level in levels:
                 suffix += str(level) + '-'
             suffix = suffix[:-1]
-            # plabel_layer = "A3" if self.stp == 0 else "B3"
-            plots.plotpsthlayer(
-                xs,
-                ys,
-                cols,
-                lyrs,
-                colors,
-                suffix=suffix,
-                cri_df=tfl,
-                spath=save_path_layer,
-                # plabel=plabel_layer,
-            )
+            plots.plotpsthlayer(xs, ys, cols, lyrs, colors, suffix=suffix, cri_df=tfl, spath=save_path_layer)
             ys_ctype = df_tmp[cols_ctype].values.T
-            # plabel_grand = "A2" if self.stp == 0 else "B2"
-            plots.plotpsthgrand(
-                xs,
-                ys_ctype,
-                colors[:4],
-                cols_ctype,
-                suffix=suffix,
-                spath=save_path_grand,
-                # plabel=plabel_grand,
-                cri_df=tfg,
-            )
+            plots.plotpsthgrand(xs, ys_ctype, colors[:4], cols_ctype, suffix=suffix, spath=save_path_grand, cri_df=tfg)
 
     def wrap_latency(self, groupby=[0, 1, 2]):
         """Wrap function for the latency result of thalamic stimulation."""
@@ -427,9 +407,6 @@ class Scan:
         else:
             print('no filter!!')
             poi_str = "poi=all"
-        # Handle dimension
-        #if n_dim == 3:
-            #df = df.groupby(self.svar_names[:3] + ['pop_idx']).mean().reset_index()
         # Calculate RMSE
         print(df.iloc[:20, :])
         if percentage:
@@ -560,6 +537,11 @@ def main():
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()
 
+    #
+    try:
+        os.system("rsync -a result/*.png result/*.eps makefig")
+    except:
+        pass
 
 if __name__ == "__main__":
     main()
