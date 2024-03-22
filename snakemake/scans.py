@@ -293,7 +293,6 @@ class Scan:
                 frs_min=y_mins,
                 suffix=suffix,
                 normline=normline,
-                plabel=plot_label,
                 llabel=layer_label,
                 legend=legend,
                 spath=self.rdir
@@ -380,7 +379,6 @@ class Scan:
             for level in levels:
                 suffix += str(level) + '-'
             suffix = suffix[:-1]
-            plabel = "A" if self.stp == 0 else "B"
             plots.plotthlatency(
                 xs,
                 ys,
@@ -389,7 +387,6 @@ class Scan:
                 spath=save_path,
                 suffix=suffix,
                 ylims=(0.0, 0.2),
-                plabel=plabel,
             )
         # Calculate peak gaps
         df = pd.read_csv("results_pop.csv")
