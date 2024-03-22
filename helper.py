@@ -250,6 +250,7 @@ class Helper:
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
         self.set_Ks(self.Ks_static)
         if self.use_stp:
+            self.set_Ks(self.Ks_stp) # testing
             self.set_stp()
         if self.thalamus:
             self.set_thalamus()
