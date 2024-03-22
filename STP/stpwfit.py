@@ -27,7 +27,7 @@ class NumpyEncoder(json.JSONEncoder):
 class STPwfit:
     """The class for STP weight scaling."""
 
-    def __init__(self, network, analysis, test_time_length=5000.0):
+    def __init__(self, network, analysis, test_time_length=5000.0, save_log=False):
         # Skip if already done
         data_path = os.path.join(network.sim_dict["data_path"], "static")
         w_mod_stp_fn = os.path.join(data_path, "w_mod_stp.csv")
@@ -41,6 +41,7 @@ class STPwfit:
 
         # Prepare
         self.log = ""
+        self.save_log = save_log
         self.test_time_length = test_time_length
         self.itr_dict = {"itr_limit": 1000, "step": 10.0, "dev_cri": 0.1}
         self.network = copy.deepcopy(network)
@@ -108,10 +109,11 @@ class STPwfit:
         )
 
         # Log
-        log_path = os.path.join(self.network.sim_dict["data_path"], "STPwfit.log")
-        with open(log_path, "w") as f:
-            f.write(self.log)
-            f.close()
+        if self.save_log:
+            log_path = os.path.join(self.network.sim_dict["data_path"], "STPwfit.log")
+            with open(log_path, "w") as f:
+                f.write(self.log)
+                f.close()
 
     # Get all ISIs from firing data
     def get_all_isi(self, start=5000.0, stop=15000.0):

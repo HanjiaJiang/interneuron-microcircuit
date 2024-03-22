@@ -42,7 +42,8 @@ class Analysis:
     def run(self, window):
         """Run analyses for the model."""
         (start, stop) = window
-        self.wrap_raster((start, start + 200.0))
+        if self.save_data:
+            self.wrap_raster((start, start + 200.0))
         self.calc_frs(start, stop)
         self.calc_pop(plot=True)
         self.calc_estimate_inputs()
