@@ -215,7 +215,6 @@ class Scan:
         for levels, group in df.groupby(["ctype_stim"]):
             # get group data (numbers only)
             df_target = keep_df_numbers(group, [])
-            #df_target = keep_df_numbers(group, ["pop_idx"])
             # X values: stimulation levels
             xlevels = group[col_lvl].iloc[0].values
             # Y values: average firing rates in response to stimulation
@@ -226,53 +225,46 @@ class Scan:
             target = int(group["ctypestim-target"].iloc[0])
             # Do statistical tests
             stim = int(levels[0])
-            for levels_b, group_b in df_target.groupby(["pop_idx"]):
+            sig_data = np.zeros(y_data_in.shape)
+            for a, (levels_b, group_b) in enumerate(df_target.groupby(["pop_idx"])):
                 pop = levels_b[0]
-                for i, col in enumerate(col_fr[1:]):
+                for i, col in enumerate(col_fr):
                     values = group_b[col].values
-                    t, p = scipy.stats.ttest_1samp(values, 1.0)
-                    t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
-                    t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
+                    if i==0:
+                        p, p_greater, p_less = 10.0, 10.0, 10.0
+                    else:
+                        t, p = scipy.stats.ttest_1samp(values, 1.0)
+                        t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
+                        t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
                     dict_tmp = dict(stimulated=[stim], observed=[pop], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
                     df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
-            # Settings and labeling
-            legend = True if target == 0 else False
-            plot_label, layer_label = "", ""
-            normline = False
+                    sig_data[a, i] = p
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
             else:
                 poi = [4, 5, 6]
+            # Data to be plotted
             y_data_in = y_data_in[poi]
             target_in = poi.index(target)
-            # Determine shaded area
+            # Determine error data
             if shaded == "SD":
                 # Standard deviation (shaded area)
                 stds = df_target.groupby(["pop_idx"]).std().reset_index()[col_fr].values
-                stds = stds[poi]
-                y_maxs = y_data_in + stds
-                y_mins = y_data_in - stds
+                err_data = stds[poi]
             elif shaded == "SEM":
                 # Standard error (shaded area)
                 sems = df_target.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
-                sems = sems[poi]
-                y_maxs = y_data_in + sems
-                y_mins = y_data_in - sems
+                err_data = sems[poi]
             else:
-                # Max and min (shaded area)
-                maxs = df_target.groupby(["pop_idx"]).max().reset_index()[col_fr].values
-                mins = df_target.groupby(["pop_idx"]).min().reset_index()[col_fr].values
-                y_maxs = maxs[poi]
-                y_mins = mins[poi]
+                err_data = None
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
             # Tweak labeling
-            if target == 0:
-                plot_label = "A" if self.stp == 0 else "B"
+            if target < 4:
                 layer_label = "L2/3"
-            elif target == 4:
+            else:
                 layer_label = "L4"
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = f"ctype_stim_{target}" + stp_str
@@ -280,8 +272,8 @@ class Scan:
             if ctype_stim == 101 or ctype_stim == 102:
                 normline = True
                 suffix += f"_adjust={ctype_stim-101}"
-                if ctype_stim == 101:
-                    legend = True
+            else:
+                normline = False
             # Make plot
             plots.plotctypestim(
                 xlevels,
@@ -289,12 +281,11 @@ class Scan:
                 target_in,
                 ctypes,
                 colors,
-                frs_max=y_maxs,
-                frs_min=y_mins,
+                err_data=err_data,
+                sig_data=sig_data[poi],
                 suffix=suffix,
                 normline=normline,
                 llabel=layer_label,
-                legend=legend,
                 spath=self.rdir
             )
         # Calculate percentage changes from baseline
@@ -529,10 +520,11 @@ def main():
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
-    scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    scan.wrap_th_heatmap(poi=[0, 1, 2, 3, 4, 5, 6])
+    # scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     scan.wrap_psth(groupby=[0, 1, 2])
-    scan.load(inputs, "results_tha-lat.csv")
-    scan.wrap_latency()
+    # scan.load(inputs, "results_tha-lat.csv")
+    # scan.wrap_latency()
 
     #
     try:

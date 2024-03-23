@@ -24,6 +24,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.colors as mplcolors
 import matplotlib.patches as patches
+import matplotlib.ticker as ticker
 from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
 import seaborn as sns
@@ -72,75 +73,64 @@ def plotctypestim(
     target,
     ctypes,
     colors,
-    frs_max=None,
-    frs_min=None,
-    ylims=(None, None),
+    err_data=None,
+    err_type="bar",
+    sig_data=None,
+    ylims=(-0.1, 2.1),
     suffix="",
-    figsize=(1.25, 2),
+    figsize=(1.5, 3),
     normline=False,
-    plabel="",
     llabel="",
-    legend=False,
+    legend=True,
     spath="",
 ):
     """Plot results of cell-type-specific stimulation."""
-    # Data: x is dimension 0
-    if len(frs) != len(xs) and len(frs[0]) == len(xs):
-        frs = frs.T
-    df = pd.DataFrame(data=frs, columns=ctypes, index=xs)
+    # Population labels
+    pop_labels = [f"{llabel} {x} \n(stimulated)" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
     # Style
-    plt.figure(figsize=figsize)
+    fig = plt.figure(figsize=figsize)
+    ax = fig.gca()
     # Set dashes for stimulated target
-    dashes = [(1, 0) for i in range(len(df.columns))]
-    if isinstance(target, int):
-        dashes[target] = (2, 2)
-    # Plot main lines and dots
-    ax = sns.lineplot(data=df, dashes=dashes, palette=colors, markers=False, lw=1)
-    sns.scatterplot(
-        data=df,
-        palette=colors,
-        s=8,
-        legend=False,
-        linewidth=0,
-        ax=ax,
-        markers=["o"] * len(df.columns),
-    )
+    dashes = [(1, 0) for i in range(len(frs))]
+    dashes[target] = (2, 2)
+    # Plot main lines
+    for i in range(len(frs)):
+        linestyle = "--" if i == target else "-"
+        if err_type == "shade":
+            if isinstance(err_data, np.ndarray):
+                ax.fill_between(xs, frs[i]+err_data[i], frs[i]-err_data[i], color=colors[i], alpha=0.2, linewidth=0)
+            ax.plot(xs, frs[i], color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i], marker="o", markersize=2, label=pop_labels[i])
+        else:
+            yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
+            ax.errorbar(
+                xs, frs[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
+                elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
+    # Plot normline
     if normline:
-        ax.hlines(
-            1,
-            ax.get_xlim()[0],
-            ax.get_xlim()[1],
-            colors=["k"],
-            linestyles="dotted",
-            linewidths=0.75,
-        )
-    # Plot filled areas
-    try:
-        for i, (fmax, fmin) in enumerate(zip(frs_max, frs_min)):
-            ax.fill_between(xs, fmax, fmin, color=colors[i], alpha=0.2, linewidth=0)
-    except:
-        print("plotctypestim(): fill_between() failed")
-    # Add legend
-    ax.set_xlabel(
-        "$r_\mathrm{stim}$" + f" on {ctypes[target]}\n(spikes/s)",
-        fontsize=6,
-        labelpad=0,
-    )
-    ax.set_ylabel("$r_\mathrm{norm}$", fontsize=6, labelpad=0)
-    ax.set_ylim(ylims)
+        ax.hlines(1, ax.get_xlim()[0], ax.get_xlim()[1], colors=["k"], linestyles="dotted", linewidths=0.75)
+    # Mark significance
+    tmp_data = frs+err_data
+    if isinstance(sig_data, np.ndarray) and isinstance(err_data, np.ndarray):
+        for i in range(len(sig_data)):
+            for j in range(len(sig_data[0])):
+                if sig_data[i, j] <= 0.05:
+                    ax.text(xs[j], tmp_data[i, j], "*", va="bottom", ha="center", fontsize="xx-small", color=colors[i], fontweight="bold", clip_on=True)
+    # Legend
     if legend:
-        plt.legend(frameon=False, fontsize=5, loc="upper left")
+        plt.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
     else:
         plt.legend().set_visible(False)
-    # Set tick label font size
-    ax.tick_params(axis="both", labelsize=6)
-    # Figure and layer labels
-    plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
-    plt.figtext(0.0, 0.6, llabel, ha="left", fontsize=7)
-    # Tweak axes positions
-    ax.set_position([0.44, 0.2, 0.5, 0.75])
-    pname = os.path.join(spath, f"{suffix}")
+    # Tweak axes
+    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="medium", labelpad=2)
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="medium", labelpad=2)
+    ax.set_ylim(ylims)
+    ax.tick_params(axis="both", labelsize="x-small")
+    set_frame_invisible(ax)
+    ax.set_position([0.28, 0.15, 0.62, 0.6])
+    ax.yaxis.set_major_locator(ticker.MultipleLocator(0.5))
+    ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
     # Save
+    pname = os.path.join(spath, f"{suffix}")
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
         plt.savefig(pname + ".eps", dpi=400)
