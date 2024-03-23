@@ -37,6 +37,8 @@ class Scan:
         # Copy a simulation for reference
         if not self.on_pc:
             os.system(f"cp -pr {self.scan_dirs[0]} result")
+        # Copy a raster plot
+        os.system(f"cp {self.rdir}/{os.path.basename(self.scan_dirs[0])}/plotraster* {self.rdir}")
 
     def load_timer(self):
         """Load timer data and print statistics."""
@@ -149,7 +151,9 @@ class Scan:
         groupby = [self.svar_names[i] for i in analysis_groupby]
         df_analysis = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
         df_analysis.to_csv(os.path.join(self.rdir, "wrap_fr_mean_analysis.csv"), index=False)
-        #
+        # save individual group plots
+        spath_fr = os.path.join(self.rdir, 'wrap_fr_mean')
+        os.system(f"mkdir -p {spath_fr}")
         for levels, group in df_.groupby(groupby):
             plots.plotfr(
                 group.groupby(["layer", "subtype"]).mean().reset_index(),
@@ -158,9 +162,9 @@ class Scan:
                 dekey="fr_cri_se",
                 ckey="fr_cri_mu",
                 cekey="fr_cri_se",
-                spath=self.rdir,
+                spath=spath_fr,
                 suffix=f"_{','.join([str(x) for x in levels])}",
-            )#
+            )
 
     def wrap_ai(self):
         """Wrap function for AI state calculation and plotting."""

@@ -303,7 +303,8 @@ class Analysis:
             self.rdict["results_lyr"].layer.values,
             self.pdict["colors"],
             suffix=suffix,
-            spath=self.sim_dict["data_path"]
+            spath=self.sim_dict["data_path"],
+            pad=0.2
         )
 
     def save_results(self):

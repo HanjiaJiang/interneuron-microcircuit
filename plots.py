@@ -507,7 +507,7 @@ def plotgrid(
     plt.close()
 
 
-def plotraster(data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", spath="", s=5):
+def plotraster(data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix="", spath="", s=5, pad=0.5):
     """Create raster plot."""
     gids_ = abs(np.asarray(gids) - gids[-1][-1]) + 1
     label_pos = [
@@ -532,7 +532,7 @@ def plotraster(data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix=""
     plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.xticks(fontsize="xx-small")
     plt.yticks(label_pos, ylabels, rotation=10, fontsize="xx-small")
-    plt.tight_layout(pad=0.5)
+    plt.tight_layout(pad=pad)
     pname = os.path.join(spath, f"plotraster{suffix}")
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
