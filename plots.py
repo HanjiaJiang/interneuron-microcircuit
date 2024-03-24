@@ -121,12 +121,13 @@ def plotctypestim(
     else:
         plt.legend().set_visible(False)
     # Tweak axes
-    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="medium", labelpad=2)
-    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="medium", labelpad=2)
+    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="small", labelpad=2)
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="small", labelpad=2)
     ax.set_ylim(ylims)
-    ax.tick_params(axis="both", labelsize="x-small")
+    ax.tick_params(axis="both", labelsize="small")
     set_frame_invisible(ax)
-    ax.set_position([0.28, 0.15, 0.62, 0.6])
+    ax.set_position([0.3, 0.15, 0.6, 0.6])
+    ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
     ax.yaxis.set_major_locator(ticker.MultipleLocator(0.5))
     ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
     # Save
@@ -689,7 +690,7 @@ def plot_fr_median(
     height = ylims[1]-ylims[0]
     ax.add_patch(patches.Rectangle((xlims[0], ylims[0]), 4.0, height, color="lightgray", zorder=0))
     ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, height, color="lightgray", zorder=0))
-    padding = 1
+    padding = 2
     plt.text(1.5, ylims[1]+padding, "L2/3", ha="center", fontsize="xx-small")
     plt.text(5.0, ylims[1]+padding, "L4", ha="center", fontsize="xx-small")
     plt.text(8.0, ylims[1]+padding, "L5", ha="center", fontsize="xx-small")
@@ -705,7 +706,7 @@ def plot_fr_median(
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
     plt.ylabel("spikes/s", fontsize="x-small")
-    plt.title("Population firing rate", fontsize="x-small", pad=10)
+    plt.title("Neuronal firing rate", fontsize="x-small", pad=10)
     plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr_median{}".format(suffix))
     plt.savefig(pname + ".png", dpi=400)
@@ -719,20 +720,22 @@ def plotai(
     subject,
     title="",
     criteria=None,
-    figsize=(1.5, 1.5),
+    figsize=(1.25, 1.5),
     spath="",
     suffix="",
     xlabels=None,
     lw=0.6,
+    bw=0.5,
+    capsize=1.0
 ):
     """Plot asynchronous irregular activity measures (pairwise correlation or CV ISI) of cortical layers."""
     xlabels = ["L2/3", "L4", "L5", "L6"] if xlabels is None else xlabels
     fig, ax = plt.subplots(1, figsize=figsize)
     # AI data
     xs = list(range(len(ys)))
-    plt.bar(xs, ys, width=0.5, color="k", edgecolor="none")
+    plt.bar(xs, ys, width=bw, color="k", edgecolor="none")
     plt.errorbar(
-        xs, ys, errs, color="k", lw=lw, mew=lw, capsize=1.5, marker="", fmt="none"
+        xs, ys, errs, color="k", lw=lw, mew=lw, capsize=capsize, marker="", fmt="none"
     )
     plt.xticks(ticks=xs, labels=xlabels, fontsize="xx-small")
     plt.yticks(fontsize="xx-small")
@@ -749,13 +752,19 @@ def plotai(
     if subject == "corr":
         title = "Pairwise spike\ncount correlation"
         ax.set_ylim((0.0, 0.015))
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.005))
+        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.3f'))
     elif subject == "cvisi":
         title = "CV ISI"
         ax.set_ylim((0.5, 1.25))
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.25))
+        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.2f'))
     ax.set_title(title, fontsize="x-small")
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
-    plt.tight_layout(pad=0.8)
+    plt.setp(ax.get_xticklabels(), rotation=30, ha="center", rotation_mode="anchor")
+    # plt.setp(ax.get_yticklabels(), rotation=30, ha="right", rotation_mode="anchor")
+    plt.tight_layout(pad=0.5)
     pname = os.path.join(spath, "{}{}".format(subject, suffix))
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
