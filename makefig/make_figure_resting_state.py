@@ -67,7 +67,6 @@ def some_matplotlib_figure(
               Figure dimensions (width, height) (in inch).
     '''
 
-    print(fig_size)
     plt.rcParams['text.usetex'] = True
     plt.rcParams['font.size']= font_size
     plt.figure(1,figsize=fig_size,dpi=dpi)
@@ -196,7 +195,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
 master_file_name, fig_size_out =  some_matplotlib_figure(fig_size=figure_size_inch)
 
 ## name (root) of resulting composite figure
-composite_figure_name_root = 'model_resting_state'
+composite_figure_name_root = 'resting-state'
 
 ## name of external file
 ext_file_names = [

@@ -523,17 +523,16 @@ def plotraster(data, gids, ylabels, colors, figsize=(2, 1.5), ftag="", suffix=""
             times = tmp[:, 1]
             pos = np.abs(tmp[:, 0] - gids[-1, -1]) + 1
             plt.scatter(times, pos, marker=".", color=colors[i], s=s, lw=0)
-    ax.set_xlabel("Time (ms)", fontsize="xx-small")
+    ax.set_xlabel("Time (ms)", fontsize="xx-small", labelpad=1.0)
     set_legend(
         ["Exc", "PV", "SOM", "VIP"], colors[:4], fontsize=5, ncol=4, y=1.2, s=4
     )
     # set top and right frames invisible
     set_frame_invisible(ax)
-    # tag
-    plt.figtext(0.0, 1.0, ftag, ha="left", va="top")
     plt.xticks(fontsize="xx-small")
     plt.yticks(label_pos, ylabels, rotation=10, fontsize="xx-small")
-    plt.tight_layout(pad=pad)
+    ax.set_position([0.15, 0.22, 0.8, 0.6])
+    # plt.tight_layout(pad=pad)
     pname = os.path.join(spath, f"plotraster{suffix}")
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
@@ -677,10 +676,6 @@ def plot_fr_median(
     # Handle ticks and tick labels
     plt.xticks(ticks=[])
     plt.yticks(ticks=np.arange(0.0, ylims[1], ytick_interval), fontsize="xx-small")
-    # ax.tick_params(axis="x", which="major")
-    # for tick in ax.xaxis.get_major_ticks():
-    #     tick.tick1line.set_visible(False)
-    #     tick.tick2line.set_visible(False)
 
     # Set limits
     plt.xlim(xlims)
@@ -697,9 +692,10 @@ def plot_fr_median(
     plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
 
     # Label cell types
-    labels = ["Exc", "PV", "SOM", "VIP"]
-    for i in range(4):
-        plt.scatter([], [], marker='s', facecolors="none", s=4, label=labels[i], color=colors[i], linewidth=0.6)
+    labels = ["Exc", "PV", "SOM", "VIP", "Exp"]
+    colors_ctype = colors[:4].tolist() + ["k"]
+    for i in range(5):
+        plt.scatter([], [], marker='s', facecolors="none", s=4, label=labels[i], color=colors_ctype[i], linewidth=0.6)
     plt.legend(loc="upper left", ncol=1, fontsize=4, frameon=False)
 
     # Tweak plot and save
