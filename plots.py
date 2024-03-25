@@ -86,7 +86,7 @@ def plotctypestim(
 ):
     """Plot results of cell-type-specific stimulation."""
     # Population labels
-    pop_labels = [f"{llabel} {x} \n(stimulated)" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
+    pop_labels = [rf"$\bf{{{llabel}\ {x}}}$" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
     # Style
     fig = plt.figure(figsize=figsize)
     ax = fig.gca()

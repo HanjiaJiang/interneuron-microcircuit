@@ -275,7 +275,7 @@ class Scan:
             # L4 SOM test settings
             if ctype_stim == 101 or ctype_stim == 102:
                 normline = True
-                suffix += f"_adjust={ctype_stim-101}"
+                suffix += f"_{ctype_stim}"
             else:
                 normline = False
             # Make plot
