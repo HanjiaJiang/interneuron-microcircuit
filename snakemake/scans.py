@@ -400,22 +400,19 @@ class Scan:
             print('no filter!!')
             poi_str = "poi=all"
         # Calculate RMSE
-        print(df.iloc[:20, :])
         if percentage:
             df['MSE'] = ((df[data_name] - df[criteria])/df[criteria]).pow(2)
         else:
             df['MSE'] = (df[data_name] - df[criteria]).pow(2)
-        print(df.iloc[:20, :])
         df = df.groupby(self.svar_names).mean().reset_index()
-        print(df.iloc[:20, :])
         df["RMSE"] = df["MSE"].pow(1/2)
-        print(df.iloc[:20, :])
         if n_dim == 3:
             df = df.groupby(self.svar_names[:3]).mean().reset_index()
-        print(df.iloc[:20, :])
         file_name = f"RMSE_percentage={percentage}_data={data_name}_{poi_str}"
-        plots.plot_rbg_heatmap(df, self.svar_names, file_name, self.rdir, vmax)
-        df[self.svar_names + ["RMSE"]].to_csv(os.path.join(self.rdir, file_name) + ".csv", index=False)
+        save_path = os.path.join(self.rdir, 'heatmap_rmse')
+        os.system(f"mkdir -p {save_path}")
+        plots.plot_rbg_heatmap(df, self.svar_names, file_name, save_path, vmax)
+        df[self.svar_names + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
 
     def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=True):
         # get RMSE of given columns
@@ -447,10 +444,6 @@ class Scan:
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
         model_suffix = "_static" if self.stp == 0 else "_stp"
 
-        # Get averaged waveform
-        groupby = [self.svar_names[i] for i in main_dim + sub_dim]
-        df_averaged = df.groupby(groupby + ["time"]).mean().reset_index()[self.svar_names + ["time"] + populations]
-
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
         populations_poi = [populations[i] for i in poi]
@@ -458,7 +451,7 @@ class Scan:
         # Calculate peak data
         df_peak = None
         init_flag = True
-        for levels, group in df_averaged.groupby(self.svar_names):
+        for levels, group in df.groupby(self.svar_names):
             df_max = pd.DataFrame(group.max()).T
             for pop_name in populations_poi:
                 max_index = group[pop_name].idxmax()
@@ -471,24 +464,34 @@ class Scan:
         df_peak = df_peak.drop(columns=["time"])
         df_peak.to_csv(os.path.join(self.rdir, "df_peak.csv"), index=False)
 
+        # Calculate RMSE results
         df_peak_rmse_fr = self.get_rmse_df(df_peak, populations, tfl["fr"].values, poi)
         df_peak_rmse_fr.to_csv(os.path.join(self.rdir, "df_peak_rmse_fr.csv"), index=False)
         cols_peak_time = [x + "_peak_time" for x in populations]
         df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, tfl["time"].values, poi, percentage=False)
         df_peak_rmse_t.to_csv(os.path.join(self.rdir, "df_peak_rmse_t.csv"), index=False)
 
+        # Save RMSE results (fr + t)
+        df_peak_rmse_fr["RMSE_fr"] = df_peak_rmse_fr["RMSE"]
+        df_peak_rmse_t["RMSE_t"] = df_peak_rmse_t["RMSE"]
+        df_peak_rmse = df_peak_rmse_fr[self.svar_names]
+        df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_fr["RMSE_fr"]), axis=1)
+        df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_t["RMSE_t"]), axis=1)
+        df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
+
+        # Plot RMSE results
         main_svar_names = [self.svar_names[x] for x in main_dim]
         sub_svar_names = [self.svar_names[x] for x in sub_dim]
         for levels, group in df_peak_rmse_fr.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
             plots.plot_th_heatmap(
-                df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_fr",
+                df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "wrap_th_heatmap",
                 "RMSE_fr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
         for levels, group in df_peak_rmse_t.groupby(main_svar_names):
             df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            plots.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "RMSE_t",
+            plots.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "wrap_th_heatmap",
             "RMSE_t_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
 
 def keep_df_numbers(df_in, group_cols):
@@ -527,8 +530,8 @@ def main():
     scan.wrap_th_heatmap(poi=[0, 1, 2, 3, 4, 5, 6])
     # scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     scan.wrap_psth(groupby=[0, 1, 2])
-    # scan.load(inputs, "results_tha-lat.csv")
-    # scan.wrap_latency()
+    scan.load(inputs, "results_tha-lat.csv")
+    scan.wrap_latency()
 
     #
     try:
