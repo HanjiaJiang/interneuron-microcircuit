@@ -210,8 +210,8 @@ class Helper:
                     self.stim_dict["delay_th"][i] *= factor
                     self.stim_dict["delay_th_sd"][i] *= factor
         elif self.module == "tweak_deep":
-            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))
-            self.sim_dict["master_seed"] = int(sys.argv[7])
+            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), 1.0, float(sys.argv[5]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "tweak-shallow":
             self.tweak_shallow(float(sys.argv[3]), 1.0, float(sys.argv[4]), float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
@@ -220,10 +220,7 @@ class Helper:
             self.tweak_tc(
                 1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
                 float(sys.argv[5]), float(sys.argv[5]), float(sys.argv[5]))
-            # self.tweak_tc(
-            #     1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
-            #     float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[6]))
-            self.sim_dict["master_seed"] = int(sys.argv[7])
+            self.sim_dict["master_seed"] = int(sys.argv[6])
             self.set_thalamus()
         else:
             self.use_stp = bool(int(sys.argv[3]))
