@@ -27,7 +27,7 @@ rule simulate:
         else
           python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
         fi
-        > {params.fin}
+        > {params.result}
         > {output}
         '''
 

@@ -433,7 +433,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, main_dim=[0, 1], sub_dim=[2, 3], poi=None):
+    def wrap_th_heatmap(self, main_dim=[0, 1], sub_dim=[2], poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -477,6 +477,7 @@ class Scan:
         df_peak_rmse = df_peak_rmse_fr[self.svar_names]
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_fr["RMSE_fr"]), axis=1)
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_t["RMSE_t"]), axis=1)
+        df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
         df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
 
         # Plot RMSE results
