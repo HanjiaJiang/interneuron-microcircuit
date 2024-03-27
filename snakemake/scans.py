@@ -389,7 +389,7 @@ class Scan:
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
-    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', n_dim=3, vmax=1.0, percentage=True):
+    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', n_dim=3, vmax=1.0, percentage=True, seed_average_at="before"):
         # Prepare data
         df = self.results['pop'][self.svar_names + ['pop_idx', data_name, criteria]]
         # Filter by POI (population of interest)
@@ -399,6 +399,9 @@ class Scan:
         else:
             print('no filter!!')
             poi_str = "poi=all"
+        # Take seed-average before getting RMSE, if specified
+        if seed_average_at == "before":
+            df = df.groupby(self.svar_names[:3] + ['pop_idx']).mean().reset_index()
         # Calculate RMSE
         if percentage:
             df['MSE'] = ((df[data_name] - df[criteria])/df[criteria]).pow(2)
@@ -406,7 +409,7 @@ class Scan:
             df['MSE'] = (df[data_name] - df[criteria]).pow(2)
         df = df.groupby(self.svar_names).mean().reset_index()
         df["RMSE"] = df["MSE"].pow(1/2)
-        if n_dim == 3:
+        if seed_average_at != "before":
             df = df.groupby(self.svar_names[:3]).mean().reset_index()
         file_name = f"RMSE_percentage={percentage}_data={data_name}_{poi_str}"
         save_path = os.path.join(self.rdir, 'heatmap_rmse')
