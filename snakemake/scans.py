@@ -433,7 +433,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, poi=None):
+    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform"):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -443,12 +443,18 @@ class Scan:
         populations = self.populations["populations"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
         model_suffix = "_static" if self.stp == 0 else "_stp"
+        folder_name = f"wrap_th_heatmap_{'-'.join(np.array(poi).astype(str).tolist())}"
+        os.system(f"mkdir -p {os.path.join(self.rdir, folder_name)}")
 
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
         populations_poi = [populations[i] for i in poi]
 
         # Calculate peak data
+        # take seed-average of waveform
+        if seed_average_at == "waveform":
+            print("Take seed-average at waveform!")
+            df = df.groupby(self.svar_names[:3] + ["time"]).mean().reset_index()
         df_peak = None
         init_flag = True
         for levels, group in df.groupby(self.svar_names):
@@ -462,14 +468,18 @@ class Scan:
             else:
                 df_peak = pd.concat((df_peak, df_max), axis=0)
         df_peak = df_peak.drop(columns=["time"])
-        df_peak.to_csv(os.path.join(self.rdir, "df_peak.csv"), index=False)
+        # take seed-average of peaks, if average_seed == 1
+        if seed_average_at == "peak":
+            print("Take seed-average at result of peaks!")
+            df_peak = df_peak.groupby(self.svar_names[:3]).mean().reset_index()
+        df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak.csv"), index=False)
 
         # Calculate RMSE results
         df_peak_rmse_fr = self.get_rmse_df(df_peak, populations, tfl["fr"].values, poi)
-        df_peak_rmse_fr.to_csv(os.path.join(self.rdir, "df_peak_rmse_fr.csv"), index=False)
+        df_peak_rmse_fr.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_fr.csv"), index=False)
         cols_peak_time = [x + "_peak_time" for x in populations]
         df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, tfl["time"].values, poi, percentage=False)
-        df_peak_rmse_t.to_csv(os.path.join(self.rdir, "df_peak_rmse_t.csv"), index=False)
+        df_peak_rmse_t.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_t.csv"), index=False)
 
         # Save RMSE results (fr + t)
         df_peak_rmse_fr["RMSE_fr"] = df_peak_rmse_fr["RMSE"]
@@ -477,20 +487,23 @@ class Scan:
         df_peak_rmse = df_peak_rmse_fr[self.svar_names]
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_fr["RMSE_fr"]), axis=1)
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_t["RMSE_t"]), axis=1)
-        df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
-        df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
+        # average seeds only after getting RMSE
+        if seed_average_at != "waveform" or seed_average_at != "peak":
+            print("Take seed-average after getting RMSE!")
+            df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
+        df_peak_rmse.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse.csv"), index=False)
 
         # Plot RMSE results
         for levels, group in df_peak_rmse_fr.groupby(self.svar_names[:2]):
             df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
             plots.plot_th_heatmap(
-                df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", "wrap_th_heatmap",
+                df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", folder_name,
                 "RMSE_fr_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
         for levels, group in df_peak_rmse_t.groupby(self.svar_names[:2]):
             df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            plots.plot_th_heatmap(df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", "wrap_th_heatmap",
+            plots.plot_th_heatmap(df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", folder_name,
             "RMSE_t_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
 
 def keep_df_numbers(df_in, group_cols):
