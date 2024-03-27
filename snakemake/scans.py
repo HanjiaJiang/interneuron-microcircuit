@@ -491,7 +491,7 @@ class Scan:
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_fr["RMSE_fr"]), axis=1)
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_t["RMSE_t"]), axis=1)
         # average seeds only after getting RMSE
-        if seed_average_at != "waveform" or seed_average_at != "peak":
+        if seed_average_at != "waveform" and seed_average_at != "peak":
             print("Take seed-average after getting RMSE!")
             df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
         df_peak_rmse.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse.csv"), index=False)
@@ -542,13 +542,13 @@ def main():
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
-    scan.wrap_th_heatmap(poi=[0, 1, 2, 3, 4, 5, 6])
-    # scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    #scan.wrap_th_heatmap(poi=[0, 1, 2])
+    scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     scan.wrap_psth(groupby=[0, 1, 2])
     scan.load(inputs, "results_tha-lat.csv")
     scan.wrap_latency()
 
-    #
+    # makefig
     try:
         os.system("rsync -a result/*.png result/*.eps makefig")
     except:

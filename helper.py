@@ -61,11 +61,11 @@ class Helper:
             self.tweak_conn()
         if tweak_shallow:
             # based on RMSE of PSTH peak amplitutdes in L2/3 and L4
-            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.2) # VIP=3200 (debug)
-            # self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.3) # VIP=3300 (debug)
+            # self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.2) # VIP=3200
+            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.8, vip_factor=0.4) # VIP=3300
         if tweak_deep:
             # based on RMSE of PSTH peak amplitutdes in L5 and L6
-            self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2) # VIP=3200 (debug)
+            self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2) # VIP=3200
         if tweak_tc:
             # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.5, 1.5, 1.5) # tweak-shallow only
             # self.tweak_tc(1.0, 1.2, 1.0, 1.1, 2.0, 2.0, 2.0) # tweak-shallow + tweak-deep (PSP factor 1.0 to 1.1)
@@ -81,13 +81,58 @@ class Helper:
         if test:
             self.set_conn_factors(["L4_Exc"], ["L23_Exc"], 0.0, aspect="weight")
 
+    def extrapolate_vpm(self, times_in, shape_in, factor, dt):
+        """Extrapolate VPM firing shape according to given time-extension factor."""
+        def find_neighbors(list_in, target):
+            """Look in a list for the two neighbor values of a given target value."""
+            list_in_np = np.array(list_in)
+            # values in the list that are lower than target
+            list_lower = np.sort(list_in_np[np.where(list_in_np <= target)])
+            # values in the list that are lower than target
+            list_higher = np.sort(list_in_np[np.where(list_in_np >= target)])
+            # find low and high neighbors
+            low_neighbor = list_lower[-1] if len(list_lower) > 0 else None
+            high_neighbor = list_higher[0] if len(list_higher) > 0 else None
+            # return same values for low and high, if one of them is not found
+            low_neighbor = high_neighbor if low_neighbor is None else low_neighbor
+            high_neighbor = low_neighbor if high_neighbor is None else high_neighbor
+            return low_neighbor, high_neighbor
+
+        def extrapolate_height(xs, ys, x_in):
+            """Extrapolate y value for a given target x value, according to two pairs of xs and ys."""
+            assert len(xs) == 2 and len(ys) == 2, "extrapolate(): len(xs) and len(ys) must be 2!"
+            # return the average of ys, if the two xs are the same
+            if xs[0] == xs[1]:
+                y_out = (ys[1] + ys[0])/2
+            else:
+                y_out = ys[0] + (ys[1] - ys[0])*(x_in - xs[0])/(xs[1] - xs[0])
+            return y_out
+
+        # extended (factored) time frame
+        times_factored = [t*factor for t in times_in]
+        # time frame to be returned (with interval dt)
+        times_out = [(i+1)*dt for i in range(int(times_factored[-1]/dt))]
+        shape_out = [0 for i in range(len(times_out))]
+        for i, t in enumerate(times_out):
+            low_t, high_t = find_neighbors(times_factored, t)
+            if low_t in times_factored and high_t in times_factored:
+                low_h = shape_in[times_factored.index(low_t)]
+                high_h = shape_in[times_factored.index(high_t)]
+                height = extrapolate_height((low_t, high_t), (low_h, high_h), t)
+                shape_out[i] = height
+        return times_out, shape_out
+
     def tweak_tc(self, rate_time_pv, rate_time_excsom, psp_pv, psp_exc, delay_pv, delay_exc, delay_som, delay_sd=True):
         # Time course
-        rate_times = self.stim_dict["thalamic_inhomogeneous"]["rate_times"]
+        tc_dict = self.stim_dict["thalamic_inhomogeneous"]
+        rate_times = copy.deepcopy(tc_dict["rate_times"])
+        rate_shape = copy.deepcopy(tc_dict["rate_shape"])
         dt = self.sim_dict["sim_resolution"]
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times"] = [round(x*rate_time_pv/dt)*dt for x in rate_times]
-        # if rate_time_pv != rate_time_excsom:
-        self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
+        rate_times_factored, rate_shape_factored = self.extrapolate_vpm(rate_times, rate_shape, rate_time_excsom, dt)
+        # tc_dict["rate_times"] = [round(x*rate_time_pv/dt)*dt for x in rate_times]
+        # tc_dict["rate_times_excsom"] = [round(x*rate_time_excsom/dt)*dt for x in rate_times]
+        tc_dict["rate_times_excsom"] = rate_times_factored
+        tc_dict["rate_shape_excsom"] = rate_shape_factored
         # PV
         for i in [1, 5, 8, 11]:
             # Delay

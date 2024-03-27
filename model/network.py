@@ -231,9 +231,10 @@ class Network:
                             np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"])
                             + t
                         )
+                        rate_shape_excsom = self.stim_dict["thalamic_inhomogeneous"]["rate_shape_excsom"]
                         nest.SetStatus(
                             generator_excsom,
-                            {"rate_times": rate_times_excsom.tolist(), "rate_values": rate_shape},
+                            {"rate_times": rate_times_excsom.tolist(), "rate_values": rate_shape_excsom},
                         )#
                 # Create homogeneous generator
                 else:
