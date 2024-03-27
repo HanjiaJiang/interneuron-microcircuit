@@ -433,7 +433,7 @@ class Scan:
         df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, main_dim=[0, 1], sub_dim=[2], poi=None):
+    def wrap_th_heatmap(self, poi=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if self.results["tha-psth"] is None:
@@ -481,19 +481,17 @@ class Scan:
         df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
 
         # Plot RMSE results
-        main_svar_names = [self.svar_names[x] for x in main_dim]
-        sub_svar_names = [self.svar_names[x] for x in sub_dim]
-        for levels, group in df_peak_rmse_fr.groupby(main_svar_names):
-            df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
+        for levels, group in df_peak_rmse_fr.groupby(self.svar_names[:2]):
+            df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
             plots.plot_th_heatmap(
-                df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "wrap_th_heatmap",
-                "RMSE_fr_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
-        for levels, group in df_peak_rmse_t.groupby(main_svar_names):
-            df_tmp = group.groupby(sub_svar_names).max().reset_index() # to be improved
+                df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", "wrap_th_heatmap",
+                "RMSE_fr_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
+        for levels, group in df_peak_rmse_t.groupby(self.svar_names[:2]):
+            df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
             levels_str = np.array(levels).astype(str).tolist()
-            plots.plot_th_heatmap(df_tmp, sub_svar_names[0], sub_svar_names[1], "RMSE", "wrap_th_heatmap",
-            "RMSE_t_" + "_".join(main_svar_names) + "=" + "_".join(levels_str), model_suffix, self.rdir)
+            plots.plot_th_heatmap(df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", "wrap_th_heatmap",
+            "RMSE_t_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
