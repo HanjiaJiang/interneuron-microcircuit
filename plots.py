@@ -83,10 +83,11 @@ def plotctypestim(
     llabel="",
     legend=True,
     spath="",
-    mark_significance=True,
+    mark_significance=False,
     inset_loc=0,
     ys_sec=None,
     err_data_sec=None,
+    arrow_ctype=None,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Population labels
@@ -135,15 +136,23 @@ def plotctypestim(
         ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
     else:
         ax.legend().set_visible(False)
-    # Tweak axes
-    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="small", labelpad=2)
-    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="small", labelpad=2)
+    # Set ylims
     if isinstance(ylims, tuple):
         ax.set_ylim(ylims)
     else:
         auto_ylims = ax.get_ylim()
         y_span = max(1-auto_ylims[0], auto_ylims[1]-1, 0.55)
         ax.set_ylim((1-y_span, 1+y_span))
+    # Add arrows (only after ylims determined)
+    for i in range(len(ys)):
+        # arrow highlight cell type
+        if ctypes[i] == arrow_ctype:
+            arrow_len = (ax.get_xlim()[1]-ax.get_xlim()[0])/5
+            arrow_wid = (ax.get_ylim()[1]-ax.get_ylim()[0])/30
+            ax.arrow(xs[-1]+arrow_len, ys[i][-1], -0.4*arrow_len, 0, width=arrow_wid/2, head_width=arrow_wid, head_length=0.2*arrow_len, color="r", clip_on=False)
+    # Tweak axes
+    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="small", labelpad=2)
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="small", labelpad=2)
     ax.tick_params(axis="both", labelsize="small")
     set_frame_invisible(ax)
     ax.set_position([0.3, 0.15, 0.6, 0.6])

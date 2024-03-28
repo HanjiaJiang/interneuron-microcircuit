@@ -262,15 +262,14 @@ class Scan:
         save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
         df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
         # Plot
+        inset_locs = [0, 0, 0, 2, 0, 0, 8]
+        arrow_ctypes = ["VIP", None, None, "Exc", "SOM", None, "Exc"]
         for key, value in data_primary.items():
             target = value["target"]
             # Inset positions for different cases
-            if target == 3:    # L2/3 VIP
-                inset_loc = 2  # upper left
-            elif target == 6:  # L4 SOM
-                inset_loc = 8  # lower center
-            else:
-                inset_loc = 0  # no inset
+            inset_loc = inset_locs[target] if target < len(inset_locs) else 0
+            # Add arrow to highlight a cell type
+            arrow_ctype = arrow_ctypes[target] if target < len(arrow_ctypes) else None
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
@@ -280,7 +279,7 @@ class Scan:
             xs = value["xs"]
             ys = value["ys"][poi]
             target_in = poi.index(target)
-            # Secondary data (VIP)
+            # Secondary data
             if key in data_sec:
                 ys_sec = data_sec[key]["ys"][poi]
                 err_data_sec = data_sec[key]["sem"][poi]
@@ -311,7 +310,8 @@ class Scan:
                 spath=self.rdir,
                 inset_loc=inset_loc,
                 ys_sec=ys_sec,
-                err_data_sec=err_data_sec
+                err_data_sec=err_data_sec,
+                arrow_ctype=arrow_ctype,
             )
         # Calculate percentage changes from baseline
         cols = []
