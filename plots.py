@@ -76,13 +76,14 @@ def plotctypestim(
     err_data=None,
     err_type="bar",
     sig_data=None,
-    ylims=(-0.1, 2.1),
+    ylims=None,
     suffix="",
     figsize=(1.5, 3),
     normline=False,
     llabel="",
     legend=True,
     spath="",
+    mark_significance=True
 ):
     """Plot results of cell-type-specific stimulation."""
     # Population labels
@@ -105,25 +106,36 @@ def plotctypestim(
             ax.errorbar(
                 xs, frs[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
                 elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
+        if ctypes[target] == "VIP" and ctypes[i] == "Exc":
+            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.25, 0.1, 1.0, 0.9), bbox_transform=ax.transAxes, loc=2)
+            axin.plot(xs, frs[i], color=colors[i], linewidth=1, marker="o", markersize=1)
+            axin.set_xticks([])
+            axin.tick_params(axis='y', which='major', labelsize=5)
     # Plot normline
     if normline:
-        ax.hlines(1, ax.get_xlim()[0], ax.get_xlim()[1], colors=["k"], linestyles="dotted", linewidths=0.75)
+        ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
     # Mark significance
-    tmp_data = frs+err_data
-    if isinstance(sig_data, np.ndarray) and isinstance(err_data, np.ndarray):
-        for i in range(len(sig_data)):
-            for j in range(len(sig_data[0])):
-                if sig_data[i, j] <= 0.05:
-                    ax.text(xs[j], tmp_data[i, j], "*", va="bottom", ha="center", fontsize="xx-small", color=colors[i], fontweight="bold", clip_on=True)
+    if mark_significance:
+        tmp_data = frs+err_data
+        if isinstance(sig_data, np.ndarray) and isinstance(err_data, np.ndarray):
+            for i in range(len(sig_data)):
+                for j in range(len(sig_data[0])):
+                    if sig_data[i, j] <= 0.05:
+                        ax.text(xs[j], tmp_data[i, j], "*", va="bottom", ha="center", fontsize="xx-small", color=colors[i], fontweight="bold", clip_on=True)
     # Legend
     if legend:
-        plt.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
+        ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
     else:
-        plt.legend().set_visible(False)
+        ax.legend().set_visible(False)
     # Tweak axes
     ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="small", labelpad=2)
     ax.set_ylabel("$r_\mathrm{norm}$", fontsize="small", labelpad=2)
-    ax.set_ylim(ylims)
+    if isinstance(ylims, tuple):
+        ax.set_ylim(ylims)
+    else:
+        auto_ylims = ax.get_ylim()
+        y_span = max(1-auto_ylims[0], auto_ylims[1]-1, 0.55)
+        ax.set_ylim((1-y_span, 1+y_span))
     ax.tick_params(axis="both", labelsize="small")
     set_frame_invisible(ax)
     ax.set_position([0.3, 0.15, 0.6, 0.6])
