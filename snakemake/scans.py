@@ -263,7 +263,14 @@ class Scan:
         df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
         # Plot
         for key, value in data_primary.items():
-            target = int(key)
+            target = value["target"]
+            # Inset positions for different cases
+            if target == 3:    # L2/3 VIP
+                inset_loc = 2  # upper left
+            elif target == 6:  # L4 SOM
+                inset_loc = 8  # lower center
+            else:
+                inset_loc = 0  # no inset
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
@@ -276,8 +283,10 @@ class Scan:
             # Secondary data (VIP)
             if key in data_sec:
                 ys_sec = data_sec[key]["ys"][poi]
+                err_data_sec = data_sec[key]["sem"][poi]
             else:
                 ys_sec = None
+                err_data_sec = None
             # Determine error data
             err_data = value["sem"][poi]
             sig_data = value["p"][poi]
@@ -287,13 +296,7 @@ class Scan:
             # Tweak labeling
             layer_label = "L2/3" if target < 4 else "L4"
             stp_str = "_static" if self.stp == 0 else "_stp"
-            suffix = f"ctype_stim_{target}" + stp_str
-            # L4 SOM test settings
-            if value["ctype_stim"] == 101 or value["ctype_stim"] == 102:
-                normline = True
-                suffix += f"_{value['ctype_stim']:.0f}"
-            else:
-                normline = False
+            suffix = f"ctype_stim_{key}" + stp_str
             # Make plot
             plots.plotctypestim(
                 xs,
@@ -304,10 +307,11 @@ class Scan:
                 err_data=err_data,
                 sig_data=sig_data,
                 suffix=suffix,
-                normline=normline,
                 llabel=layer_label,
                 spath=self.rdir,
-                ys_sec=ys_sec
+                inset_loc=inset_loc,
+                ys_sec=ys_sec,
+                err_data_sec=err_data_sec
             )
         # Calculate percentage changes from baseline
         cols = []

@@ -84,7 +84,9 @@ def plotctypestim(
     legend=True,
     spath="",
     mark_significance=True,
+    inset_loc=0,
     ys_sec=None,
+    err_data_sec=None,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Population labels
@@ -108,11 +110,12 @@ def plotctypestim(
                 xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
                 elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
         # inset
-        if ctypes[target] == "VIP" and ctypes[i] == "Exc":
-            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.2, 0.15, 1.0, 0.9), bbox_transform=ax.transAxes, loc=2)
-            axin.plot(xs, ys[i], color=colors[i], linewidth=1, marker="o", markersize=1)
-            if ys_sec is not None:
-                axin.plot(xs, ys_sec[i], color="teal", linewidth=1, marker="o", markersize=1)
+        if inset_loc > 0 and ctypes[i] == "Exc":
+            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.0, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
+            if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
+                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1)
+            if isinstance(ys_sec, np.ndarray) and isinstance(err_data_sec, np.ndarray):
+                axin.errorbar(xs, ys_sec[i], yerr=err_data_sec[i], color="teal", linewidth=1, elinewidth=1, marker="o", markersize=1)
             axin.set_xticks([])
             axin.tick_params(axis='y', which='major', labelsize=5, width=0.5)
             plt.setp(axin.spines.values(), lw=0.5)
