@@ -201,36 +201,29 @@ class Scan:
             suffix=suffix_ai,
         )
 
-    def wrap_ctypestim(self, shaded="SEM"):
-        """Wrap function for the results and plots of cell-type-specific stimulation."""
-        # Load data
-        df = self.results["pop"]
-        if "ctype_stim" not in df or df["ctype_stim"].values[0] < 0:
-            print("No cell-type-specific stimulation data.")
-            return
-        # Headers for firing rate
-        col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df.columns))
-        # Headers for stimulation level
-        col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df.columns))
-        # Loop groups and plot
-        # df: for statistical test
-        dict_empty = dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[])
-        df_stats = pd.DataFrame(data=dict_empty)
-        for levels, group in df.groupby(["ctype_stim"]):
+    def get_ctypestim_data(self, df_in, col_lvl, col_fr):
+        df_stats = pd.DataFrame(data=dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[]))
+        data = {}
+        for levels, group in df_in.groupby(["ctype_stim"]):
             # get group data (numbers only)
-            df_target = keep_df_numbers(group, [])
+            df_tmp = keep_df_numbers(group, [])
             # X values: stimulation levels
-            xlevels = group[col_lvl].iloc[0].values
+            xs = group[col_lvl].iloc[0].values
             # Y values: average firing rates in response to stimulation
-            y_data_in = df_target.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
-            # L4 SOM test code
-            ctype_stim = int(group["ctype_stim"].iloc[0])
+            ys = df_tmp.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+            # Code for stimulation
+            ctype_stim = levels[0]
             # Get target index from data (not necessarily equal to ctype_stim)
             target = int(group["ctypestim-target"].iloc[0])
+            # Save data
+            dict_target = {}
+            dict_target["ctype_stim"] = ctype_stim
+            dict_target["xs"] = xs
+            dict_target["ys"] = ys
+            dict_target["sem"] = df_tmp.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
             # Do statistical tests
-            stim = int(levels[0])
-            sig_data = np.zeros(y_data_in.shape)
-            for a, (levels_b, group_b) in enumerate(df_target.groupby(["pop_idx"])):
+            sig_data = np.zeros(ys.shape)
+            for a, (levels_b, group_b) in enumerate(df_tmp.groupby(["pop_idx"])):
                 pop = levels_b[0]
                 for i, col in enumerate(col_fr):
                     values = group_b[col].values
@@ -240,53 +233,68 @@ class Scan:
                         t, p = scipy.stats.ttest_1samp(values, 1.0)
                         t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
                         t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
-                    dict_tmp = dict(stimulated=[stim], observed=[pop], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
+                    dict_tmp = dict(stimulated=[target], observed=[pop], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
                     df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
                     sig_data[a, i] = p
+            dict_target["p"] = sig_data
+            data[str(target)] = dict_target
+        return data, df_stats
+
+    def wrap_ctypestim(self):
+        """Wrap function for the results and plots of cell-type-specific stimulation."""
+        # Load primary data
+        df_primary = self.results["pop"]
+        if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
+            print("No cell-type-specific stimulation data.")
+            return
+        # Headers for firing rate
+        col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
+        # Headers for stimulation level
+        col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
+        # Load secondary data
+        # df_sec = self.results["pop-sec"]
+        # Obtain primary data
+        data_primary, df_stats_primary = self.get_ctypestim_data(df_primary, col_lvl, col_fr)
+        # Save statistical test results
+        save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
+        df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
+        # Plot
+        for key, value in data_primary.items():
+            target = int(key)
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
             else:
                 poi = [4, 5, 6]
             # Data to be plotted
-            y_data_in = y_data_in[poi]
+            xs = value["xs"]
+            ys = value["ys"][poi]
             target_in = poi.index(target)
             # Determine error data
-            if shaded == "SD":
-                # Standard deviation (shaded area)
-                stds = df_target.groupby(["pop_idx"]).std().reset_index()[col_fr].values
-                err_data = stds[poi]
-            elif shaded == "SEM":
-                # Standard error (shaded area)
-                sems = df_target.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
-                err_data = sems[poi]
-            else:
-                err_data = None
+            err_data = value["sem"][poi]
+            sig_data = value["p"][poi]
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
             # Tweak labeling
-            if target < 4:
-                layer_label = "L2/3"
-            else:
-                layer_label = "L4"
+            layer_label = "L2/3" if target < 4 else "L4"
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = f"ctype_stim_{target}" + stp_str
             # L4 SOM test settings
-            if ctype_stim == 101 or ctype_stim == 102:
+            if value["ctype_stim"] == 101 or value["ctype_stim"] == 102:
                 normline = True
-                suffix += f"_{ctype_stim}"
+                suffix += f"_{value['ctype_stim']}"
             else:
                 normline = False
             # Make plot
             plots.plotctypestim(
-                xlevels,
-                y_data_in,
+                xs,
+                ys,
                 target_in,
                 ctypes,
                 colors,
                 err_data=err_data,
-                sig_data=sig_data[poi],
+                sig_data=sig_data,
                 suffix=suffix,
                 normline=normline,
                 llabel=layer_label,
@@ -294,10 +302,10 @@ class Scan:
             )
         # Calculate percentage changes from baseline
         cols = []
-        for col in df.columns:
+        for col in df_primary.columns:
             if "ctypestim_frs-norm" in col:
                 cols.append(col)
-        df_ = keep_df_numbers(df, ["ctypestim-target", "populations"] + cols)
+        df_ = keep_df_numbers(df_primary, ["ctypestim-target", "populations"] + cols)
         df_mean = (
             df_[["ctypestim-target", "populations"] + cols]
             .groupby(["ctypestim-target", "populations"])
@@ -307,9 +315,6 @@ class Scan:
         df_mean[cols] -= 1.0
         df_mean[cols] *= 100.0
         df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
-        # Save statistical test results
-        save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
-        df_stats.to_csv(save_path_stats, index=False, float_format="%.4f")
 
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
@@ -535,10 +540,10 @@ def main():
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
-    scan.heatmap_rmse(poi=[7, 8, 9, 10, 11, 12])
+    #scan.heatmap_rmse(poi=[7, 8, 9, 10, 11, 12])
 
     # Cell-type-specific stimulation
-    scan.wrap_ctypestim(shaded="SEM")
+    scan.wrap_ctypestim()
 
     # Thalamic stimulation
     scan.load(inputs, "results_tha-psth.csv")
