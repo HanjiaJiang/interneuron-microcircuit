@@ -251,10 +251,13 @@ class Scan:
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
-        # Load secondary data
-        # df_sec = self.results["pop-sec"]
         # Obtain primary data
         data_primary, df_stats_primary = self.get_ctypestim_data(df_primary, col_lvl, col_fr)
+        # Load secondary data
+        if "pop-sec" in self.results:
+            data_sec, df_stats_sec = self.get_ctypestim_data(self.results["pop-sec"], col_lvl, col_fr)
+        else:
+            data_sec = []
         # Save statistical test results
         save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
         df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
@@ -270,6 +273,11 @@ class Scan:
             xs = value["xs"]
             ys = value["ys"][poi]
             target_in = poi.index(target)
+            # Secondary data (VIP)
+            if key in data_sec:
+                ys_sec = data_sec[key]["ys"][poi]
+            else:
+                ys_sec = None
             # Determine error data
             err_data = value["sem"][poi]
             sig_data = value["p"][poi]
@@ -298,7 +306,8 @@ class Scan:
                 suffix=suffix,
                 normline=normline,
                 llabel=layer_label,
-                spath=self.rdir
+                spath=self.rdir,
+                ys_sec=ys_sec
             )
         # Calculate percentage changes from baseline
         cols = []

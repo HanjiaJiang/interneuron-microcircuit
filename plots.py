@@ -69,7 +69,7 @@ def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
 
 def plotctypestim(
     xs,
-    frs,
+    ys,
     target,
     ctypes,
     colors,
@@ -83,7 +83,8 @@ def plotctypestim(
     llabel="",
     legend=True,
     spath="",
-    mark_significance=True
+    mark_significance=True,
+    ys_sec=None,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Population labels
@@ -92,31 +93,35 @@ def plotctypestim(
     fig = plt.figure(figsize=figsize)
     ax = fig.gca()
     # Set dashes for stimulated target
-    dashes = [(1, 0) for i in range(len(frs))]
+    dashes = [(1, 0) for i in range(len(ys))]
     dashes[target] = (2, 2)
     # Plot main lines
-    for i in range(len(frs)):
+    for i in range(len(ys)):
         linestyle = "--" if i == target else "-"
         if err_type == "shade":
             if isinstance(err_data, np.ndarray):
-                ax.fill_between(xs, frs[i]+err_data[i], frs[i]-err_data[i], color=colors[i], alpha=0.2, linewidth=0)
-            ax.plot(xs, frs[i], color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i], marker="o", markersize=2, label=pop_labels[i])
+                ax.fill_between(xs, ys[i]+err_data[i], ys[i]-err_data[i], color=colors[i], alpha=0.2, linewidth=0)
+            ax.plot(xs, ys[i], color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i], marker="o", markersize=2, label=pop_labels[i])
         else:
             yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
             ax.errorbar(
-                xs, frs[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
+                xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
                 elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
+        # inset
         if ctypes[target] == "VIP" and ctypes[i] == "Exc":
-            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.25, 0.1, 1.0, 0.9), bbox_transform=ax.transAxes, loc=2)
-            axin.plot(xs, frs[i], color=colors[i], linewidth=1, marker="o", markersize=1)
+            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.2, 0.15, 1.0, 0.9), bbox_transform=ax.transAxes, loc=2)
+            axin.plot(xs, ys[i], color=colors[i], linewidth=1, marker="o", markersize=1)
+            if ys_sec is not None:
+                axin.plot(xs, ys_sec[i], color="teal", linewidth=1, marker="o", markersize=1)
             axin.set_xticks([])
-            axin.tick_params(axis='y', which='major', labelsize=5)
+            axin.tick_params(axis='y', which='major', labelsize=5, width=0.5)
+            plt.setp(axin.spines.values(), lw=0.5)
     # Plot normline
     if normline:
         ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
     # Mark significance
     if mark_significance:
-        tmp_data = frs+err_data
+        tmp_data = ys+err_data
         if isinstance(sig_data, np.ndarray) and isinstance(err_data, np.ndarray):
             for i in range(len(sig_data)):
                 for j in range(len(sig_data[0])):
