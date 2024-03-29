@@ -42,9 +42,10 @@ class Analysis:
     def run(self, window):
         """Run analyses for the model."""
         (start, stop) = window
-        self.wrap_raster((start, start + 200.0))
+        if self.save_data:
+            self.wrap_raster((start, start + 200.0))
         self.calc_frs(start, stop)
-        self.calc_pop(plot=True)
+        self.calc_pop(plot=self.save_data)
         self.calc_estimate_inputs()
         self.ai.calc_ai(start, stop, plot=self.save_data)
         if self.stim_dict["thalamic_input"] == True:
@@ -312,6 +313,9 @@ class Analysis:
         for key in self.rdict.keys():
             # Only save "results_..."
             if "results" not in key:
+                continue
+            # Skip individual firing rates
+            if not self.save_data and key == "results_frs":
                 continue
             # Change to DataFrame
             if not isinstance(self.rdict[key], pd.DataFrame):

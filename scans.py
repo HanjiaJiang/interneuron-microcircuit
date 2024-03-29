@@ -543,13 +543,13 @@ def main():
     # Initialize and load
     scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
-    scan.load(inputs, "results_lyr.csv")
-    scan.load(inputs, "results_frs.csv")
+    #scan.load(inputs, "results_lyr.csv")
+    #scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    scan.wrap_fr_mean()
-    scan.wrap_fr_median()
-    scan.wrap_ai()
+    #scan.wrap_fr_mean()
+    #scan.wrap_fr_median()
+    #scan.wrap_ai()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
