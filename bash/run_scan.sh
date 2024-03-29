@@ -70,6 +70,8 @@ if [  $check_ok -eq 1 ]; then
   echo "Some simulations failed!"
 else
   echo "Simulations all finished! Running results."
+  source /users/hanjia/miniconda3/etc/profile.d/conda.sh
+  conda activate snake1
   python scans.py rbg_pv rbg_som rbg_vip seed ${out_list[@]}
   echo "Results generated!"
 fi
