@@ -17,7 +17,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 import os
+import copy
 import time
+
+import pandas as pd
 
 from model.network import Network
 from analysis.analysis import Analysis
@@ -29,16 +32,18 @@ RUN_SIM = True
 USE_STP = False  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
-SEED = 55  # Random seed for the simulation
+# SEED = 55  # Random seed for the simulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
-if __name__ == "__main__":
+SEEDS = [55, 56]
+
+def run(seed):
     # Initialize the network
     network = Network(w_scale_key=None)
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(
-        network, USE_STP, THALAMUS, CTYPE_STIM, SEED, WEIGHT_RECORD, conn_file="conn/conn.csv",
+        network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
         Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
@@ -71,7 +76,7 @@ if __name__ == "__main__":
     )
 
     # Do data analysis
-    analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM)
+    analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM, multiple_seed=True)
     analysis.run(network.rs_window)
 
     # Clean spike recording data after analysis is done
@@ -80,3 +85,29 @@ if __name__ == "__main__":
     if not os.path.exists("instance"):
         os.system("mkdir -p instance")
         os.system(f"cp -r {network.sim_dict['data_path']} instance")
+
+    return analysis
+
+if __name__ == "__main__":
+    objects = []
+    for i, seed in enumerate(SEEDS):
+        object = run(seed)
+        objects.append(object)
+        static_folder = os.path.join(object.sim_dict["data_path"], "static")
+        if os.path.isdir(static_folder) and i != len(SEEDS)-1:
+            os.system(f"rm -rf {static_folder}")
+
+    data_path = objects[0].sim_dict["data_path"]
+    for key, value in objects[0].rdict.items():
+        if "result" not in key:
+            continue
+        df = None
+        for i, object in enumerate(objects):
+            seed = object.sim_dict["master_seed"]
+            file_name = os.path.join(data_path, f"{key}_{seed}.csv")
+            df_seed = pd.read_csv(file_name)
+            if df is None:
+                df = copy.deepcopy(df_seed)
+            else:
+                df = pd.concat((df, df_seed), axis=0)
+        df.to_csv(os.path.join(data_path, f"{key}.csv"), index=False)

@@ -24,13 +24,15 @@ class Analysis:
         args=None, # obsolete?
         pop_fn="populations.csv",
         lyr_fn="layers.csv",
-        save_data=False
+        save_data=False,
+        multiple_seed=False,
     ):
         self.network = network
         self.net_dict = network.net_dict
         self.sim_dict = network.sim_dict
         self.stim_dict = network.stim_dict
         self.save_data = save_data
+        self.multiple_seed = multiple_seed
         if len(self.net_dict["stp_dict"]) > 0:
             self.has_stp = True
         else:
@@ -329,7 +331,11 @@ class Analysis:
                 for i, arg in enumerate(self.pdict["args"]):
                     self.rdict[key]["var{}".format(i)] = arg
             # Save
-            self.rdict[key].to_csv(os.path.join(self.path, key + ".csv"), index=False)
+            if self.multiple_seed:
+                self.rdict[key]["seed"] = self.sim_dict['master_seed']
+                self.rdict[key].to_csv(os.path.join(self.path, f"{key}_{self.sim_dict['master_seed']}.csv"), index=False)
+            else:
+                self.rdict[key].to_csv(os.path.join(self.path, key + ".csv"), index=False)
 
     def get_data(self, begin=0.0, end=None, dev_type="spike_recorder"):
         """Get recording data by given time window."""
