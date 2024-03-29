@@ -1,11 +1,14 @@
 #!/bin/bash
-#SBATCH --job-name interneuron
-#SBATCH --time=02:00:0
+#SBATCH --job-name sim
+#SBATCH --time=0:30:0
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=24
-#SBATCH --output=./tmp/out_%j.out
-#SBATCH --error=./tmp/err_%j.err
+#SBATCH --output=./out/%j.out
+#SBATCH --error=./out/%j.err
+
+source /users/hanjia/miniconda3/etc/profile.d/conda.sh
+conda activate snake1
 
 # Path to python script
 script="simulate.py"

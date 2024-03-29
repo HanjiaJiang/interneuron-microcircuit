@@ -1,54 +1,31 @@
 #!/bin/bash
-#SBATCH --job-name interneuron
-#SBATCH --time=10:00:0
+#SBATCH --job-name bash
+#SBATCH --time=24:00:0
 #SBATCH --ntasks 1
 #SBATCH --cpus-per-task 1
 #SBATCH --output=out.txt
 #SBATCH --error=err.txt
-#SBATCH --partition=blaustein,hamstein
+#SBATCH --exclude=hambach[41-44]
 
-source /users/hanjia/miniconda3/etc/profile.d/conda.sh
-conda activate snake1
+rsync -au ../model ../analysis ../biology ../conn ../STP ../makefig ../*.py ../*.csv .
+mkdir -p out scans result tmp
 
-cp -npr ../model/ ../analysis/ ../biology/ ../conn/ ../STP/ ../*.py ../*.csv .
-cp -npt ../snakemake/scans.py .
-mkdir -p out scans result
+MODULE="rbg_seed"
 
-MODULE="rbg"
-
-# RBG_EXC=(5000)
-# RBG_PV=(7000)
-# RBG_SOM=(2000)
-# RBG_VIP=(3000)
-RBG_EXC=(4500 5000 5500)
-RBG_PV=(6500 7000 7500)
-RBG_SOM=(1500 2000 2500)
-RBG_VIP=(2500 3000 3500)
-
-WEIGHT_RECORD="False"
+RBG_EXC=5000
+RBG_PV=(7200)
+RBG_SOM=(2600 2700 2800)
+RBG_VIP=(3400 3500 3600)
+SEED=(55 56)
 
 result_list=()
 out_list=()
-
-# Run simulations
-for a in "${RBG_EXC[@]}"; do
-  for b in "${RBG_PV[@]}"; do
-    for c in "${RBG_SOM[@]}"; do
-      for d in "${RBG_VIP[@]}"; do
-        result_list+=("scans/${a},${b},${c},${d}/results_pop.csv")
-        out_list+=("scans/${a},${b},${c},${d}.out")
-        if [ ! -f "scans/${a},${b},${c},${d}/results_pop.csv" ]; then
-          #python simulate.py "scans/${a},${b},${c},${d}/touched" $MODULE $a $b $c $d $WEIGHT_RECORD
-          sbatch simulate.sh "scans/${a},${b},${c},${d}/touched" $MODULE $a $b $c $d $WEIGHT_RECORD
-        fi
-      done
-    done
-  done
-done
+check_ok=1
 
 # Function to check if all files exist
 check_files_exist() {
-    for file in "${result_list[@]}"; do
+    declare -a arr=($@)
+    for file in ${arr[@]}; do
         if [ ! -f "$file" ]; then
             return 1 # At least one file is missing
         fi
@@ -56,12 +33,43 @@ check_files_exist() {
     return 0 # All files exist
 }
 
-# Wait for files to be generated
-echo "Waiting for simulations..."
-while ! check_files_exist; do
-    sleep 1
+# Run simulations
+for a in "${RBG_PV[@]}"; do
+  for b in "${RBG_SOM[@]}"; do
+    for c in "${RBG_VIP[@]}"; do
+      for d in "${SEED[@]}"; do
+        mkdir -p "scans/${a},${b},${c},${d}"
+        result_list+=("scans/${a},${b},${c},${d}/results_pop.csv")
+        out_list+=("scans/${a},${b},${c},${d}.out")
+        if [ ! -f "scans/${a},${b},${c},${d}/results_pop.csv" ]; then
+          echo "${a},${b},${c},${d} touched!"
+          sbatch simulate.sh "scans/${a},${b},${c},${d}/touched" $MODULE $a $b $c $d $RBG_EXC
+        fi
+      done
+    done
+    # check if all result files exist for "RBG_PV=${a}, RBG_SOM=${b}".
+    start=$SECONDS
+    while [ $check_ok -eq 1 ]; do
+      check_files_exist ${result_list[@]}
+      check_ok=$?
+      sleep 3
+      duration=$(( SECONDS - start ))
+      if [ $duration -gt 1800 ]; then
+        echo "30 minutes reached!"
+        break
+      fi
+    done
+    check_ok=1
+    echo "RBG_PV=${a}, RBG_SOM=${b} finished!"
+  done
 done
-echo "All simulations done!"
 
-mkdir -p result
-python scans.py rbg_e rbg_pv rbg_som rbg_vip ${out_list[@]}
+check_files_exist ${result_list[@]}
+check_ok=$?
+if [  $check_ok -eq 1 ]; then
+  echo "Some simulations failed!"
+else
+  echo "Simulations all finished! Running results."
+  python scans.py rbg_pv rbg_som rbg_vip seed ${out_list[@]}
+  echo "Results generated!"
+fi
