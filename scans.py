@@ -30,10 +30,8 @@ class Scan:
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
         # Figure out if STP is used
-        for x in self.scan_dirs:
-            if os.path.isdir(os.path.join(x, "static")):
-                self.stp = 1
-                break
+        if os.path.isfile("use_stp.out"):
+            self.stp = 1
         # Copy a simulation for reference
         if not self.on_pc:
             os.system(f"cp -pr {self.scan_dirs[0]} result")
@@ -105,6 +103,9 @@ class Scan:
 
     def wrap_fr_median(self):
         """Wrap function for firing rate median plot."""
+        if "frs" not in self.results or self.results["frs"] is None:
+            print("wrap_fr_median(): No data for frs!")
+            return
         # keep only "number" columns + specified column(s)
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
@@ -130,6 +131,9 @@ class Scan:
 
     def wrap_fr_mean(self, analysis_groupby=[0, 1, 2]):
         """Wrap function for firing rate mean plot."""
+        if "frs" not in self.results or self.results["frs"] is None:
+            print("wrap_fr_mean(): No data for frs!")
+            return
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
         # data
@@ -168,6 +172,9 @@ class Scan:
 
     def wrap_ai(self):
         """Wrap function for AI state calculation and plotting."""
+        if "lyr" not in self.results:
+            print("wrap_ai(): No data for lyr!")
+            return
         # Data
         df_lyr = self.results["lyr"]
         df_ = keep_df_numbers(df_lyr, ["layer"])
@@ -332,7 +339,7 @@ class Scan:
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
         # Load data
-        if self.results["tha-psth"] is None:
+        if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_psth(): No data for tha-psth!")
             return
         df = self.results["tha-psth"]
@@ -372,7 +379,7 @@ class Scan:
     def wrap_latency(self, groupby=[0, 1, 2]):
         """Wrap function for the latency result of thalamic stimulation."""
         # Load data
-        if self.results["tha-lat"] is None:
+        if "tha-lat" not in self.results or self.results["tha-lat"] is None:
             print("wrap_latency(): No data for tha-lat!")
             return
         df = self.results["tha-lat"]
@@ -407,9 +414,15 @@ class Scan:
         df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
         df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
 
-    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', n_dim=3, vmax=1.0, percentage=True, seed_average_at="before"):
+    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0, percentage=True, seed_average_at="before"):
         # Prepare data
-        df = self.results['pop'][self.svar_names + ['pop_idx', data_name, criteria]]
+        df = copy.deepcopy(self.results['pop'])
+        df = keep_df_numbers(df, [data_name, criteria])
+        svar_names_no_seed = copy.deepcopy(self.svar_names)
+        if "seed" in svar_names_no_seed:
+            svar_names_no_seed.remove("seed")
+        else:
+            print("heatmap_rmse(): seed not in scanned variables!")
         # Filter by POI (population of interest)
         if isinstance(poi, list):
             df = df[df['pop_idx'].isin(poi)]
@@ -419,16 +432,14 @@ class Scan:
             poi_str = "poi=all"
         # Take seed-average before getting RMSE, if specified
         if seed_average_at == "before":
-            df = df.groupby(self.svar_names[:3] + ['pop_idx']).mean().reset_index()
+            df = df.groupby(svar_names_no_seed + ["pop_idx"]).mean().reset_index()
         # Calculate RMSE
         if percentage:
             df['MSE'] = ((df[data_name] - df[criteria])/df[criteria]).pow(2)
         else:
             df['MSE'] = (df[data_name] - df[criteria]).pow(2)
-        df = df.groupby(self.svar_names).mean().reset_index()
         df["RMSE"] = df["MSE"].pow(1/2)
-        if seed_average_at != "before":
-            df = df.groupby(self.svar_names[:3]).mean().reset_index()
+        df = df.groupby(svar_names_no_seed).mean().reset_index()
         file_name = f"RMSE_percentage={percentage}_data={data_name}_{poi_str}"
         save_path = os.path.join(self.rdir, 'heatmap_rmse')
         os.system(f"mkdir -p {save_path}")
@@ -457,7 +468,7 @@ class Scan:
     def wrap_th_heatmap(self, poi=None, seed_average_at="waveform"):
         """Wrap function for the thalamic data heatmap."""
         # Load data
-        if self.results["tha-psth"] is None:
+        if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_th_heatmap(): No data for tha-psth!")
             return
         df = self.results["tha-psth"]
@@ -543,13 +554,13 @@ def main():
     # Initialize and load
     scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
-    #scan.load(inputs, "results_lyr.csv")
-    #scan.load(inputs, "results_frs.csv")
+    scan.load(inputs, "results_lyr.csv")
+    scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    #scan.wrap_fr_mean()
-    #scan.wrap_fr_median()
-    #scan.wrap_ai()
+    scan.wrap_fr_mean()
+    scan.wrap_fr_median()
+    scan.wrap_ai()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])

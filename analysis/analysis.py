@@ -26,6 +26,7 @@ class Analysis:
         lyr_fn="layers.csv",
         save_data=False,
         multiple_seed=False,
+        save_frs=False,
     ):
         self.network = network
         self.net_dict = network.net_dict
@@ -33,6 +34,7 @@ class Analysis:
         self.stim_dict = network.stim_dict
         self.save_data = save_data
         self.multiple_seed = multiple_seed
+        self.save_frs = save_frs
         if len(self.net_dict["stp_dict"]) > 0:
             self.has_stp = True
         else:
@@ -204,9 +206,6 @@ class Analysis:
             "results_pop": copy.deepcopy(self.populations),
             "results_lyr": copy.deepcopy(self.layers),
             "results_frs": {},
-            "results_vmc": {},
-            "results_tha-psth": {},
-            "results_tha-lat": {},
         }
         # Suffix for plot filenames
         if isinstance(suffix, str):
@@ -317,7 +316,7 @@ class Analysis:
             if "results" not in key:
                 continue
             # Skip individual firing rates
-            if not self.save_data and key == "results_frs":
+            if not self.save_frs and key == "results_frs":
                 continue
             # Change to DataFrame
             if not isinstance(self.rdict[key], pd.DataFrame):

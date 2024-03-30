@@ -29,13 +29,14 @@ import helper as helper_functions
 
 RUN_SIM = True
 
-USE_STP = False  # Turn on/off STP
+USE_STP = True  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
-# SEED = 55  # Random seed for the simulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
 SEEDS = [55, 56]
+# SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+MULTIPLE_SEED = (len(SEEDS) > 1)
 
 def run(seed):
     # Initialize the network
@@ -44,8 +45,10 @@ def run(seed):
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
-        Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
-        Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
+        Ks_static={"Exc": 5000, "PV": 6800, "SOM": 2500, "VIP": 3400},
+        Ks_stp={"Exc": 5000, "PV": 6800, "SOM": 2500, "VIP": 3400},
+        # Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
+        # Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
         # tweak_deep=True,
         # tweak_tc=True,
@@ -65,18 +68,18 @@ def run(seed):
     prebuild = time.time()
     network.build()
     postbuild = time.time()
+
     # Run simulation
     if RUN_SIM:
         network.simulate()
     postsim = time.time()
+
     # Save real time factor
     spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
-    helper_functions.save_rtf(
-        postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath
-    )
+    helper_functions.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
 
     # Do data analysis
-    analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM, multiple_seed=True)
+    analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM, multiple_seed=MULTIPLE_SEED, save_frs=helper.save_frs)
     analysis.run(network.rs_window)
 
     # Clean spike recording data after analysis is done
@@ -89,14 +92,17 @@ def run(seed):
     return analysis
 
 if __name__ == "__main__":
+    # Run simulations for different seeds
     objects = []
     for i, seed in enumerate(SEEDS):
         object = run(seed)
         objects.append(object)
         static_folder = os.path.join(object.sim_dict["data_path"], "static")
         if os.path.isdir(static_folder) and i != len(SEEDS)-1:
+            print("Removing STP data...")
             os.system(f"rm -rf {static_folder}")
 
+    # Concatenate result files
     data_path = objects[0].sim_dict["data_path"]
     for key, value in objects[0].rdict.items():
         if "result" not in key:
@@ -105,9 +111,14 @@ if __name__ == "__main__":
         for i, object in enumerate(objects):
             seed = object.sim_dict["master_seed"]
             file_name = os.path.join(data_path, f"{key}_{seed}.csv")
+            if not os.path.isfile(file_name):
+                print(f"{file_name} does not exist! Dropping out.")
+                df = None
+                break
             df_seed = pd.read_csv(file_name)
             if df is None:
                 df = copy.deepcopy(df_seed)
             else:
                 df = pd.concat((df, df_seed), axis=0)
-        df.to_csv(os.path.join(data_path, f"{key}.csv"), index=False)
+        if isinstance(df, pd.DataFrame):
+            df.to_csv(os.path.join(data_path, f"{key}.csv"), index=False)

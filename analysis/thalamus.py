@@ -147,6 +147,7 @@ class Thalamus:
             )
         psth_ctypes = pd.DataFrame(data_ctypes["psth"])
 
+        self.main.rdic["results_tha-psth"] = {}
         self.main.rdict["results_tha-psth"].update(psth_pops)
         self.main.rdict["results_tha-psth"].update(psth_ctypes)
 

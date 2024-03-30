@@ -12,3 +12,4 @@ __pycache__/
 *.png
 *.tif
 .~*
+use_stp.out
