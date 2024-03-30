@@ -19,7 +19,6 @@
 #SBATCH --cpus-per-task 1
 #SBATCH --output=out.txt
 #SBATCH --error=err.txt
-#SBATCH --partition=blaustein,hamstein
 #SBATCH --exclude=hambach[41-44]
 
 # Handle software dependencies (change this depending on the tools available)
@@ -42,7 +41,6 @@ snakemake --jobs 50\
                             --output=out/{jobid}.out \
                             --cpus-per-task={cluster.nCPUs} \
                             --mem={cluster.mem} \
-                            --partition=blaustein,hamstein \
                             --exclude=hambach[41-44] \
                             --time={cluster.time}" \
           --keep-incomplete\

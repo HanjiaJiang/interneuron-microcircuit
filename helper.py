@@ -274,6 +274,7 @@ class Helper:
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.save_frs = True
         self.set_default_module()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
         if self.weight_record:
@@ -293,9 +294,6 @@ class Helper:
 
     def set_default_module(self):
         """Set the model for STP, thalamic input, cell-type-specific-stimulation, etc."""
-        if self.ctype_stim == -1:
-            # save neuronal firing rates if not cell-type-specific stimulation
-            self.save_frs = True
         self.set_Ks(self.Ks_static)
         if self.use_stp:
             self.set_Ks(self.Ks_stp) # testing
@@ -303,6 +301,7 @@ class Helper:
         if self.thalamus:
             self.set_thalamus()
         if self.ctype_stim >= 0:
+            self.save_frs = False
             if self.ctype_stim < 7:
                 self.set_ctype_stim(self.ctype_stim)
             # For L4 SOM test
