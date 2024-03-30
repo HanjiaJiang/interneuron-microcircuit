@@ -224,7 +224,7 @@ class Scan:
             target = int(group["ctypestim-target"].iloc[0])
             # Save data
             dict_target = {}
-            dict_target["ctype_stim"] = ctype_stim
+            dict_target["target"] = target
             dict_target["xs"] = xs
             dict_target["ys"] = ys
             dict_target["sem"] = df_tmp.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
@@ -244,7 +244,7 @@ class Scan:
                     df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
                     sig_data[a, i] = p
             dict_target["p"] = sig_data
-            data[str(target)] = dict_target
+            data[str(int(ctype_stim))] = dict_target
         return data, df_stats
 
     def wrap_ctypestim(self):
@@ -258,7 +258,7 @@ class Scan:
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
-        # Obtain primary data
+        # Load primary data
         data_primary, df_stats_primary = self.get_ctypestim_data(df_primary, col_lvl, col_fr)
         # Load secondary data
         if "pop-sec" in self.results:
@@ -272,30 +272,31 @@ class Scan:
         inset_locs = [0, 0, 0, 2, 0, 0, 8]
         arrow_ctypes = ["VIP", None, None, "Exc", "SOM", None, "Exc"]
         for key, value in data_primary.items():
+            # The target (actually stimulate population) index
             target = value["target"]
-            # Inset positions for different cases
+            # Set additional elements in the plot
+            # 1. inset positions for different cases
             inset_loc = inset_locs[target] if target < len(inset_locs) else 0
-            # Add arrow to highlight a cell type
+            # 2. add arrow to highlight a certain cell types
             arrow_ctype = arrow_ctypes[target] if target < len(arrow_ctypes) else None
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
             else:
                 poi = [4, 5, 6]
-            # Data to be plotted
+            # Get primary data
             xs = value["xs"]
             ys = value["ys"][poi]
             target_in = poi.index(target)
-            # Secondary data
+            err_data = value["sem"][poi]
+            sig_data = value["p"][poi]
+            # Get secondary data
             if key in data_sec:
                 ys_sec = data_sec[key]["ys"][poi]
                 err_data_sec = data_sec[key]["sem"][poi]
             else:
                 ys_sec = None
                 err_data_sec = None
-            # Determine error data
-            err_data = value["sem"][poi]
-            sig_data = value["p"][poi]
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
