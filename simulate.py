@@ -29,13 +29,13 @@ import helper as helper_functions
 
 RUN_SIM = True
 
-USE_STP = True  # Turn on/off STP
+USE_STP = False  # Turn on/off STP
 THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
-SEEDS = [55, 56]
-# SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+# SEEDS = [55, 56]
+SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 MULTIPLE_SEED = (len(SEEDS) > 1)
 
 def run(seed):
