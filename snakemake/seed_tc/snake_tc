@@ -1,0 +1,39 @@
+MODULE = "tweak-tc"
+
+RATE_TIME = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2", "160e-2", "170e-2", "180e-2", "190e-2", "200e-2"]
+PSP = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2"]
+DELAY = ["100e-2", "110e-2", "120e-2", "130e-2", "140e-2", "150e-2", "160e-2", "170e-2", "180e-2", "190e-2", "200e-2"]
+NONE = [0]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}.out', a=RATE_TIME, b=PSP, c=DELAY, d=NONE)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py rate_time psp delay none {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}.out'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin'
+    shell:
+        '''
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
+        fi
+        > {params.finish}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}/touched', a=RATE_TIME, b=PSP, c=DELAY, d=NONE))
+    shell:
+       '''
+       echo {output}
+       '''

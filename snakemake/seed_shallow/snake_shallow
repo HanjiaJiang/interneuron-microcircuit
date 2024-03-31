@@ -1,0 +1,39 @@
+MODULE = "tweak-shallow"
+
+EXC_FACTOR = ["010e-2", "020e-2", "030e-2", "040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+SOM_FACTOR = ["010e-2", "020e-2", "030e-2", "040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+VIP_FACTOR = ["010e-2", "020e-2", "030e-2", "040e-2", "050e-2", "060e-2", "070e-2", "080e-2", "090e-2", "100e-2"]
+NONE = [0]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}.out', a=EXC_FACTOR, b=SOM_FACTOR, c=VIP_FACTOR, d=NONE)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py exc_factor som_factor vip_factor none {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}.out'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin'
+    shell:
+        '''
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
+        fi
+        > {params.finish}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}/touched', a=EXC_FACTOR, b=SOM_FACTOR, c=VIP_FACTOR, d=NONE))
+    shell:
+       '''
+       echo {output}
+       '''
