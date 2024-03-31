@@ -16,20 +16,21 @@ rule all:
     shell:
         '''
         mkdir -p result
-        python scans.py stp thalamus ctype_stim seed {input}
+        python scans.py stp thalamus ctype_stim seed_in {input}
         '''
 
 rule simulate:
     input: 'scans/{a},{b},{c},{d}/touched'
     output: 'scans/{a},{b},{c},{d}.out'
-    params: module=MODULE, result='scans/{a}_{b}_{c}_{d}/results_pop.csv', wr=WEIGHT_RECORD
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin', wr=WEIGHT_RECORD
     shell:
         '''
-        if [[ -f {params.result} ]] || [[ -f "results_pop.csv" ]]; then
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
           echo "Simulation already done."
         else
           python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
         fi
+        > {params.finish}
         > {output}
         '''
 

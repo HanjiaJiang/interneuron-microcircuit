@@ -34,8 +34,8 @@ THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
-# SEEDS = [55, 56]
-SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+SEEDS = [1]
+#SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 MULTIPLE_SEED = (len(SEEDS) > 1)
 
 def run(seed):
@@ -45,8 +45,8 @@ def run(seed):
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
-        Ks_static={"Exc": 5000, "PV": 6800, "SOM": 2500, "VIP": 3400},
-        Ks_stp={"Exc": 5000, "PV": 6800, "SOM": 2500, "VIP": 3400},
+        Ks_static={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3300},
+        Ks_stp={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3300},
         # Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
         # Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
