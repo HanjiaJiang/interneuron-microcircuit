@@ -254,6 +254,7 @@ def plotpsthlayer(
     smwindow=10,
     smorder=3,
     vpm=False,
+    filter=True,
 ):
     """Plot cell-type-specific peristimulus time histogram (PSTH) of different cortical layers, in response to thalamic stimulation."""
     # Set figure
@@ -261,7 +262,7 @@ def plotpsthlayer(
     for i, pop_name in enumerate(pop_names):
         color, lyr_idx = colors[i], pop_lyrs[i]
         pname = label_replace(pop_name)
-        ys_i = savgol_filter(ys[i], smwindow, smorder)
+        ys_i = savgol_filter(ys[i], smwindow, smorder) if filter else ys[i]
         axs[lyr_idx].plot(
             xs, ys_i, color=color, linewidth=lw, label=pname, zorder=13 - i
         )
