@@ -74,31 +74,42 @@ def plotctypestim(
     target,
     ctypes,
     colors,
-    err_data=None,
     err_type="bar",
+    err_data=None,
     sig_data=None,
-    ylims=None,
+    ylims=(-0.1, 2.1),
     suffix="",
     figsize=(1.5, 3),
     normline=False,
     llabel="",
     legend=True,
     spath="",
-    mark_significance=False,
     inset_loc=0,
     inset_ctype=None,
     ys_sec=None,
     err_sec=None,
+    sig_sec=None,
     ys_ter=None,
     err_ter=None,
+    sig_ter=None,
     arrow_ctype=None,
+    mark_significance=False,
 ):
     """Plot results of cell-type-specific stimulation."""
+    # Mark significance (for insets)
+    def mark_significance(ax_in, xs_in, ys_in, err_in, sig_in, color_in):
+        if not mark_significance or ys_in is None or err_in is None or sig_in is None:
+            return
+        pos = ys_in + err_in
+        for i in range(len(sig_in)):
+            if sig_in[i] <= 0.05:
+                ax_in.text(xs_in[i], pos[i], "*", va="bottom", ha="center", fontsize="xx-small", color=color_in, fontweight="bold", clip_on=True)
     # Population labels
     pop_labels = [rf"$\bf{{{llabel}\ {x}}}$" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
     # Style
     fig = plt.figure(figsize=figsize)
     ax = fig.gca()
+    elw = 0.5
     # Set dashes for stimulated target
     dashes = [(1, 0) for i in range(len(ys))]
     dashes[target] = (2, 2)
@@ -113,30 +124,28 @@ def plotctypestim(
             yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
             ax.errorbar(
                 xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
-                elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
+                elinewidth=elw, marker="o", markersize=2, label=pop_labels[i])
         # inset
         if inset_loc > 0 and ctypes[i] == inset_ctype:
             axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.0, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
             if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
-                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1)
+                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1)
+                if isinstance(sig_data, np.ndarray):
+                    mark_significance(axin, xs, ys[i], err_data[i], sig_data[i], colors[i])
             if isinstance(ys_sec, np.ndarray) and isinstance(err_sec, np.ndarray):
-                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1, linestyle="--")
+                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1, linestyle="--")
+                if isinstance(sig_sec, np.ndarray):
+                    mark_significance(axin, xs, ys_sec[i], err_sec[i], sig_sec[i], colors[i])
             if isinstance(ys_ter, np.ndarray) and isinstance(err_ter, np.ndarray):
-                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1, linestyle=":")
+                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1, linestyle=":")
+                if isinstance(sig_ter, np.ndarray):
+                    mark_significance(axin, xs, ys_ter[i], err_ter[i], sig_ter[i], colors[i])
             axin.set_xticks([])
             axin.tick_params(axis='y', which='major', labelsize=5, width=0.5)
             plt.setp(axin.spines.values(), lw=0.5)
     # Plot normline
     if normline:
         ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
-    # Mark significance
-    if mark_significance:
-        tmp_data = ys+err_data
-        if isinstance(sig_data, np.ndarray) and isinstance(err_data, np.ndarray):
-            for i in range(len(sig_data)):
-                for j in range(len(sig_data[0])):
-                    if sig_data[i, j] <= 0.05:
-                        ax.text(xs[j], tmp_data[i, j], "*", va="bottom", ha="center", fontsize="xx-small", color=colors[i], fontweight="bold", clip_on=True)
     # Legend
     if legend:
         ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')

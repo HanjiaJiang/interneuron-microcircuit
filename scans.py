@@ -251,14 +251,14 @@ class Scan:
         return data, df_stats
 
     def wrap_ctypestim(self,
-        inset_locs = [0, 2, 0, 2, 0, 0, 8],
-        inset_ctypes = [None, "VIP", None, "Exc", None, None, "Exc"],
+        inset_locs = [8, 2, 0, 3, 8, 0, 8],
+        inset_ctypes = ["VIP", "VIP", None, "Exc", "SOM", None, "Exc"],
         inset_sec = [False, True, False, False, False, False, False, False],
         inset_ter = [False, True, False, False, False, False, False, False],
-        arrow_ctypes = ["VIP", None, None, "Exc", "SOM", None, "Exc"],
+        arrow_ctypes = ["VIP", "VIP", None, "Exc", "SOM", None, "Exc"],
         ):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
-        # Load primary data
+        # Load primary data (df)
         df_primary = self.results["pop"]
         if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
             print("wrap_ctypestim(): No cell-type-specific stimulation data.")
@@ -267,18 +267,33 @@ class Scan:
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
-        # Load primary data
+        # Calculate percentage changes from baseline
+        cols = []
+        for col in df_primary.columns:
+            if "ctypestim_frs-norm" in col:
+                cols.append(col)
+        df_ = keep_df_numbers(df_primary, ["ctypestim-target", "populations"] + cols)
+        df_mean = (
+            df_[["ctypestim-target", "populations"] + cols]
+            .groupby(["ctypestim-target", "populations"])
+            .mean()
+            .reset_index()
+        )
+        df_mean[cols] -= 1.0
+        df_mean[cols] *= 100.0
+        df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
+        # Load primary data (plot)
         data_primary, df_stats_primary = self.get_ctypestim_data("pop", col_lvl, col_fr)
-        # Load secondary data
+        # Load secondary data (plot)
         data_sec, df_stats_sec = self.get_ctypestim_data("pop-sec", col_lvl, col_fr)
-        # Load secondary data
+        # Load tertiary data (plot)
         data_ter, df_stats_ter = self.get_ctypestim_data("pop-ter", col_lvl, col_fr)
         # Save statistical test results
         save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
         df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
         # Plot
         for i, (key, value) in enumerate(data_primary.items()):
-            # The target (actually stimulate population) index
+            # The target (actually stimulated population) index
             target = value["target"]
             # Set additional elements in the plot
             # 1. inset cell types and positions for different cases
@@ -330,7 +345,6 @@ class Scan:
                 suffix=suffix,
                 llabel=layer_label,
                 spath=self.rdir,
-                mark_significance=True,
                 inset_loc=inset_loc,
                 inset_ctype=inset_ctype,
                 ys_sec=ys_sec,
@@ -338,22 +352,8 @@ class Scan:
                 ys_ter=ys_ter,
                 err_ter=err_ter,
                 arrow_ctype=arrow_ctype,
+                mark_significance=True,
             )
-        # Calculate percentage changes from baseline
-        cols = []
-        for col in df_primary.columns:
-            if "ctypestim_frs-norm" in col:
-                cols.append(col)
-        df_ = keep_df_numbers(df_primary, ["ctypestim-target", "populations"] + cols)
-        df_mean = (
-            df_[["ctypestim-target", "populations"] + cols]
-            .groupby(["ctypestim-target", "populations"])
-            .mean()
-            .reset_index()
-        )
-        df_mean[cols] -= 1.0
-        df_mean[cols] *= 100.0
-        df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
 
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
