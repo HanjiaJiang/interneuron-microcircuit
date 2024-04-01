@@ -308,10 +308,13 @@ class Analysis:
             pad=0.2
         )
 
-    def save_results(self, keys=["results_pop", "results_lyr", "results_frs", "results_tha-psth", "results_tha-lat"]):
+    def save_results(self):
         """Save results to .csv files."""
         # Loop by keys
-        for key in keys:
+        for key in self.rdict.keys():
+            # Only save "results_..."
+            if "results" not in key:
+                continue
             # Skip individual firing rates
             if not self.save_frs and key == "results_frs":
                 continue

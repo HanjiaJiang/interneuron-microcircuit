@@ -110,6 +110,7 @@ class Scan:
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
         # data
+        df["fr_data_sd"] = (df_.groupby(["layer", "subtype"]).std().reset_index()["fr"])
         df["fr_data_25"] = (df_.groupby(["layer", "subtype"]).quantile(0.25).reset_index()["fr"])
         df["fr_data_median"] = (df_.groupby(["layer", "subtype"]).quantile(0.5).reset_index()["fr"])
         df["fr_data_75"] = (df_.groupby(["layer", "subtype"]).quantile(0.75).reset_index()["fr"])
@@ -152,21 +153,21 @@ class Scan:
             suffix=suffix_fr,
         )
 
-    def wrap_fr_by_group(self, analysis_groupby=[0, 1, 2]):
+    def wrap_fr_by_group(self, groupby=[0, 1, 2]):
         """Wrap function for firing rate mean plot."""
         if "pop" not in self.results or self.results["pop"] is None:
             print("wrap_fr_by_group(): No data for pop!")
             return
         df_ = keep_df_numbers(self.results["pop"], ["layer", "subtype"])
         # calculate by group
-        groupby = [self.svar_names[i] for i in analysis_groupby]
-        df_by_group = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
-        df_by_group["fr_data_se"] = df_.groupby(groupby + ["layer", "subtype"]).sem().reset_index()["fr_data_mu"]
+        groupby_names = [self.svar_names[i] for i in groupby]
+        df_by_group = df_.groupby(groupby_names + ["layer", "subtype"]).mean().reset_index()
+        df_by_group["fr_data_se"] = df_.groupby(groupby_names + ["layer", "subtype"]).sem().reset_index()["fr_data_mu"]
         # save individual group data and plots
         spath = os.path.join(self.rdir, 'wrap_fr_by_group')
         os.system(f"mkdir -p {spath}")
         df_by_group.to_csv(os.path.join(spath, "wrap_fr_by_group.csv"), index=False)
-        for levels, group in df_by_group.groupby(groupby):
+        for levels, group in df_by_group.groupby(groupby_names):
             plots.plotfr(
                 group,
                 self.populations["colors"].values,
@@ -587,7 +588,7 @@ def main():
 
     # Ground state
     scan.wrap_fr_mean()
-    scan.wrap_fr_by_group()
+    scan.wrap_fr_by_group(groupby=[0, 1, 2, 3])
     scan.wrap_fr_median()
     scan.wrap_ai()
 
