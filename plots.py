@@ -86,8 +86,11 @@ def plotctypestim(
     spath="",
     mark_significance=False,
     inset_loc=0,
+    inset_ctype=None,
     ys_sec=None,
-    err_data_sec=None,
+    err_sec=None,
+    ys_ter=None,
+    err_ter=None,
     arrow_ctype=None,
 ):
     """Plot results of cell-type-specific stimulation."""
@@ -112,12 +115,14 @@ def plotctypestim(
                 xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
                 elinewidth=1, marker="o", markersize=2, label=pop_labels[i])
         # inset
-        if inset_loc > 0 and ctypes[i] == "Exc":
+        if inset_loc > 0 and ctypes[i] == inset_ctype:
             axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.0, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
             if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
                 axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1)
-            if isinstance(ys_sec, np.ndarray) and isinstance(err_data_sec, np.ndarray):
-                axin.errorbar(xs, ys_sec[i], yerr=err_data_sec[i], color="teal", linewidth=1, elinewidth=1, marker="o", markersize=1)
+            if isinstance(ys_sec, np.ndarray) and isinstance(err_sec, np.ndarray):
+                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1, linestyle="--")
+            if isinstance(ys_ter, np.ndarray) and isinstance(err_ter, np.ndarray):
+                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=1, elinewidth=1, marker="o", markersize=1, linestyle=":")
             axin.set_xticks([])
             axin.tick_params(axis='y', which='major', labelsize=5, width=0.5)
             plt.setp(axin.spines.values(), lw=0.5)

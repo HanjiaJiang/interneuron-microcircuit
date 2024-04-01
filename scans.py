@@ -208,7 +208,10 @@ class Scan:
             suffix=suffix_ai,
         )
 
-    def get_ctypestim_data(self, df_in, col_lvl, col_fr):
+    def get_ctypestim_data(self, key, col_lvl, col_fr):
+        if key not in self.results or self.results[key] is None:
+            return [], []
+        df_in = self.results[key]
         df_stats = pd.DataFrame(data=dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[]))
         data = {}
         for levels, group in df_in.groupby(["ctype_stim"]):
@@ -247,36 +250,40 @@ class Scan:
             data[str(int(ctype_stim))] = dict_target
         return data, df_stats
 
-    def wrap_ctypestim(self):
+    def wrap_ctypestim(self,
+        inset_locs = [0, 2, 0, 2, 0, 0, 8],
+        inset_ctypes = [None, "VIP", None, "Exc", None, None, "Exc"],
+        inset_sec = [False, True, False, False, False, False, False, False],
+        inset_ter = [False, True, False, False, False, False, False, False],
+        arrow_ctypes = ["VIP", None, None, "Exc", "SOM", None, "Exc"],
+        ):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data
         df_primary = self.results["pop"]
         if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
-            print("No cell-type-specific stimulation data.")
+            print("wrap_ctypestim(): No cell-type-specific stimulation data.")
             return
         # Headers for firing rate
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
         # Load primary data
-        data_primary, df_stats_primary = self.get_ctypestim_data(df_primary, col_lvl, col_fr)
+        data_primary, df_stats_primary = self.get_ctypestim_data("pop", col_lvl, col_fr)
         # Load secondary data
-        if "pop-sec" in self.results:
-            data_sec, df_stats_sec = self.get_ctypestim_data(self.results["pop-sec"], col_lvl, col_fr)
-        else:
-            data_sec = []
+        data_sec, df_stats_sec = self.get_ctypestim_data("pop-sec", col_lvl, col_fr)
+        # Load secondary data
+        data_ter, df_stats_ter = self.get_ctypestim_data("pop-ter", col_lvl, col_fr)
         # Save statistical test results
         save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
         df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
         # Plot
-        inset_locs = [0, 0, 0, 2, 0, 0, 8]
-        arrow_ctypes = ["VIP", None, None, "Exc", "SOM", None, "Exc"]
-        for key, value in data_primary.items():
+        for i, (key, value) in enumerate(data_primary.items()):
             # The target (actually stimulate population) index
             target = value["target"]
             # Set additional elements in the plot
-            # 1. inset positions for different cases
+            # 1. inset cell types and positions for different cases
             inset_loc = inset_locs[target] if target < len(inset_locs) else 0
+            inset_ctype = inset_ctypes[target] if target < len(inset_ctypes) else None
             # 2. add arrow to highlight a certain cell types
             arrow_ctype = arrow_ctypes[target] if target < len(arrow_ctypes) else None
             # Set populations of interest
@@ -291,12 +298,19 @@ class Scan:
             err_data = value["sem"][poi]
             sig_data = value["p"][poi]
             # Get secondary data
-            if key in data_sec:
-                ys_sec = data_sec[key]["ys"][poi]
-                err_data_sec = data_sec[key]["sem"][poi]
+            if key in data_sec and inset_sec[i]:
+                ys_sec = data_ter[key]["ys"][poi]
+                err_sec = data_sec[key]["sem"][poi]
             else:
                 ys_sec = None
-                err_data_sec = None
+                err_sec = None
+            # Get tertiary data
+            if key in data_ter and inset_ter[i]:
+                ys_ter = data_ter[key]["ys"][poi]
+                err_ter = data_sec[key]["sem"][poi]
+            else:
+                ys_ter = None
+                err_ter = None
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
@@ -316,9 +330,13 @@ class Scan:
                 suffix=suffix,
                 llabel=layer_label,
                 spath=self.rdir,
+                mark_significance=True,
                 inset_loc=inset_loc,
+                inset_ctype=inset_ctype,
                 ys_sec=ys_sec,
-                err_data_sec=err_data_sec,
+                err_sec=err_sec,
+                ys_ter=ys_ter,
+                err_ter=err_ter,
                 arrow_ctype=arrow_ctype,
             )
         # Calculate percentage changes from baseline
