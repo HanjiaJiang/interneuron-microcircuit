@@ -19,15 +19,15 @@ rule all:
 rule simulate:
     input: 'scans/{a}_{b}_{c}_{d}/touched'
     output: 'scans/{a}_{b}_{c}_{d}.out'
-    params: module=MODULE, result='scans/{a}_{b}_{c}_{d}.fin'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin'
     shell:
         '''
-        if [[ -f {params.result} ]] || [[ -f "results_pop.csv" ]]; then
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
           echo "Simulation already done."
         else
           python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
         fi
-        > {params.result}
+        > {params.finish}
         > {output}
         '''
 

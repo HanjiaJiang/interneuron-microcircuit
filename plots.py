@@ -252,7 +252,7 @@ def plotpsthlayer(
     figsize=(2, 4),
     spath="",
     smwindow=10,
-    smorder=3,
+    smorder=4,
     vpm=False,
     filter=True,
 ):
