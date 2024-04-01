@@ -129,7 +129,7 @@ class Scan:
             ylims=(-5.0, 115.0)
         )
 
-    def wrap_fr_mean(self, analysis_groupby=[0, 1, 2]):
+    def wrap_fr_mean(self):
         """Wrap function for firing rate mean plot."""
         if "frs" not in self.results or self.results["frs"] is None:
             print("wrap_fr_mean(): No data for frs!")
@@ -151,22 +151,30 @@ class Scan:
             spath=self.rdir,
             suffix=suffix_fr,
         )
-        # extra analysis
+
+    def wrap_fr_by_group(self, analysis_groupby=[0, 1, 2]):
+        """Wrap function for firing rate mean plot."""
+        if "pop" not in self.results or self.results["pop"] is None:
+            print("wrap_fr_by_group(): No data for pop!")
+            return
+        df_ = keep_df_numbers(self.results["pop"], ["layer", "subtype"])
+        # calculate by group
         groupby = [self.svar_names[i] for i in analysis_groupby]
-        df_analysis = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
-        df_analysis.to_csv(os.path.join(self.rdir, "wrap_fr_mean_analysis.csv"), index=False)
-        # save individual group plots
-        spath_fr = os.path.join(self.rdir, 'wrap_fr_mean')
-        os.system(f"mkdir -p {spath_fr}")
-        for levels, group in df_.groupby(groupby):
+        df_by_group = df_.groupby(groupby + ["layer", "subtype"]).mean().reset_index()
+        df_by_group["fr_data_se"] = df_.groupby(groupby + ["layer", "subtype"]).sem().reset_index()["fr_data_mu"]
+        # save individual group data and plots
+        spath = os.path.join(self.rdir, 'wrap_fr_by_group')
+        os.system(f"mkdir -p {spath}")
+        df_by_group.to_csv(os.path.join(spath, "wrap_fr_by_group.csv"), index=False)
+        for levels, group in df_by_group.groupby(groupby):
             plots.plotfr(
-                group.groupby(["layer", "subtype"]).mean().reset_index(),
+                group,
                 self.populations["colors"].values,
-                dkey="fr",
-                dekey="fr_cri_se",
+                dkey="fr_data_mu",
+                dekey="fr_data_se",
                 ckey="fr_cri_mu",
                 cekey="fr_cri_se",
-                spath=spath_fr,
+                spath=spath,
                 suffix=f"_{','.join([str(x) for x in levels])}",
             )
 
@@ -579,6 +587,7 @@ def main():
 
     # Ground state
     scan.wrap_fr_mean()
+    scan.wrap_fr_by_group()
     scan.wrap_fr_median()
     scan.wrap_ai()
 
