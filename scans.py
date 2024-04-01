@@ -506,6 +506,7 @@ class Scan:
         if seed_average_at == "waveform":
             print("Take seed-average at waveform!")
             df = df.groupby(self.svar_names[:3] + ["time"]).mean().reset_index()
+            df.to_csv("result_tha-psth_averaged.csv", index=False)
         df_peak = None
         init_flag = True
         for levels, group in df.groupby(self.svar_names):
