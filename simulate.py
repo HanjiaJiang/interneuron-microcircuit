@@ -120,5 +120,6 @@ if __name__ == "__main__":
                 df = copy.deepcopy(df_seed)
             else:
                 df = pd.concat((df, df_seed), axis=0)
+            os.system(f"rm {file_name}")
         if isinstance(df, pd.DataFrame):
             df.to_csv(os.path.join(data_path, f"{key}.csv"), index=False)

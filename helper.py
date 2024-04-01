@@ -307,6 +307,7 @@ class Helper:
             self.set_Ks(self.Ks_stp) # testing
             self.set_stp()
         if self.thalamus:
+            self.save_frs = False
             self.set_thalamus()
         if self.ctype_stim >= 0:
             self.save_frs = False

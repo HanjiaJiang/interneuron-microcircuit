@@ -27,6 +27,7 @@ import matplotlib.patches as patches
 import matplotlib.ticker as ticker
 from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 import seaborn as sns
 
 EPS_ON = True
