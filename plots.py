@@ -126,18 +126,19 @@ def plotctypestim(
                 xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
                 elinewidth=elw, marker="o", markersize=2, label=pop_labels[i])
         # inset
+        inset_lw, inset_markersize = 0.5, 0.5
         if inset_loc > 0 and ctypes[i] == inset_ctype:
             axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.0, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
             if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
-                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1)
+                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize)
                 if isinstance(sig_data, np.ndarray):
                     mark_significance(axin, xs, ys[i], err_data[i], sig_data[i], colors[i])
             if isinstance(ys_sec, np.ndarray) and isinstance(err_sec, np.ndarray):
-                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1, linestyle="--")
+                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize, linestyle="--")
                 if isinstance(sig_sec, np.ndarray):
                     mark_significance(axin, xs, ys_sec[i], err_sec[i], sig_sec[i], colors[i])
             if isinstance(ys_ter, np.ndarray) and isinstance(err_ter, np.ndarray):
-                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=1, elinewidth=elw, marker="o", markersize=1, linestyle=":")
+                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize, linestyle=":")
                 if isinstance(sig_ter, np.ndarray):
                     mark_significance(axin, xs, ys_ter[i], err_ter[i], sig_ter[i], colors[i])
             axin.set_xticks([])

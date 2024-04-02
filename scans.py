@@ -323,18 +323,22 @@ class Scan:
             sig_data = value["p"][poi]
             # Get secondary data
             if key in data_sec and inset_sec[i]:
-                ys_sec = data_ter[key]["ys"][poi]
+                ys_sec = data_sec[key]["ys"][poi]
                 err_sec = data_sec[key]["sem"][poi]
+                sig_sec = data_sec[key]["p"][poi]
             else:
                 ys_sec = None
                 err_sec = None
+                sig_sec = None
             # Get tertiary data
             if key in data_ter and inset_ter[i]:
                 ys_ter = data_ter[key]["ys"][poi]
-                err_ter = data_sec[key]["sem"][poi]
+                err_ter = data_ter[key]["sem"][poi]
+                sig_ter = data_ter[key]["p"][poi]
             else:
                 ys_ter = None
                 err_ter = None
+                sig_ter = None
             # Celltype tags and colors
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
@@ -358,8 +362,10 @@ class Scan:
                 inset_ctype=inset_ctype,
                 ys_sec=ys_sec,
                 err_sec=err_sec,
+                sig_sec=sig_sec,
                 ys_ter=ys_ter,
                 err_ter=err_ter,
+                sig_ter=sig_ter,
                 arrow_ctype=arrow_ctype,
                 mark_significance=True,
             )
@@ -583,6 +589,7 @@ def main():
     # Initialize and load
     scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
+    scan.load(inputs, "results_pop-sec.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
 
