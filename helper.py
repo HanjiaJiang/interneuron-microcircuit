@@ -324,7 +324,7 @@ class Helper:
                 self.set_ctype_stim(6)
             # For paradoxical effect
             elif self.ctype_stim == 201:
-                CTYPE_STIM_RATES[1] = 400.0
+                CTYPE_STIM_RATES[1] = 200.0
                 self.set_ctype_stim(1)
             else:
                 raise ValueError(
