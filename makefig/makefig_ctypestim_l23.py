@@ -7,14 +7,15 @@ import os
 cm_per_inch = 2.54
 
 # plot dimensions
-h_plots = 3*cm_per_inch        # height of plots
-h_label = 0.25*cm_per_inch       # height of label
-w_ctypestim = 1.5*cm_per_inch      # width of raster and firing rate plots
-w_resting_state = 2*cm_per_inch  # width of corr and CV ISI plots
-border_width = 0.2               # define border width in inch
+n_col_panel, n_row_panel = 4, 2
+h_panel = 3*cm_per_inch
+h_space = 0.25*cm_per_inch
+w_panel = 1.5*cm_per_inch
+w_space = 0.25*cm_per_inch
+border_width = 0.1                # inch
 
 # calculate figure size in cm and inch
-figure_size_cm = (4*w_ctypestim + w_resting_state, 2*h_plots + 2*h_label)
+figure_size_cm = (n_col_panel*(w_panel+w_space)+w_space, n_row_panel*(h_panel+h_space))
 figure_size_inch = (figure_size_cm[0]/cm_per_inch + border_width, figure_size_cm[1]/cm_per_inch + border_width)
 
 # calculate figure left and bottom boundaries in cm
@@ -53,8 +54,8 @@ def some_matplotlib_figure(
         fig_size=(8, 4),             ## figure size (width, height) in inches
         font_size=20,                ## font size
         dpi=400,                     ## print resolution
-        panel_label_pos=(0.05,0.95),  ## x-/y- positions of panel labels (in units of axis size)
-        panel_title_pos=(0.2,0.95)
+        panel_label_pos=(0.1,0.95),  ## x-/y- positions of panel labels (in units of axis size)
+        panel_title_pos=(0.25,0.95)
     ):
     '''
     Creates some matplotlib figure and saves the result as pdf.
@@ -169,7 +170,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
         file.write(r"    {\includegraphics{%s}};" % (ext_file_name))
         file.write("\n")
     if draw_grid:
-        file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-(w_ctypestim+w_resting_state), -(h_plots+h_label), (w_ctypestim+w_resting_state), (h_plots+h_label)))
+        file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-0.5*figure_size_cm[0], -0.5*figure_size_cm[1], 0.5*figure_size_cm[0], 0.5*figure_size_cm[1]))
         file.write("\n")
     file.write(r"  \end{tikzpicture}%")
     file.write("\n")
@@ -179,9 +180,6 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
     file.write("\n")
 
     file.close()
-
-    ## generate pdf of composite figure using pdflatex
-    os.system('pdflatex %s.tex' % composite_figure_name_root)
 
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (composite_figure_name_root,composite_figure_name_root,composite_figure_name_root))
@@ -203,30 +201,22 @@ ext_file_names = [
     'ctype_stim_1_static',
     'ctype_stim_2_static',
     'ctype_stim_3_static',
-    'plotraster_10000,10200_static',
-    'fr_median_static',
     'ctype_stim_0_stp',
     'ctype_stim_1_stp',
     'ctype_stim_2_stp',
     'ctype_stim_3_stp',
-    'plotraster_10000,10200_stp',
-    'fr_median_stp',
 ]
 
 ## panel position in the composite figure
 pos_ext_figure = {
-    'ctype_stim_0_static': (figure_left+0.5*w_ctypestim, 0.5*h_plots),
-    'ctype_stim_1_static': (figure_left+1.5*w_ctypestim, 0.5*h_plots),
-    'ctype_stim_2_static': (figure_left+2.5*w_ctypestim, 0.5*h_plots),
-    'ctype_stim_3_static': (figure_left+3.5*w_ctypestim, 0.5*h_plots),
-    'plotraster_10000,10200_static': (figure_left+4*w_ctypestim+0.5*w_resting_state, 0.75*h_plots),
-    'fr_median_static': (figure_left+4*w_ctypestim+0.5*w_resting_state, 0.25*h_plots),
-    'ctype_stim_0_stp': (figure_left+0.5*w_ctypestim, figure_bottom+0.5*h_plots),
-    'ctype_stim_1_stp': (figure_left+1.5*w_ctypestim, figure_bottom+0.5*h_plots),
-    'ctype_stim_2_stp': (figure_left+2.5*w_ctypestim, figure_bottom+0.5*h_plots),
-    'ctype_stim_3_stp': (figure_left+3.5*w_ctypestim, figure_bottom+0.5*h_plots),
-    'plotraster_10000,10200_stp': (figure_left+4*w_ctypestim+0.5*w_resting_state, figure_bottom+0.75*h_plots),
-    'fr_median_stp': (figure_left+4*w_ctypestim+0.5*w_resting_state, figure_bottom+0.25*h_plots),
+    'ctype_stim_0_static': (figure_left+0.5*w_panel+1*w_space, 0.5*h_panel),
+    'ctype_stim_1_static': (figure_left+1.5*w_panel+2*w_space, 0.5*h_panel),
+    'ctype_stim_2_static': (figure_left+2.5*w_panel+3*w_space, 0.5*h_panel),
+    'ctype_stim_3_static': (figure_left+3.5*w_panel+4*w_space, 0.5*h_panel),
+    'ctype_stim_0_stp': (figure_left+0.5*w_panel+1*w_space, figure_bottom+0.5*h_panel),
+    'ctype_stim_1_stp': (figure_left+1.5*w_panel+2*w_space, figure_bottom+0.5*h_panel),
+    'ctype_stim_2_stp': (figure_left+2.5*w_panel+3*w_space, figure_bottom+0.5*h_panel),
+    'ctype_stim_3_stp': (figure_left+3.5*w_panel+4*w_space, figure_bottom+0.5*h_panel),
     }
 
 ## create the composite figure

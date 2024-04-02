@@ -7,19 +7,19 @@ import os
 cm_per_inch = 2.54
 
 # plot dimensions
-h_plots = 1.5*cm_per_inch        # height of plots
-h_label = 0.25*cm_per_inch       # height of label
+h_panel = 1.5*cm_per_inch        # height of panel (plot)
+h_space = 0.25*cm_per_inch       # height of space (label)
 w_raster_fr = 2*cm_per_inch      # width of raster and firing rate plots
 w_corr_cvisi = 1.25*cm_per_inch  # width of corr and CV ISI plots
 border_width = 0.1               # define border width in inch (to avoid error)
 
 # calculate figure size in cm and inch
-figure_size_cm = (2*w_raster_fr + 2*w_corr_cvisi, 2*h_plots + 2*h_label)
+figure_size_cm = (2*w_raster_fr + 2*w_corr_cvisi, 2*h_panel + 2*h_space)
 figure_size_inch = (figure_size_cm[0]/cm_per_inch + border_width, figure_size_cm[1]/cm_per_inch + border_width)
 
 # calculate figure left and bottom boundaries in cm
 figure_left_side = -(w_raster_fr + w_corr_cvisi)
-figure_bottom_side = -(h_plots + h_label)
+figure_bottom_side = -(h_panel + h_space)
 
 #####################################
 def panel_label(s,pos, size=15, bold=True):
@@ -169,7 +169,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
         file.write(r"    {\includegraphics{%s}};" % (ext_file_name))
         file.write("\n")
     if draw_grid:
-        file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-(w_raster_fr+w_corr_cvisi), -(h_plots+h_label), (w_raster_fr+w_corr_cvisi), (h_plots+h_label)))
+        file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-(w_raster_fr+w_corr_cvisi), -(h_panel+h_space), (w_raster_fr+w_corr_cvisi), (h_panel+h_space)))
         file.write("\n")
     file.write(r"  \end{tikzpicture}%")
     file.write("\n")
@@ -181,7 +181,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
     file.close()
 
     ## generate pdf of composite figure using pdflatex
-    os.system('pdflatex %s.tex' % composite_figure_name_root)
+    #os.system('pdflatex %s.tex' % composite_figure_name_root)
 
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (composite_figure_name_root,composite_figure_name_root,composite_figure_name_root))
@@ -211,14 +211,14 @@ ext_file_names = [
 
 ## panel position in the composite figure
 pos_ext_figure = {
-    'plotraster_10000,10200_static': (figure_left_side+0.5*w_raster_fr, 0.5*h_plots), 
-    'fr_median_static': (figure_left_side+1.5*w_raster_fr, 0.5*h_plots),
-    'corr_static': (figure_left_side+2.0*w_raster_fr+0.5*w_corr_cvisi, 0.5*h_plots),
-    'cvisi_static': (figure_left_side+2.0*w_raster_fr+1.5*w_corr_cvisi, 0.5*h_plots),
-    'plotraster_10000,10200_stp': (figure_left_side+0.5*w_raster_fr, figure_bottom_side+0.5*h_plots),
-    'fr_median_stp': (figure_left_side+1.5*w_raster_fr, figure_bottom_side+0.5*h_plots),
-    'corr_stp': (figure_left_side+2.0*w_raster_fr+0.5*w_corr_cvisi, figure_bottom_side+0.5*h_plots),
-    'cvisi_stp': (figure_left_side+2.0*w_raster_fr+1.5*w_corr_cvisi, figure_bottom_side+0.5*h_plots),
+    'plotraster_10000,10200_static': (figure_left_side+0.5*w_raster_fr, 0.5*h_panel),
+    'fr_median_static': (figure_left_side+1.5*w_raster_fr, 0.5*h_panel),
+    'corr_static': (figure_left_side+2.0*w_raster_fr+0.5*w_corr_cvisi, 0.5*h_panel),
+    'cvisi_static': (figure_left_side+2.0*w_raster_fr+1.5*w_corr_cvisi, 0.5*h_panel),
+    'plotraster_10000,10200_stp': (figure_left_side+0.5*w_raster_fr, figure_bottom_side+0.5*h_panel),
+    'fr_median_stp': (figure_left_side+1.5*w_raster_fr, figure_bottom_side+0.5*h_panel),
+    'corr_stp': (figure_left_side+2.0*w_raster_fr+0.5*w_corr_cvisi, figure_bottom_side+0.5*h_panel),
+    'cvisi_stp': (figure_left_side+2.0*w_raster_fr+1.5*w_corr_cvisi, figure_bottom_side+0.5*h_panel),
     }
 
 ## create the composite figure

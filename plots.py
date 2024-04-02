@@ -128,7 +128,7 @@ def plotctypestim(
         # inset
         inset_lw, inset_markersize = 0.5, 0.5
         if inset_loc > 0 and ctypes[i] == inset_ctype:
-            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.0, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
+            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.06, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
             if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
                 axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize)
                 if isinstance(sig_data, np.ndarray):
@@ -141,8 +141,7 @@ def plotctypestim(
                 axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize, linestyle=":")
                 if isinstance(sig_ter, np.ndarray):
                     mark_significance(axin, xs, ys_ter[i], err_ter[i], sig_ter[i], colors[i])
-            axin.set_xticks([])
-            axin.tick_params(axis='y', which='major', labelsize=5, width=0.5)
+            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5)
             plt.setp(axin.spines.values(), lw=0.5)
     # Plot normline
     if normline:
