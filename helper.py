@@ -67,7 +67,8 @@ class Helper:
             # based on RMSE of PSTH peak amplitutdes in L5 and L6
             self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2)
         if tweak_tc:
-            self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.4, 1.4, 1.4) # tweak-shallow + tweak-deep (PSP factor 1.2 to 1.3)
+            self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.8, 1.8, 1.8) # consider both peak time and amplitude
+            # self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.4, 1.4, 1.4) # consider peak time only
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
