@@ -94,6 +94,7 @@ def plotctypestim(
     sig_ter=None,
     arrow_ctype=None,
     mark_significance=False,
+    title=None,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Mark significance (for insets)
@@ -146,6 +147,9 @@ def plotctypestim(
     # Plot normline
     if normline:
         ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
+    # Title
+    if isinstance(title, str):
+        ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
     if legend:
         ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
