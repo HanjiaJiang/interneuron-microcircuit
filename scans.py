@@ -343,6 +343,7 @@ class Scan:
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
             # Tweak labeling
+            title = "(50% SOM" + r"$\rightarrow$" + "PV)" if int(key) == 102 else None
             layer_label = "L2/3" if target < 4 else "L4"
             stp_str = "_static" if self.stp == 0 else "_stp"
             suffix = f"ctype_stim_{key}" + stp_str
@@ -368,6 +369,7 @@ class Scan:
                 sig_ter=sig_ter,
                 arrow_ctype=arrow_ctype,
                 mark_significance=True,
+                title=title,
             )
 
     def wrap_psth(self, groupby=[0, 1, 2]):
@@ -480,23 +482,38 @@ class Scan:
         plots.plot_rbg_heatmap(df, self.svar_names, file_name, save_path, vmax)
         df[self.svar_names + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
 
-    def get_rmse_df(self, df_in, columns, baseline_values, poi, percentage=True):
-        # get RMSE of given columns
-        assert len(columns) == len(baseline_values), "get_rmse_df(): lengths do not match!"
+    def get_rmse_df(self, df_in, columns_primary, criteria_primary, poi, columns_second=None, criteria_second=None, percentage=True, suffix=""):
+        # copy DataFrame contents
         df_rmse = df_in.copy()
+        # get primary columns and criteria by poi
+        columns_primary_poi = [x for i, x in enumerate(columns_primary) if i in poi]
+        criteria_primary_poi = [x for i, x in enumerate(criteria_primary) if i in poi]
+        # (optional) get secondary columns and criteria by poi
+        if isinstance(columns_second, list) and isinstance(criteria_second, list):
+            columns_second_poi = [x for i, x in enumerate(columns_second) if i in poi]
+            criteria_second_poi = [x for i, x in enumerate(criteria_second) if i in poi]
+        else:
+            columns_second_poi = []
+            criteria_second_poi = []
+        # combine
+        columns = columns_primary_poi + columns_second_poi
+        criteria = criteria_primary_poi + criteria_second_poi
+        # square error columns (to get RMSE)
+        square_error_columns = []
+        # get square errors
         for i, col in enumerate(columns):
-            if i not in poi:
-                continue
-            if baseline_values[i] != 0.0 or percentage == False:
-                if percentage:
-                    df_rmse[col] = ((df_in[col] - baseline_values[i])/baseline_values[i])**2
+            tmp_col_name = col + "_SE"
+            square_error_columns.append(tmp_col_name)
+            if percentage:
+                if criteria[i] != 0.0:
+                    df_rmse[tmp_col_name] = ((df_rmse[col] - criteria[i])/criteria[i])**2
                 else:
-                    df_rmse[col] = (df_in[col] - baseline_values[i])**2
+                    df_rmse[tmp_col_name] = 0.0
             else:
-                df_rmse[col] = 0.0
-        columns_poi = [columns[i] for i in poi]
-        df_rmse["SSE"] = df_rmse[columns_poi].sum(axis=1)
-        df_rmse["RMSE"] = (df_rmse["SSE"]/len(columns_poi))**(1/2)
+                df_rmse[tmp_col_name] = (df_rmse[col] - criteria[i])**2
+        # get RMSE
+        df_rmse["SSE"] = df_rmse[square_error_columns].sum(axis=1)
+        df_rmse["RMSE" + suffix] = (df_rmse["SSE"]/len(square_error_columns))**(1/2)
         return df_rmse
 
     def wrap_th_heatmap(self, poi=None, seed_average_at="waveform"):
@@ -542,36 +559,27 @@ class Scan:
         df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak.csv"), index=False)
 
         # Calculate RMSE results
-        df_peak_rmse_fr = self.get_rmse_df(df_peak, populations, tfl["fr"].values, poi)
-        df_peak_rmse_fr.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_fr.csv"), index=False)
+        cols_peak_amp = populations
         cols_peak_time = [x + "_peak_time" for x in populations]
-        df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, tfl["time"].values, poi, percentage=False)
+        cri_fr = tfl["fr"].values.tolist()
+        cri_t = tfl["time"].values.tolist()
+        df_peak_rmse_fr = self.get_rmse_df(df_peak, cols_peak_amp, cri_fr, poi, suffix="_fr")
+        df_peak_rmse_fr.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_fr.csv"), index=False)
+        df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, cri_t, poi, percentage=False, suffix="_t")
         df_peak_rmse_t.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_t.csv"), index=False)
+        df_peak_rmse_both = self.get_rmse_df(df_peak, cols_peak_amp, cri_fr, poi, columns_second=cols_peak_time, criteria_second=cri_t, percentage=True, suffix="_both")
+        df_peak_rmse_both.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_both.csv"), index=False)
 
         # Save RMSE results (fr + t)
-        df_peak_rmse_fr["RMSE_fr"] = df_peak_rmse_fr["RMSE"]
-        df_peak_rmse_t["RMSE_t"] = df_peak_rmse_t["RMSE"]
-        df_peak_rmse = df_peak_rmse_fr[self.svar_names]
+        df_peak_rmse = df_peak_rmse_both[self.svar_names]
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_fr["RMSE_fr"]), axis=1)
         df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_t["RMSE_t"]), axis=1)
+        df_peak_rmse = pd.concat((df_peak_rmse, df_peak_rmse_both["RMSE_both"]), axis=1)
         # average seeds only after getting RMSE
         if seed_average_at != "waveform" and seed_average_at != "peak":
             print("Take seed-average after getting RMSE!")
             df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
         df_peak_rmse.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse.csv"), index=False)
-
-        # Plot RMSE results
-        for levels, group in df_peak_rmse_fr.groupby(self.svar_names[:2]):
-            df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
-            levels_str = np.array(levels).astype(str).tolist()
-            plots.plot_th_heatmap(
-                df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", folder_name,
-                "RMSE_fr_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
-        for levels, group in df_peak_rmse_t.groupby(self.svar_names[:2]):
-            df_tmp = group.groupby(self.svar_names[2]).max().reset_index() # to be improved
-            levels_str = np.array(levels).astype(str).tolist()
-            plots.plot_th_heatmap(df_tmp, self.svar_names[2], self.svar_names[3], "RMSE", folder_name,
-            "RMSE_t_" + "_".join(self.svar_names[:2]) + "=" + "_".join(levels_str), model_suffix, self.rdir)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
