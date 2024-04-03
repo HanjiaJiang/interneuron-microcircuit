@@ -595,7 +595,7 @@ def main():
 
     # Ground state
     scan.wrap_fr_mean()
-    scan.wrap_fr_by_group(groupby=[0, 1, 2, 3])
+    scan.wrap_fr_by_group(groupby=[0, 1, 2])
     scan.wrap_fr_median()
     scan.wrap_ai()
 
