@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
 import copy
+import math
 
 import numpy as np
 import pandas as pd
@@ -32,12 +33,37 @@ import seaborn as sns
 
 EPS_ON = True
 
-def plot_th_heatmap(df_in, index_name, column_name, value_name, folder_name, file_name, suffix, spath):
-    # plot heatmap for given variable
-    matrix = df_in.pivot_table(index=index_name, columns=column_name, values=value_name)
-    sns.heatmap(matrix, cmap="RdBu_r", annot=True, fmt="0.2f")
-    pname = os.path.join(spath, folder_name, f"{file_name + suffix}")
-    os.system(f"mkdir -p {os.path.join(spath, folder_name)}")
+def plot_th_heatmap_d3(df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path, font_size=3, n_row=1):
+    n_plots = len(set(df_in[plot_dimension]))
+    fig, axes = plt.subplots(n_row, math.ceil(n_plots/n_row), figsize=(2*n_plots, 0.5*n_row*n_plots))
+    axes_flat = axes.flatten()
+    vmin = df_in[value_name].min()
+    vmax = df_in[value_name].max()
+    for i, (levels, group) in enumerate(df_in.groupby([plot_dimension])):
+        ax = axes_flat[i]
+        matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
+        im = ax.imshow(matrix.values, cmap="RdBu_r", vmin=vmin, vmax=vmax)
+        indices = matrix.index.to_list()
+        columns = matrix.columns.to_list()
+        values = matrix.values
+        ax.set_xlabel(column_dimension)
+        ax.set_ylabel(index_dimension)
+        ax.set_xticks(np.arange(len(columns)), labels=columns, fontsize="x-small")
+        ax.set_yticks(np.arange(len(indices)), labels=indices, fontsize="x-small")
+        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
+        for i in range(len(indices)):
+            for j in range(len(columns)):
+                value_ = values[i, j]
+                if value_ < 1:
+                    value_str = f"{value_:.2f}"
+                elif value_ < 10:
+                    value_str = f"{value_:.1f}"
+                else:
+                    value_str = f"{value_:.0f}"
+                text = ax.text(j, i, value_str, ha="center", va="center", color="w", fontsize=font_size)
+        ax.set_title(f"{plot_dimension} = {levels[0]:.1f}")
+    plt.tight_layout()
+    pname = os.path.join(save_path, file_name + suffix)
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
         plt.savefig(pname + ".eps", dpi=400)
