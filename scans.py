@@ -260,7 +260,7 @@ class Scan:
         return data, df_stats
 
     def wrap_ctypestim(self,
-        inset_locs = [8, 2, 0, 3, 8, 0, 8],
+        inset_locs = [3, 2, 0, 3, 3, 0, 3],
         inset_ctypes = ["VIP", "VIP", None, "Exc", "SOM", None, "Exc"],
         inset_sec = [False, True, False, False, False, False, False, False],
         inset_ter = [False, True, False, False, False, False, False, False],

@@ -22,7 +22,7 @@ figure_left_side = -(w_raster_fr + w_corr_cvisi)
 figure_bottom_side = -(h_panel + h_space)
 
 #####################################
-def panel_label(s,pos, size=15, bold=True):
+def panel_label(s,pos, size=12, bold=True):
     '''
     Creates a panel label (A,B,C,...) for the current axis object of a matplotlib figure.
 
@@ -78,7 +78,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Static synapses', panel_title_pos, size=10, bold=False)
+    panel_label('Static synapses', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[0,1])
     plt.axis('off')
@@ -93,7 +93,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[1,0])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('STP', panel_title_pos, size=10, bold=False)
+    panel_label('STP', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[1,1])
     plt.axis('off')
