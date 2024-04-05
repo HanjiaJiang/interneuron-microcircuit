@@ -287,6 +287,7 @@ class Helper:
             CTYPE_STIM_N_LEVELS = int(sys.argv[4])
             self.ctype_stim = int(float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.save_frs = True
             for i, x in enumerate(sys.argv[7:]):
                 CTYPE_STIM_RATES[i] = int(x)
         else:
@@ -319,10 +320,8 @@ class Helper:
             self.set_Ks(self.Ks_stp) # testing
             self.set_stp()
         if self.thalamus:
-            self.save_frs = False
             self.set_thalamus()
         if self.ctype_stim >= 0:
-            self.save_frs = False
             if self.ctype_stim < 7:
                 self.set_ctype_stim(self.ctype_stim)
             # For L4 SOM test

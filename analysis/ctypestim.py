@@ -14,7 +14,7 @@ class CtypeStim:
         self.main = main
         self.data = main.get_data()
 
-    def calc_ctype_stim(self, ctype_stim_dict):
+    def calc_ctype_stim(self, ctype_stim_dict, data_start=1/2):
         """calculate the cell-type-specific responses"""
         if ctype_stim_dict["n_repeat"] <= 0:
             return
@@ -35,7 +35,7 @@ class CtypeStim:
                         break
                     spksum += len(
                         ts_pop[
-                            (ts_pop >= start + duration / 2)
+                            (ts_pop >= start + data_start * duration)
                             & (ts_pop < start + duration)
                         ]
                     )
