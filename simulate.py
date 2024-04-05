@@ -46,7 +46,7 @@ def run(seed):
     helper = Helper(
         network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3300},
-        Ks_stp={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3700},
+        Ks_stp={"Exc": 5000, "PV": 6900, "SOM": 2200, "VIP": 3300},
         # Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
         # Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
         # tweak_shallow=True,
