@@ -36,11 +36,17 @@ EPS_ON = True
 def plot_th_heatmap_d3(df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path, font_size=3, n_row=1):
     n_plots = len(set(df_in[plot_dimension]))
     fig, axes = plt.subplots(n_row, math.ceil(n_plots/n_row), figsize=(2*n_plots, 0.5*n_row*n_plots))
-    axes_flat = axes.flatten()
+    try:
+        axes_flat = axes.flatten()
+    except:
+        axes_flat = axes
     vmin = df_in[value_name].min()
     vmax = df_in[value_name].max()
     for i, (levels, group) in enumerate(df_in.groupby([plot_dimension])):
-        ax = axes_flat[i]
+        try:
+            ax = axes_flat[i]
+        except:
+            ax = axes_flat
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
         im = ax.imshow(matrix.values, cmap="RdBu_r", vmin=vmin, vmax=vmax)
         indices = matrix.index.to_list()

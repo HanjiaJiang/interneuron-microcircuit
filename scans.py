@@ -563,7 +563,7 @@ class Scan:
         cols_peak_time = [x + "_peak_time" for x in populations]
         cri_fr = tfl["fr"].values.tolist()
         cri_t = tfl["time"].values.tolist()
-        df_peak_rmse_fr = self.get_rmse_df(df_peak, cols_peak_amp, cri_fr, poi, suffix="_fr")
+        df_peak_rmse_fr = self.get_rmse_df(df_peak, cols_peak_amp, cri_fr, poi, percentage=False, suffix="_fr")
         df_peak_rmse_fr.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_fr.csv"), index=False)
         df_peak_rmse_t = self.get_rmse_df(df_peak, cols_peak_time, cri_t, poi, percentage=False, suffix="_t")
         df_peak_rmse_t.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse_t.csv"), index=False)
@@ -581,6 +581,15 @@ class Scan:
             df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
         df_peak_rmse.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse.csv"), index=False)
         df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
+
+        # Do the heatmaps
+        plots.plot_th_heatmap_d3(
+            df_peak_rmse, self.svar_names[0], self.svar_names[1], self.svar_names[2],
+            "RMSE_fr", "plot_th_heatmap_fr", "", os.path.join(self.rdir, folder_name))
+        plots.plot_th_heatmap_d3(
+            df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
+            "RMSE_t", "plot_th_heatmap_t", "", os.path.join(self.rdir, folder_name))
+
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -610,17 +619,15 @@ def main():
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
-    #scan.heatmap_rmse(poi=[7, 8, 9, 10, 11, 12])
 
     # Cell-type-specific stimulation
     scan.wrap_ctypestim()
 
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")
-    #scan.wrap_th_heatmap(poi=[0, 1, 2])
+    scan.wrap_th_heatmap(poi=[0, 1, 2])
     scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
-    df_in = pd.read_csv(os.path.join(scan.rdir, "df_peak_rmse.csv"))
-    plots.plot_th_heatmap_d3(df_in, scan.svar_names[1], scan.svar_names[0], scan.svar_names[2], "RMSE_both", "plot_th_heatmap_d3", "", scan.rdir)
+
     scan.wrap_psth(groupby=[0, 1, 2])
 
     # Thalamic stimulation: latency
