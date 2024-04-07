@@ -74,7 +74,12 @@ def plot_th_heatmap_d3(
     # loop data to plot
     for i, (levels, group) in enumerate(df_in.groupby([plot_dimension])):
         # get the individual axes object
-        ax = axes_flat[i] if isinstance(axes_flat, np.ndarray) else axes_flat
+        if isinstance(axes_flat, np.ndarray):
+            if i >= len(axes_flat):
+                continue
+            ax = axes_flat[i]
+        else:
+            ax = axes_flat
         # skip if more than number of plots demanded
         if i >= n_plots:
             ax.set_axis_off()

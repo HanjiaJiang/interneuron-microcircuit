@@ -585,10 +585,10 @@ class Scan:
         # Do the heatmaps
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[0], self.svar_names[1], self.svar_names[2],
-            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir)
+            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir,figsize=(2.5, 4), n_rows=5, n_plots=10, vmin=0.0, vmax=100.0)
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
-            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir)
+            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4), n_rows=5, n_plots=5, vmin=0.0, vmax=10.0)
 
 
 def keep_df_numbers(df_in, group_cols):
