@@ -33,41 +33,78 @@ import seaborn as sns
 
 EPS_ON = True
 
-def plot_th_heatmap_d3(df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path, font_size=3, n_row=1):
-    n_plots = len(set(df_in[plot_dimension]))
-    fig, axes = plt.subplots(n_row, math.ceil(n_plots/n_row), figsize=(2*n_plots, 0.5*n_row*n_plots))
-    try:
-        axes_flat = axes.flatten()
-    except:
-        axes_flat = axes
-    vmin = df_in[value_name].min()
-    vmax = df_in[value_name].max()
+def set_colorbar(object_in, aspect=10, labelsize=4):
+    cbar = plt.colorbar(object_in, aspect=aspect)
+    cbar.ax.tick_params(labelsize=labelsize)
+
+def reset_ticklabel_interval(labels, interval):
+    idx_out = np.arange(0, len(labels), interval).tolist()
+    labels_out = [labels[x] for x in idx_out]
+    return idx_out, labels_out
+
+def set_heatmap_annotation(ax, values, len_indice, len_column, note_size, color="w"):
+    for i in range(len_indice):
+        for j in range(len_column):
+            value_ = values[i, j]
+            if value_ < 1:
+                value_str = f"{value_:.2f}"
+            elif value_ < 10:
+                value_str = f"{value_:.1f}"
+            else:
+                value_str = f"{value_:.0f}"
+            if note_size > 0:
+                ax.text(j, i, value_str, ha="center", va="center", color=color, fontsize=note_size)
+
+def plot_th_heatmap_d3(
+    df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
+    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0):
+    # determine number of plots demanded
+    n_plots = n_plots if isinstance(n_plots, int) else len(set(df_in[plot_dimension]))
+    assert n_plots >= n_rows, "plot_th_heatmap_d3(): n_plots < n_rows is not OK!"
+    # determine number of columns
+    n_columns = math.ceil(n_plots/n_rows)
+    # determine figure size
+    fig, axes = plt.subplots(n_rows, n_columns, figsize=figsize)
+    # get the axes to plot with
+    axes_flat = axes.flatten() if isinstance(axes, np.ndarray) else axes
+    n_axes = len(axes_flat) if isinstance(axes_flat, np.ndarray) else 1
+    # determine vmin and vmax of heatmap
+    vmin = vmin if isinstance(vmin, float) else df_in[value_name].min()
+    vmax = vmax if isinstance(vmax, float) else df_in[value_name].max()
+    # loop data to plot
     for i, (levels, group) in enumerate(df_in.groupby([plot_dimension])):
-        try:
-            ax = axes_flat[i]
-        except:
-            ax = axes_flat
+        # get the individual axes object
+        ax = axes_flat[i] if isinstance(axes_flat, np.ndarray) else axes_flat
+        # skip if more than number of plots demanded
+        if i >= n_plots:
+            ax.set_axis_off()
+            continue
+        # pivot data
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
+        # plot heatmap and its colorbar
         im = ax.imshow(matrix.values, cmap="RdBu_r", vmin=vmin, vmax=vmax)
+        set_colorbar(im)
+        # get data for labeling
         indices = matrix.index.to_list()
         columns = matrix.columns.to_list()
         values = matrix.values
-        ax.set_xlabel(column_dimension)
-        ax.set_ylabel(index_dimension)
-        ax.set_xticks(np.arange(len(columns)), labels=columns, fontsize="x-small")
-        ax.set_yticks(np.arange(len(indices)), labels=indices, fontsize="x-small")
-        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
-        for i in range(len(indices)):
-            for j in range(len(columns)):
-                value_ = values[i, j]
-                if value_ < 1:
-                    value_str = f"{value_:.2f}"
-                elif value_ < 10:
-                    value_str = f"{value_:.1f}"
-                else:
-                    value_str = f"{value_:.0f}"
-                text = ax.text(j, i, value_str, ha="center", va="center", color="w", fontsize=font_size)
-        ax.set_title(f"{plot_dimension} = {levels[0]:.1f}")
+        # set subplot title
+        ax.set_title(f"{plot_dimension} = {levels[0]:.1f}", fontsize="xx-small")
+        # set X and Y labels
+        if (i+1) > n_axes - n_columns:
+            ax.set_xlabel(column_dimension, fontsize="xx-small")
+        ax.set_ylabel(index_dimension, fontsize="xx-small")
+        # set X and Y ticklabels
+        xticks, xticklabels = reset_ticklabel_interval(columns, 3)
+        yticks, yticklabels = reset_ticklabel_interval(indices, 3)
+        ax.set_xticks(xticks, labels=xticklabels, fontsize="xx-small")
+        ax.set_yticks(yticks, labels=yticklabels, fontsize="xx-small")
+        ax.tick_params(axis='both', which='major', pad=1)
+        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize=4)
+        plt.setp(ax.get_yticklabels(), fontsize=4)
+        # set heatmap annotation
+        set_heatmap_annotation(ax, values, len(indices), len(columns), note_size)
+    # tweak figure and save
     plt.tight_layout()
     pname = os.path.join(save_path, file_name + suffix)
     plt.savefig(pname + ".png", dpi=400)
