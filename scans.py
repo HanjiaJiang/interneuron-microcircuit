@@ -525,8 +525,8 @@ class Scan:
         df = self.results["tha-psth"]
         populations = self.populations["populations"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
-        model_suffix = "_static" if self.stp == 0 else "_stp"
-        folder_name = f"wrap_th_heatmap_{'-'.join(np.array(poi).astype(str).tolist())}"
+        poi_str = '-'.join(np.array(poi).astype(str).tolist())
+        folder_name = f"wrap_th_heatmap_{poi_str}"
         os.system(f"mkdir -p {os.path.join(self.rdir, folder_name)}")
 
         # Populations of interest
@@ -585,10 +585,10 @@ class Scan:
         # Do the heatmaps
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[0], self.svar_names[1], self.svar_names[2],
-            "RMSE_fr", "plot_th_heatmap_fr", "", os.path.join(self.rdir, folder_name))
+            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir)
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
-            "RMSE_t", "plot_th_heatmap_t", "", os.path.join(self.rdir, folder_name))
+            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir)
 
 
 def keep_df_numbers(df_in, group_cols):
