@@ -516,7 +516,7 @@ class Scan:
         df_rmse["RMSE" + suffix] = (df_rmse["SSE"]/len(square_error_columns))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform"):
+    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0)):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
@@ -528,6 +528,10 @@ class Scan:
         poi_str = '-'.join(np.array(poi).astype(str).tolist())
         folder_name = f"wrap_th_heatmap_{poi_str}"
         os.system(f"mkdir -p {os.path.join(self.rdir, folder_name)}")
+
+        # peak time filter
+        if isinstance(peak_time_filter, tuple):
+            df = df[(df["time"]>=peak_time_filter[0])&(df["time"]<=peak_time_filter[1])]
 
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
