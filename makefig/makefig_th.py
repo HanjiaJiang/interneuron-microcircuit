@@ -31,7 +31,7 @@ figure_left = -(figure_size_cm[0])/2
 figure_bottom = -(figure_size_cm[1])/2
 
 #####################################
-def panel_label(s,pos, size=15, bold=True):
+def panel_label(s,pos, size=15, bold=True, ha='left'):
     '''
     Creates a panel label (A,B,C,...) for the current axis object of a matplotlib figure.
 
@@ -51,9 +51,9 @@ def panel_label(s,pos, size=15, bold=True):
 
     ax = plt.gca()
     if bold:
-        plt.text(pos[0],pos[1],r'\bfseries{}%s' % s,transform=ax.transAxes,horizontalalignment='left',verticalalignment='center',size=size)
+        plt.text(pos[0],pos[1],r'\bfseries{}%s' % s,transform=ax.transAxes,horizontalalignment=ha,verticalalignment='center',size=size)
     else:
-        plt.text(pos[0],pos[1],r'%s' % s,transform=ax.transAxes,horizontalalignment='center',verticalalignment='center',size=size)
+        plt.text(pos[0],pos[1],r'%s' % s,transform=ax.transAxes,horizontalalignment=ha,verticalalignment='center',size=size)
 
     return 0
 
@@ -87,32 +87,32 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Original parameters', (0.55, 0.97), size=12, bold=False)
-    panel_label('Original evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False)
+    panel_label('Original parameters', (0.3, 0.97), size=12, bold=False)
+    panel_label('Original evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,1])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('Recurrent synaptic weights', (0.65, 0.97), size=12, bold=False)
-    panel_label('RMSE of\npeak amplitude', panel_title_pos, size=10, bold=False)
+    panel_label('Adjusted recurrent synaptic weights', (0.3, 0.97), size=12, bold=False)
+    panel_label('RMSE of\npeak amplitudes (L2/3)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,2])
     plt.axis('off')
-    panel_label('Optimized evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False)
+    panel_label('Optimized evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,3])
     plt.axis('off')
     panel_label('C', panel_label_pos)
-    panel_label('Thalamic input parameters', (1.0, 0.97), size=12, bold=False)
-    panel_label('RMSE of\npeak time', panel_title_pos, size=10, bold=False)
+    panel_label('Adjusted thalamic input parameters', (0.3, 0.97), size=12, bold=False)
+    panel_label('RMSE of\npeak times', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,4])
     plt.axis('off')
-    panel_label('Optimized evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False)
+    panel_label('Optimized evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,5])
     plt.axis('off')
-    panel_label('Optimized evoked\nresponses (STP)', panel_title_pos, size=10, bold=False)
+    panel_label('Optimized evoked\nresponses (STP)', panel_title_pos, size=10, bold=False, ha='center')
 
     fname = 'master_figure'
     plt.savefig("%s.pdf" % fname)
