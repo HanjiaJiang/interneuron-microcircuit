@@ -148,7 +148,6 @@ def plotctypestim(
     target,
     ctypes,
     colors,
-    err_type="bar",
     err_data=None,
     sig_data=None,
     ylims=(-0.1, 2.1),
@@ -158,7 +157,7 @@ def plotctypestim(
     llabel="",
     legend=True,
     spath="",
-    inset_loc=0,
+    inset_loc=None,
     inset_ctype=None,
     ys_sec=None,
     err_sec=None,
@@ -169,59 +168,63 @@ def plotctypestim(
     arrow_ctype=None,
     mark_significance=False,
     title=None,
+    elinewidth=0.5,
 ):
     """Plot results of cell-type-specific stimulation."""
-    # Mark significance (for insets)
-    def mark_significance(ax_in, xs_in, ys_in, err_in, sig_in, color_in):
-        if not mark_significance or ys_in is None or err_in is None or sig_in is None:
-            return
-        pos = ys_in + err_in
-        for i in range(len(sig_in)):
-            if sig_in[i] <= 0.05:
-                ax_in.text(xs_in[i], pos[i], "*", va="bottom", ha="center", fontsize="xx-small", color=color_in, fontweight="bold", clip_on=True)
+    # Plot inset
+    def plot_inset(ax_in, xs_in, ys_in, err_in, sig_in, color="k", lw=0.5, elw=0.5, markersize=0.5):
+        # data
+        if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
+            axin.errorbar(xs_in, ys_in, yerr=err_in, color=color, linewidth=lw, elinewidth=elw, marker="o", markersize=markersize)
+            axin.set_xticks([])
+            axin.set_yticks([])
+        # significance
+        if isinstance(sig_in, np.ndarray):
+            pos = ys_in + err_in
+            for i in range(len(sig_in)):
+                if sig_in[i] <= 0.05:
+                    ax_in.text(
+                        xs_in[i], pos[i], "*", va="bottom", ha="center", fontsize="xx-small", color=color,
+                        fontweight="bold", clip_on=True)
+    # Create figure
+    fig, ax = plt.subplots(figsize=figsize)
     # Population labels
     pop_labels = [rf"$\bf{{{llabel}\ {x}}}$" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
-    # Style
-    fig = plt.figure(figsize=figsize)
-    ax = fig.gca()
-    elw = 0.5
     # Set dashes for stimulated target
     dashes = [(1, 0) for i in range(len(ys))]
     dashes[target] = (2, 2)
-    # Plot main lines
+    # Plot main lines (loop for cell types)
     for i in range(len(ys)):
+        # main data
         linestyle = "--" if i == target else "-"
-        if err_type == "shade":
-            if isinstance(err_data, np.ndarray):
-                ax.fill_between(xs, ys[i]+err_data[i], ys[i]-err_data[i], color=colors[i], alpha=0.2, linewidth=0)
-            ax.plot(xs, ys[i], color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i], marker="o", markersize=2, label=pop_labels[i])
-        else:
-            yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
-            ax.errorbar(
-                xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
-                elinewidth=elw, marker="o", markersize=2, label=pop_labels[i])
+        yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
+        ax.errorbar(
+            xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
+            elinewidth=elinewidth, marker="o", markersize=2, label=pop_labels[i])
         # inset
-        inset_lw, inset_markersize = 0.5, 0.5
-        if inset_loc > 0 and ctypes[i] == inset_ctype:
-            axin = inset_axes(ax, width="30%", height="30%", bbox_to_anchor=(0.22, 0.06, 1.0, 1.0), bbox_transform=ax.transAxes, loc=inset_loc)
-            if isinstance(ys, np.ndarray) and isinstance(yerr, np.ndarray):
-                axin.errorbar(xs, ys[i], yerr=err_data[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize)
-                if isinstance(sig_data, np.ndarray):
-                    mark_significance(axin, xs, ys[i], err_data[i], sig_data[i], colors[i])
-            if isinstance(ys_sec, np.ndarray) and isinstance(err_sec, np.ndarray):
-                axin.errorbar(xs, ys_sec[i], yerr=err_sec[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize, linestyle="--")
-                if isinstance(sig_sec, np.ndarray):
-                    mark_significance(axin, xs, ys_sec[i], err_sec[i], sig_sec[i], colors[i])
-            if isinstance(ys_ter, np.ndarray) and isinstance(err_ter, np.ndarray):
-                axin.errorbar(xs, ys_ter[i], yerr=err_ter[i], color=colors[i], linewidth=inset_lw, elinewidth=elw, marker="o", markersize=inset_markersize, linestyle=":")
-                if isinstance(sig_ter, np.ndarray):
-                    mark_significance(axin, xs, ys_ter[i], err_ter[i], sig_ter[i], colors[i])
-            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5)
+        if isinstance(inset_ctype, list) and ctypes[i] in inset_ctype and isinstance(inset_loc, list):
+            # set inset axe
+            axin = inset_axes(
+                ax, width="30%", height="30%",
+                # bbox_to_anchor=(0.22, 0.06, 1.0, 1.0), bbox_transform=ax.transAxes,
+                loc=inset_loc[inset_ctype.index(ctypes[i])])
+            ys_sec_i = ys_sec[i] if isinstance(ys_sec, np.ndarray) else None
+            ys_ter_i = ys_ter[i] if isinstance(ys_ter, np.ndarray) else None
+            err_data_i = err_data[i] if isinstance(err_data, np.ndarray) else None
+            err_sec_i = err_sec[i] if isinstance(err_sec, np.ndarray) else None
+            err_ter_i = err_ter[i] if isinstance(err_ter, np.ndarray) else None
+            sig_data_i = sig_data[i] if isinstance(sig_data, np.ndarray) else None
+            sig_sec_i = sig_sec[i] if isinstance(sig_sec, np.ndarray) else None
+            sig_ter_i = sig_ter[i] if isinstance(sig_ter, np.ndarray) else None
+            plot_inset(axin, xs, ys[i], err_in=err_data_i, sig_in=sig_data_i, color=colors[i])
+            plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, color=colors[i])
+            plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, color=colors[i])
             plt.setp(axin.spines.values(), lw=0.5)
+            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5)
     # Plot normline
     if normline:
         ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
-    # Title
+    # Title (if given)
     if isinstance(title, str):
         ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
@@ -236,9 +239,8 @@ def plotctypestim(
         auto_ylims = ax.get_ylim()
         y_span = max(1-auto_ylims[0], auto_ylims[1]-1, 0.55)
         ax.set_ylim((1-y_span, 1+y_span))
-    # Add arrows (only after ylims determined)
+    # Add arrows to highlight cell type
     for i in range(len(ys)):
-        # arrow highlight cell type
         if ctypes[i] == arrow_ctype:
             arrow_len = (ax.get_xlim()[1]-ax.get_xlim()[0])/5
             arrow_wid = (ax.get_ylim()[1]-ax.get_ylim()[0])/30

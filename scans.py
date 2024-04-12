@@ -260,11 +260,10 @@ class Scan:
         return data, df_stats
 
     def wrap_ctypestim(self,
-        inset_locs = [3, 2, 0, 3, 3, 0, 3],
-        inset_ctypes = ["VIP", "VIP", None, "Exc", "SOM", None, "Exc"],
+        inset_locs = [[2, 3], [2], [0], [3], [3], [0], [3]],
+        inset_ctypes = [["SOM", "VIP"], ["VIP"], [None], ["Exc"], ["SOM"], [None], ["Exc"]],
         inset_sec = [False, True, False, False, False, False, False, False],
         inset_ter = [False, True, False, False, False, False, False, False],
-        arrow_ctypes = ["VIP", "VIP", None, "Exc", "SOM", None, "Exc"],
         ):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
@@ -308,8 +307,6 @@ class Scan:
             # 1. inset cell types and positions for different cases
             inset_loc = inset_locs[target] if target < len(inset_locs) else 0
             inset_ctype = inset_ctypes[target] if target < len(inset_ctypes) else None
-            # 2. add arrow to highlight a certain cell types
-            arrow_ctype = arrow_ctypes[target] if target < len(arrow_ctypes) else None
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
@@ -367,7 +364,6 @@ class Scan:
                 ys_ter=ys_ter,
                 err_ter=err_ter,
                 sig_ter=sig_ter,
-                arrow_ctype=arrow_ctype,
                 mark_significance=True,
                 title=title,
             )
