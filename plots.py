@@ -172,10 +172,11 @@ def plotctypestim(
 ):
     """Plot results of cell-type-specific stimulation."""
     # Plot inset
-    def plot_inset(ax_in, xs_in, ys_in, err_in, sig_in, color="k", lw=0.5, elw=0.5, markersize=0.5):
+    def plot_inset(ax_in, xs_in, ys_in, err_in, sig_in, errorbar=True, color="k", lw=0.5, elw=0.5, ms=0.5, ls="-"):
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
-            axin.errorbar(xs_in, ys_in, yerr=err_in, color=color, linewidth=lw, elinewidth=elw, marker="o", markersize=markersize)
+            yerr = err_in if errorbar else None
+            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, marker="o", markersize=ms, linestyle=ls)
             axin.set_xticks([])
             axin.set_yticks([])
         # significance
@@ -217,8 +218,8 @@ def plotctypestim(
             sig_sec_i = sig_sec[i] if isinstance(sig_sec, np.ndarray) else None
             sig_ter_i = sig_ter[i] if isinstance(sig_ter, np.ndarray) else None
             plot_inset(axin, xs, ys[i], err_in=err_data_i, sig_in=sig_data_i, color=colors[i])
-            plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, color=colors[i])
-            plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, color=colors[i])
+            plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, errorbar=False, color=colors[i], ls=":")
+            plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, errorbar=False, color=colors[i], ls="--")
             plt.setp(axin.spines.values(), lw=0.5)
             axin.tick_params(axis='both', which='major', labelsize=5, width=0.5)
     # Plot normline

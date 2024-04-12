@@ -261,9 +261,9 @@ class Scan:
 
     def wrap_ctypestim(self,
         inset_locs = [[2, 3], [2], [0], [3], [3], [0], [3]],
-        inset_ctypes = [["SOM", "VIP"], ["VIP"], [None], ["Exc"], ["SOM"], [None], ["Exc"]],
-        inset_sec = [False, True, False, False, False, False, False, False],
-        inset_ter = [False, True, False, False, False, False, False, False],
+        inset_ctypes = [["SOM", "VIP"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]],
+        # inset_sec = [False, True, False, False, False, False, False, False],
+        # inset_ter = [False, True, False, False, False, False, False, False],
         ):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
@@ -319,7 +319,7 @@ class Scan:
             err_data = value["sem"][poi]
             sig_data = value["p"][poi]
             # Get secondary data
-            if key in data_sec and inset_sec[i]:
+            if key in data_sec and isinstance(inset_ctypes[i], list):
                 ys_sec = data_sec[key]["ys"][poi]
                 err_sec = data_sec[key]["sem"][poi]
                 sig_sec = data_sec[key]["p"][poi]
@@ -328,7 +328,7 @@ class Scan:
                 err_sec = None
                 sig_sec = None
             # Get tertiary data
-            if key in data_ter and inset_ter[i]:
+            if key in data_ter and isinstance(inset_ctypes[i], list):
                 ys_ter = data_ter[key]["ys"][poi]
                 err_ter = data_ter[key]["sem"][poi]
                 sig_ter = data_ter[key]["p"][poi]
