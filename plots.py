@@ -176,17 +176,18 @@ def plotctypestim(
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
             yerr = err_in if errorbar else None
-            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, marker="o", markersize=ms, linestyle=ls)
+            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)
             axin.set_xticks([])
             axin.set_yticks([])
         # significance
+        ylims = ax_in.get_ylim()
+        dy = (ylims[1] - ylims[0])/20
         if isinstance(sig_in, np.ndarray):
-            pos = ys_in + err_in
+            pos = ys_in + err_in if errorbar else ys_in
             for i in range(len(sig_in)):
                 if sig_in[i] <= 0.05:
-                    ax_in.text(
-                        xs_in[i], pos[i], "*", va="bottom", ha="center", fontsize="xx-small", color=color,
-                        fontweight="bold", clip_on=True)
+                    ax_in.scatter(xs_in[i], pos[i]+dy, s=5, c=color, marker="$*$", linewidth=0.2)
+
     # Create figure
     fig, ax = plt.subplots(figsize=figsize)
     # Population labels
