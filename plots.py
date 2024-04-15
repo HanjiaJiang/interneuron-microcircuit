@@ -71,6 +71,8 @@ def plot_th_heatmap_d3(
     # determine vmin and vmax of heatmap
     vmin = vmin if isinstance(vmin, float) else df_in[value_name].min()
     vmax = vmax if isinstance(vmax, float) else df_in[value_name].max()
+    # determine best-fit point
+    best_fit_value = df_in[value_name].min()
     # loop data to plot
     for i, (levels, group) in enumerate(df_in.groupby([plot_dimension])):
         # get the individual axes object
@@ -109,6 +111,11 @@ def plot_th_heatmap_d3(
         plt.setp(ax.get_yticklabels(), fontsize=4)
         # set heatmap annotation
         set_heatmap_annotation(ax, values, len(indices), len(columns), note_size)
+        # mark best-fit point
+        if best_fit_value in values:
+            best_index = np.where(values==best_fit_value)[0][0]
+            best_column = np.where(values==best_fit_value)[1][0]
+            ax.scatter(best_column, best_index, marker="*", s=, c="yellow", edgecolor="k", linewidth=0.5)
     # tweak figure and save
     plt.tight_layout()
     pname = os.path.join(save_path, file_name + suffix)
