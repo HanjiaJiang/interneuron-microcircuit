@@ -115,7 +115,7 @@ def plot_th_heatmap_d3(
         if best_fit_value in values:
             best_index = np.where(values==best_fit_value)[0][0]
             best_column = np.where(values==best_fit_value)[1][0]
-            ax.scatter(best_column, best_index, marker="*", s=, c="yellow", edgecolor="k", linewidth=0.5)
+            ax.scatter(best_column, best_index, marker="*", s=10, c="yellow", edgecolor="k", linewidth=0.5)
     # tweak figure and save
     plt.tight_layout()
     pname = os.path.join(save_path, file_name + suffix)
