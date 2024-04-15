@@ -57,7 +57,7 @@ def set_heatmap_annotation(ax, values, len_indice, len_column, note_size, color=
 
 def plot_th_heatmap_d3(
     df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
-    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0):
+    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0, dimensions=None):
     # determine number of plots demanded
     n_plots = n_plots if isinstance(n_plots, int) else len(set(df_in[plot_dimension]))
     assert n_plots >= n_rows, "plot_th_heatmap_d3(): n_plots < n_rows is not OK!"
@@ -89,18 +89,21 @@ def plot_th_heatmap_d3(
         # pivot data
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
         # plot heatmap and its colorbar
-        im = ax.imshow(matrix.values, cmap="RdBu_r", vmin=vmin, vmax=vmax)
+        im = ax.imshow(matrix.values, cmap="Reds", vmin=vmin, vmax=vmax)
         set_colorbar(im)
         # get data for labeling
         indices = matrix.index.to_list()
         columns = matrix.columns.to_list()
         values = matrix.values
         # set subplot title
-        ax.set_title(f"{plot_dimension} = {levels[0]:.1f}", fontsize="xx-small")
+        ax_label = dimensions[plot_dimension] if isinstance(dimensions, dict) else plot_dimension
+        ax.set_title(f"{ax_label} = {levels[0]:.1f}", fontsize="xx-small")
         # set X and Y labels
         if (i+1) > n_axes - n_columns:
-            ax.set_xlabel(column_dimension, fontsize="xx-small")
-        ax.set_ylabel(index_dimension, fontsize="xx-small")
+            xlabel = dimensions[column_dimension] if isinstance(dimensions, dict) else column_dimension
+            ax.set_xlabel(xlabel, fontsize="xx-small")
+        ylabel = dimensions[index_dimension] if isinstance(dimensions, dict) else index_dimension
+        ax.set_ylabel(ylabel, fontsize="xx-small")
         # set X and Y ticklabels
         xticks, xticklabels = reset_ticklabel_interval(columns, 3)
         yticks, yticklabels = reset_ticklabel_interval(indices, 3)
@@ -115,7 +118,7 @@ def plot_th_heatmap_d3(
         if best_fit_value in values:
             best_index = np.where(values==best_fit_value)[0][0]
             best_column = np.where(values==best_fit_value)[1][0]
-            ax.scatter(best_column, best_index, marker="*", s=10, c="yellow", edgecolor="k", linewidth=0.5)
+            ax.scatter(best_column, best_index, marker="*", s=15, c="yellow", edgecolor="k", linewidth=0.5)
     # tweak figure and save
     plt.tight_layout()
     pname = os.path.join(save_path, file_name + suffix)

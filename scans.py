@@ -512,13 +512,13 @@ class Scan:
         df_rmse["RMSE" + suffix] = (df_rmse["SSE"]/len(square_error_columns))**(1/2)
         return df_rmse
 
-    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0)):
+    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0), value_filter=None, dimension_dict=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_th_heatmap(): No data for tha-psth!")
             return
-        df = self.results["tha-psth"]
+        df = copy.deepcopy(self.results["tha-psth"])
         populations = self.populations["populations"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
         poi_str = '-'.join(np.array(poi).astype(str).tolist())
@@ -528,6 +528,11 @@ class Scan:
         # peak time filter
         if isinstance(peak_time_filter, tuple):
             df = df[(df["time"]>=peak_time_filter[0])&(df["time"]<=peak_time_filter[1])]
+
+        # value filter
+        if isinstance(value_filter, dict):
+            for k, v in value_filter.items():
+                df = df[(df[k]>=v[0])&(df[k]<=v[1])]
 
         # Populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
@@ -585,11 +590,10 @@ class Scan:
         # Do the heatmaps
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[0], self.svar_names[1], self.svar_names[2],
-            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir,figsize=(2.5, 4), n_rows=5, n_plots=10, vmin=0.0, vmax=100.0)
+            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir,figsize=(2.5, 4), n_rows=5, n_plots=10, vmin=0.0, vmax=100.0, dimensions=dimension_dict)
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
-            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4), n_rows=5, n_plots=5, vmin=0.0, vmax=10.0)
-
+            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4), n_rows=5, n_plots=5, vmin=2.0, vmax=6.0, dimensions=dimension_dict)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -627,7 +631,11 @@ def main():
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")
     scan.wrap_th_heatmap(poi=[0, 1, 2])
-    scan.wrap_th_heatmap(poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    scan.wrap_th_heatmap(
+        poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
+        dimension_dict={svar_names[0]: "time_factor", svar_names[1]: "weight_factor", svar_names[2]: "delay_factor"}
+    )
 
     scan.wrap_psth(groupby=[0, 1, 2])
 
