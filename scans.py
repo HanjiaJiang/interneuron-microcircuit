@@ -608,6 +608,7 @@ def main():
     scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
     scan.load(inputs, "results_pop.csv")
     scan.load(inputs, "results_pop-sec.csv")
+    scan.load(inputs, "results_pop-ter.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
 
