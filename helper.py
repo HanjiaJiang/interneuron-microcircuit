@@ -57,8 +57,6 @@ class Helper:
             self.net_dict["conn_probs"] = conn
             print(f"Use connection probability matrix from: {conn_file}")
         # tweak connectivity
-        if tweak:
-            self.tweak_conn()
         if tweak_shallow:
             # based on RMSE of PSTH peak amplitutdes in L2/3 and L4
             # self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.8, vip_factor=0.2)  # result with percentage
@@ -209,14 +207,7 @@ class Helper:
         # module
         self.module = sys.argv[2]
         # set model by module
-        if self.module == "tau_m":
-            tau_m_list = self.net_dict["ctsp"]["tau_m"]
-            self.net_dict["ctsp"]["tau_m"] = [x*float(sys.argv[3]) for x in tau_m_list]
-            if int(sys.argv[4]) > 0:
-                self.use_stp = True
-            self.set_ctype_stim(int(sys.argv[5]))
-            self.sim_dict["master_seed"] = int(sys.argv[6])
-        elif self.module == "rbg":
+        if self.module == "rbg":
             Ks = {"Exc": int(sys.argv[3]), "PV": int(sys.argv[4]), "SOM": int(sys.argv[5]), "VIP": int(sys.argv[6])}
             self.Ks_static = Ks
             self.Ks_stp = Ks
@@ -228,11 +219,6 @@ class Helper:
                 1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
                 float(sys.argv[5]), float(sys.argv[5]), float(sys.argv[5]))
             self.set_thalamus()
-        elif self.module == "rbg_seed":
-            Ks = {"Exc": int(sys.argv[7]), "PV": int(sys.argv[3]), "SOM": int(sys.argv[4]), "VIP": int(sys.argv[5])}
-            self.Ks_static = Ks
-            self.Ks_stp = Ks
-            self.sim_dict["master_seed"] = int(sys.argv[6])
         elif self.module == "neuron":
             np.random.seed(int(sys.argv[6]))
             self.param_sd = int(sys.argv[3])/100
@@ -247,41 +233,6 @@ class Helper:
                 self.use_stp = True
             self.set_ctype_stim(int(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
-        elif self.module == "tc_weight" or self.module == "tc_delay_mu" or self.module == "tc_delay_mu_sig":
-            if int(sys.argv[3]) > 0:
-                self.use_stp = True
-            tc_exc_factor = float(sys.argv[4])
-            tc_pv_factor = float(sys.argv[5])
-            self.sim_dict["master_seed"] = int(sys.argv[6])
-            self.set_thalamus()
-            for i, pop_name in enumerate(self.net_dict["populations"]):
-                factor = 1.0
-                if "Exc" in pop_name:
-                    factor = tc_exc_factor
-                elif "PV" in pop_name:
-                    factor = tc_pv_factor
-                else:
-                    continue
-                if self.module == "tc_weight":
-                    self.stim_dict["PSP_th"][i] *= factor
-                elif self.module == "tc_delay_mu":
-                    self.stim_dict["delay_th"][i] *= factor
-                elif self.module == "tc_delay_mu_sig":
-                    self.stim_dict["delay_th"][i] *= factor
-                    self.stim_dict["delay_th_sd"][i] *= factor
-        elif self.module == "tweak_deep":
-            self.tweak_deep(float(sys.argv[3]), float(sys.argv[4]), 1.0, float(sys.argv[5]))
-            self.sim_dict["master_seed"] = int(sys.argv[6])
-        elif self.module == "tweak-shallow":
-            self.tweak_shallow(float(sys.argv[3]), 1.0, float(sys.argv[4]), float(sys.argv[5]))
-            self.sim_dict["master_seed"] = int(sys.argv[6])
-            self.set_thalamus()
-        elif self.module == "tweak-tc":
-            self.tweak_tc(
-                1.0, float(sys.argv[3]), 1.0, float(sys.argv[4]),
-                float(sys.argv[5]), float(sys.argv[5]), float(sys.argv[5]))
-            self.sim_dict["master_seed"] = int(sys.argv[6])
-            self.set_thalamus()
         elif self.module == "ctypestim":
             self.use_stp = bool(int(sys.argv[3]))
             CTYPE_STIM_N_LEVELS = int(sys.argv[4])
@@ -471,31 +422,6 @@ class Helper:
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_deep")
-
-    # Tweak connectivity
-    def tweak_conn(self):
-        psp_before = copy.deepcopy(self.net_dict['psp_means'])
-        # L2/3
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L23_Exc', 'L23_VIP'], 0.4, aspect='weight')
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L23_SOM'], 0.7, aspect='weight')
-        # L5, L6
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_PV', 'L6_PV'], 0.5, aspect='weight')
-        self.set_conn_factors(
-            ['L23_Exc', 'L4_Exc', 'L5_Exc', 'L6_Exc'],
-            ['L5_SOM', 'L6_SOM'], 0.8, aspect='weight')
-        self.set_conn_factors(
-            ['L5_PV'], ['L5_SOM'], 1.2, aspect='weight')
-        self.set_conn_factors(
-            ['L6_PV'], ['L6_Exc', 'L6_SOM'], 1.5, aspect='weight')
-        # Plot tweak matrix
-        psp_after = copy.deepcopy(self.net_dict['psp_means'])
-        self.plot_tweak(psp_before, psp_after, title="tweak_conn")
 
     # Set connectivity, with lists
     def set_conn_factors(self, pre_list, post_list, factor, aspect='prob'):
