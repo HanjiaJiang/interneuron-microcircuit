@@ -375,6 +375,7 @@ class Network:
         """Connect background input to the network."""
         # Get cell-type-specific parameters
         ctsp = self.net_dict["ctsp"]
+        self.net_dict["PSC_ext"] = []
         if nest.Rank() == 0:
             print("Background input connected")
         for i, target_pop in enumerate(self.populations):
@@ -385,6 +386,7 @@ class Network:
                 ctsp["tau_m"][i],
                 self.net_dict["neuron_params"]["tau_syn_ex"],  # excitatory only
             )
+            self.net_dict["PSC_ext"].append(w)
             syn_dict = {
                 "synapse_model": "static_synapse",
                 "weight": w,

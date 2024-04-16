@@ -275,6 +275,7 @@ class Analysis:
         pop_frs = self.rdict["results_pop"]["fr_data_mu"].values
         conn_probs = np.array(self.net_dict["conn_probs"])
         N_full = self.net_dict["N_full"]
+        # PSP
         psp_means = self.net_dict["psp_means"]
         mv_per_s_exc = np.zeros(len(N_full))
         mv_per_s_inh = np.zeros(len(N_full))
@@ -290,6 +291,23 @@ class Analysis:
         self.rdict["results_pop"]["mv_per_s_exc"] = mv_per_s_exc.tolist()
         self.rdict["results_pop"]["mv_per_s_inh"] = mv_per_s_inh.tolist()
         self.rdict["results_pop"]["mv_per_s_bg"] = mv_per_s_bg.tolist()
+        # PSC
+        psc_means = self.network.psc_means
+        pAms_per_s_exc = np.zeros(len(N_full))
+        pAms_per_s_inh = np.zeros(len(N_full))
+        pAms_per_s_bg = np.zeros(len(N_full))
+        tau_syn_ex = self.net_dict["neuron_params"]["tau_syn_ex"]
+        tau_syn_in = self.net_dict["neuron_params"]["tau_syn_in"]
+        for j in range(len(N_full)):  # postsynaptic
+            pAms_per_s_bg[j] = self.net_dict["K_ext"][j]*self.net_dict["PSC_ext"][j]*tau_syn_ex
+            for i in exc_pops:  # presynaptic
+                 pAms_per_s_exc[j] += N_full[i]*conn_probs[j, i]*psc_means[j, i]*tau_syn_ex*pop_frs[i]
+            for i in inh_pops:  # presynaptic
+                 pAms_per_s_inh[j] += N_full[i]*conn_probs[j, i]*psc_means[j, i]*tau_syn_in*pop_frs[i]
+        self.rdict["results_pop"]["pAms_per_s_exc"] = pAms_per_s_exc.tolist()
+        self.rdict["results_pop"]["pAms_per_s_inh"] = pAms_per_s_inh.tolist()
+        self.rdict["results_pop"]["pAms_per_s_bg"] = pAms_per_s_bg.tolist()
+
 
     def wrap_raster(self, bounds):
         """Wrap function for raster plot."""
