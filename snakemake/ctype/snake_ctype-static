@@ -1,0 +1,42 @@
+MODULE = "ctypestim"
+
+# variables: STP,thalamus,ctype_stim,master_seed
+STP = [0]
+N_LEVELS = [8]
+CTYPE_STIM = [0, 1, 2, 3, 4, 5, 6, 102]  # (101, 102) for L4 test (original, half)
+SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+
+RATES = [1000, 1000, 200, 200, 200, 1000, 200]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}.out', a=STP, b=N_LEVELS, c=CTYPE_STIM, d=SEED)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py stp thalamus ctype_stim seed_in {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}.out'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin', rates=expand('{x}', x=RATES)
+    shell:
+        '''
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.rates}
+        fi
+        > {params.finish}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}/touched', a=STP, b=N_LEVELS, c=CTYPE_STIM, d=SEED))
+    shell:
+       '''
+       echo "touch!"
+       '''
