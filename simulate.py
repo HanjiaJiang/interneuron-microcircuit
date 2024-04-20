@@ -41,7 +41,7 @@ MULTIPLE_SEED = (len(SEEDS) > 1)
 
 def run(seed):
     # Initialize the network
-    network = Network(w_scale_key=None)
+    network = Network(w_scale_key=None, scale_n_only=1.0)
 
     # Helper to set STP, thalamic input, cell-type-specific stimulation, etc.
     helper = Helper(

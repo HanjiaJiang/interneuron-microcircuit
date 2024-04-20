@@ -242,9 +242,9 @@ class Helper:
                 CTYPE_STIM_RATES[i] = int(x)
         elif self.module == "connections":
             self.use_stp = bool(int(sys.argv[3]))
-            if int(sys.argv[4]):
+            if int(sys.argv[4]) == 0:
                 self.kill_recurrent_connections(connections="intralayer")
-            if int(sys.argv[5]):
+            if int(sys.argv[5]) == 0:
                 self.kill_recurrent_connections(connections="interlayer")
         else:
             self.use_stp = bool(int(sys.argv[3]))
@@ -291,7 +291,7 @@ class Helper:
                 self.set_ctype_stim(6)
             # For paradoxical effect
             elif self.ctype_stim == 201:
-                CTYPE_STIM_RATES[1] = 200.0
+                CTYPE_STIM_RATES[1] = 100.0
                 self.set_ctype_stim(1)
             else:
                 raise ValueError(
@@ -429,22 +429,22 @@ class Helper:
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_deep")
 
-    def kill_recurrent_connections(connections):
+    def kill_recurrent_connections(self, connections):
         set_l23 = set([0, 1, 2, 3])
         set_l4 = set([4, 5, 6])
         set_l5 = set([7, 8, 9])
         set_l6 = set([10, 11, 12])
         set_all = set(range(13))
         if connections == "intralayer":
-            self.set_conn_factors(list(set_l23), list(set_all-set_l23), 0.0)
-            self.set_conn_factors(list(set_l4), list(set_all-set_l4), 0.0)
-            self.set_conn_factors(list(set_l5), list(set_all-set_l5), 0.0)
-            self.set_conn_factors(list(set_l6), list(set_all-set_l6), 0.0)
+            self.set_conn_factors(list(set_l23), list(set_l23), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l4), list(set_l4), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l5), list(set_l5), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l6), list(set_l6), 0.0, aspect="prob")
         elif connections == "interlayer":
-            self.set_conn_factors(list(set_l23), list(set_all-set_l23), 0.0)
-            self.set_conn_factors(list(set_l4), list(set_all-set_l4), 0.0)
-            self.set_conn_factors(list(set_l5), list(set_all-set_l5), 0.0)
-            self.set_conn_factors(list(set_l6), list(set_all-set_l6), 0.0)
+            self.set_conn_factors(list(set_l23), list(set_all-set_l23), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l4), list(set_all-set_l4), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l5), list(set_all-set_l5), 0.0, aspect="prob")
+            self.set_conn_factors(list(set_l6), list(set_all-set_l6), 0.0, aspect="prob")
         else:
             print("kill_recurrent_connections(): connections must be intralayer or interlayer!")
 

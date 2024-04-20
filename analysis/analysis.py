@@ -291,6 +291,8 @@ class Analysis:
         self.rdict["results_pop"]["mv_per_s_exc"] = mv_per_s_exc.tolist()
         self.rdict["results_pop"]["mv_per_s_inh"] = mv_per_s_inh.tolist()
         self.rdict["results_pop"]["mv_per_s_bg"] = mv_per_s_bg.tolist()
+        if self.has_stp:
+            return
         # PSC
         psc_means = self.network.psc_means
         pC_per_s_exc = np.zeros(len(N_full))

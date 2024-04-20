@@ -196,7 +196,7 @@ def plotctypestim(
             pos = ys_in + err_in if errorbar else ys_in
             for i in range(len(sig_in)):
                 if sig_in[i] <= 0.05:
-                    ax_in.scatter(xs_in[i], pos[i]+dy, s=5, c=color, marker="$*$", linewidth=0.2)
+                    ax_in.scatter(xs_in[i], pos[i]+dy, s=3, c=color, marker="$*$", linewidth=0.2)
 
     # Create figure
     fig, ax = plt.subplots(figsize=figsize)

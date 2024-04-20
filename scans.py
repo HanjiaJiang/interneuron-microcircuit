@@ -252,7 +252,9 @@ class Scan:
                         t, p = scipy.stats.ttest_1samp(values, 1.0)
                         t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
                         t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
-                    dict_tmp = dict(stimulated=[target], observed=[pop], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
+                    stimulated = self.populations["populations"][target]
+                    observed = self.populations["populations"][pop]
+                    dict_tmp = dict(stimulated=[stimulated], observed=[observed], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
                     df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
                     sig_data[a, i] = p
             dict_target["p"] = sig_data
@@ -260,8 +262,8 @@ class Scan:
         return data, df_stats
 
     def wrap_ctypestim(self,
-        inset_locs = [[2, 3], [2], [0], [3], [3], [0], [3]],
-        inset_ctypes = [["SOM", "VIP"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]],
+        inset_locs = [[3], [2], [0], [3], [3], [0], [3]],
+        inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]],
         # inset_sec = [False, True, False, False, False, False, False, False],
         # inset_ter = [False, True, False, False, False, False, False, False],
         ):
@@ -297,8 +299,9 @@ class Scan:
         # Load tertiary data (plot)
         data_ter, df_stats_ter = self.get_ctypestim_data("pop-ter", col_lvl, col_fr)
         # Save statistical test results
-        save_path_stats = os.path.join(self.rdir, f"ctypestim_stats.csv")
-        df_stats_primary.to_csv(save_path_stats, index=False, float_format="%.4f")
+        df_stats_primary.to_csv(os.path.join(self.rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
+        df_level8 = df_stats_primary[df_stats_primary["level"]==8]
+        df_level8.to_csv(os.path.join(self.rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
         # Plot
         for i, (key, value) in enumerate(data_primary.items()):
             # The target (actually stimulated population) index
