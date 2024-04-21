@@ -878,7 +878,7 @@ def plotai(
     try:
         for cri, text in criteria:
             ax.axhline(y=cri, c="k", linestyle="dotted", lw=1)
-            ax.text(x=ax.get_xlim()[1], y=cri, s=text, va="center", fontsize=5)
+            ax.text(x=ax.get_xlim()[1], y=cri, s=text, va="center", fontsize=5, style="italic")
     except:
         print("plotai(): No criteria data.")
     # Settings and save
