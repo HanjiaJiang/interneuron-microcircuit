@@ -262,10 +262,16 @@ class Scan:
         return data, df_stats
 
     def wrap_ctypestim(self,
-        inset_locs = [[3], [2], [0], [3], [3], [0], [3]],
+        inset_locs = [
+            [(0.1, 0.13, 0.3, 0.2)],
+            [(0.15, 0.8, 0.3, 0.25)],
+            [0],
+            [(0.15, 0.8, 0.3, 0.25)],
+            [(0.3, 0.15, 0.4, 0.3)],
+            [0],
+            [(0.3, 0.15, 0.4, 0.3)]
+            ],
         inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]],
-        # inset_sec = [False, True, False, False, False, False, False, False],
-        # inset_ter = [False, True, False, False, False, False, False, False],
         ):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
@@ -302,6 +308,8 @@ class Scan:
         df_stats_primary.to_csv(os.path.join(self.rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
         df_level8 = df_stats_primary[df_stats_primary["level"]==8]
         df_level8.to_csv(os.path.join(self.rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
+        if self.stp > 0:
+            inset_locs[0][0] = (0.55, 0.2, 0.3, 0.2)
         # Plot
         for i, (key, value) in enumerate(data_primary.items()):
             # The target (actually stimulated population) index
@@ -349,27 +357,22 @@ class Scan:
             suffix = f"ctype_stim_{key}" + stp_str
             # Make plot
             plots.plotctypestim(
-                xs,
-                ys,
-                target_in,
-                ctypes,
-                colors,
-                err_data=err_data,
-                sig_data=sig_data,
-                suffix=suffix,
-                llabel=layer_label,
-                spath=self.rdir,
-                inset_loc=inset_loc,
-                inset_ctype=inset_ctype,
-                ys_sec=ys_sec,
-                err_sec=err_sec,
-                sig_sec=sig_sec,
-                ys_ter=ys_ter,
+                xs, ys, target_in, ctypes, colors, err_data=err_data,
+                suffix=suffix, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype,
+                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter,
                 err_ter=err_ter,
-                sig_ter=sig_ter,
-                mark_significance=True,
                 title=title,
             )
+            # Make plot with significance
+            suffix_sig = suffix + "_sig"
+            plots.plotctypestim(
+                xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
+                suffix=suffix_sig, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype,
+                ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
+                err_ter=err_ter, sig_ter=sig_ter,
+                title=title, mark_significance=True
+            )
+
 
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""

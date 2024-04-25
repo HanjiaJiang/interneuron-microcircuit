@@ -186,9 +186,7 @@ def plotctypestim(
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
             yerr = err_in if errorbar else None
-            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)
-            axin.set_xticks([])
-            axin.set_yticks([])
+            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)            
         # significance
         ylims = ax_in.get_ylim()
         dy = (ylims[1] - ylims[0])/20
@@ -216,23 +214,28 @@ def plotctypestim(
         # inset
         if isinstance(inset_ctype, list) and ctypes[i] in inset_ctype and isinstance(inset_loc, list):
             # set inset axe
-            axin = inset_axes(
-                ax, width="30%", height="30%",
-                # bbox_to_anchor=(0.22, 0.06, 1.0, 1.0), bbox_transform=ax.transAxes,
-                loc=inset_loc[inset_ctype.index(ctypes[i])])
+            loc_ = inset_loc[inset_ctype.index(ctypes[i])]
+            if isinstance(loc_, int):
+                axin = inset_axes(ax, width="30%", height="30%", loc=loc_)
+            elif isinstance(loc_, tuple):
+                axin = inset_axes(ax, width="100%", height="100%", bbox_to_anchor=loc_, bbox_transform=ax.transAxes)
+            else:
+                axin = inset_axes(ax, width="30%", height="30%", loc=3)
             ys_sec_i = ys_sec[i] if isinstance(ys_sec, np.ndarray) else None
             ys_ter_i = ys_ter[i] if isinstance(ys_ter, np.ndarray) else None
             err_data_i = err_data[i] if isinstance(err_data, np.ndarray) else None
             err_sec_i = err_sec[i] if isinstance(err_sec, np.ndarray) else None
             err_ter_i = err_ter[i] if isinstance(err_ter, np.ndarray) else None
-            sig_data_i = sig_data[i] if isinstance(sig_data, np.ndarray) else None
-            sig_sec_i = sig_sec[i] if isinstance(sig_sec, np.ndarray) else None
-            sig_ter_i = sig_ter[i] if isinstance(sig_ter, np.ndarray) else None
+            sig_data_i = sig_data[i] if isinstance(sig_data, np.ndarray) and mark_significance else None
+            sig_sec_i = sig_sec[i] if isinstance(sig_sec, np.ndarray) and mark_significance else None
+            sig_ter_i = sig_ter[i] if isinstance(sig_ter, np.ndarray) and mark_significance else None
             plot_inset(axin, xs, ys[i], err_in=err_data_i, sig_in=sig_data_i, color=colors[i])
             plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, errorbar=False, color=colors[i], ls=":")
             plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, errorbar=False, color=colors[i], ls="--")
             plt.setp(axin.spines.values(), lw=0.5)
-            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5)
+            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5, pad=1)
+            axin.yaxis.tick_right()
+            axin.yaxis.set_label_position("right")
     # Plot normline
     if normline:
         ax.hlines(1, xs[0], xs[-1], colors=["k"], linestyles="dotted", linewidths=0.75)
