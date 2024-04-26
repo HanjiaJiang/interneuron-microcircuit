@@ -33,9 +33,10 @@ import seaborn as sns
 
 EPS_ON = True
 
-def set_colorbar(object_in, aspect=10, labelsize=4):
+def set_colorbar(object_in, aspect=10, label="", labelsize="xx-small", labelrotation=270, labelpad=6, ticklabelsize="xx-small", ticklabelrotation=0):
     cbar = plt.colorbar(object_in, aspect=aspect)
-    cbar.ax.tick_params(labelsize=labelsize)
+    cbar.set_label(label=label, size=labelsize, labelpad=labelpad, rotation=labelrotation)
+    cbar.ax.tick_params(labelsize=ticklabelsize, pad=1, rotation=ticklabelrotation)
 
 def reset_ticklabel_interval(labels, interval):
     idx_out = np.arange(0, len(labels), interval).tolist()
@@ -57,7 +58,8 @@ def set_heatmap_annotation(ax, values, len_indice, len_column, note_size, color=
 
 def plot_th_heatmap_d3(
     df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
-    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0, dimensions=None):
+    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0, dimensions=None, value_unit="",
+    ylabelpad=None, tickinterval=3):
     # determine number of plots demanded
     n_plots = n_plots if isinstance(n_plots, int) else len(set(df_in[plot_dimension]))
     assert n_plots >= n_rows, "plot_th_heatmap_d3(): n_plots < n_rows is not OK!"
@@ -90,37 +92,37 @@ def plot_th_heatmap_d3(
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
         # plot heatmap and its colorbar
         im = ax.imshow(matrix.values, cmap="Reds", vmin=vmin, vmax=vmax)
-        set_colorbar(im)
+        set_colorbar(im, label=value_unit, ticklabelsize=5)
         # get data for labeling
         indices = matrix.index.to_list()
         columns = matrix.columns.to_list()
         values = matrix.values
         # set subplot title
         ax_label = dimensions[plot_dimension] if isinstance(dimensions, dict) else plot_dimension
-        ax.set_title(f"{ax_label} = {levels[0]:.1f}", fontsize="xx-small")
+        ax.set_title(f"{ax_label} = {levels[0]:.1f}", fontsize="x-small")
         # set X and Y labels
         if (i+1) > n_axes - n_columns:
             xlabel = dimensions[column_dimension] if isinstance(dimensions, dict) else column_dimension
-            ax.set_xlabel(xlabel, fontsize="xx-small")
+            ax.set_xlabel(xlabel, fontsize="x-small")
         ylabel = dimensions[index_dimension] if isinstance(dimensions, dict) else index_dimension
-        ax.set_ylabel(ylabel, fontsize="xx-small")
+        ax.set_ylabel(ylabel, fontsize="x-small", labelpad=ylabelpad)
         # set X and Y ticklabels
-        xticks, xticklabels = reset_ticklabel_interval(columns, 3)
-        yticks, yticklabels = reset_ticklabel_interval(indices, 3)
-        ax.set_xticks(xticks, labels=xticklabels, fontsize="xx-small")
-        ax.set_yticks(yticks, labels=yticklabels, fontsize="xx-small")
+        xticks, xticklabels = reset_ticklabel_interval(columns, tickinterval)
+        yticks, yticklabels = reset_ticklabel_interval(indices, tickinterval)
+        ax.set_xticks(xticks, labels=xticklabels)
+        ax.set_yticks(yticks, labels=yticklabels)
         ax.tick_params(axis='both', which='major', pad=1)
-        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize=4)
-        plt.setp(ax.get_yticklabels(), fontsize=4)
+        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize="xx-small")
+        plt.setp(ax.get_yticklabels(), fontsize="xx-small")
         # set heatmap annotation
         set_heatmap_annotation(ax, values, len(indices), len(columns), note_size)
         # mark best-fit point
         if best_fit_value in values:
             best_index = np.where(values==best_fit_value)[0][0]
             best_column = np.where(values==best_fit_value)[1][0]
-            ax.scatter(best_column, best_index, marker="*", s=15, c="yellow", edgecolor="k", linewidth=0.5)
+            ax.scatter(best_column, best_index, marker="*", s=18, c="yellow", edgecolor="k", linewidth=0.5)
     # tweak figure and save
-    plt.tight_layout()
+    plt.tight_layout(pad=0.5)
     pname = os.path.join(save_path, file_name + suffix)
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
@@ -186,7 +188,7 @@ def plotctypestim(
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
             yerr = err_in if errorbar else None
-            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)            
+            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)
         # significance
         ylims = ax_in.get_ylim()
         dy = (ylims[1] - ylims[0])/20
@@ -340,79 +342,73 @@ def plotpsthlayer(
     ys_high=None,
     ys_low=None,
     lw=1,
-    alpha=0.2,
+    shade_alpha=0.2,
     plabel="",
-    xlims=(-5.0, 45.0),
-    ylims=(-20.0, 310.0),
-    figsize=(2, 4),
+    xlims=(-2.0, 42.0),
+    ylims=(-20.0, 380.0),
+    figsize=(1.5, 4),
     spath="",
-    smwindow=10,
-    smorder=4,
-    vpm=False,
-    filter=True,
+    use_filter=True,
+    filter_window=10,
+    filter_order=4,
+    plot_vpm=False,
 ):
     """Plot cell-type-specific peristimulus time histogram (PSTH) of different cortical layers, in response to thalamic stimulation."""
     # Set figure
-    fig, axs = plt.subplots(4, 1, figsize=figsize, sharex=True, sharey=True)
+    fig, axs = plt.subplots(4, 1, figsize=figsize)
     for i, pop_name in enumerate(pop_names):
         color, lyr_idx = colors[i], pop_lyrs[i]
-        pname = label_replace(pop_name)
-        ys_i = savgol_filter(ys[i], smwindow, smorder) if filter else ys[i]
-        axs[lyr_idx].plot(
-            xs, ys_i, color=color, linewidth=lw, label=pname, zorder=13 - i
-        )
-        axs[lyr_idx].legend(loc="upper right", fontsize=5, frameon=False)
-        axs[lyr_idx].set_ylabel("Spikes/s", fontsize="small")
-        axs[lyr_idx].tick_params(axis="both", labelsize="x-small")
+        pop_label = label_replace(pop_name)
+        ax = axs[lyr_idx]
+        ys_i = savgol_filter(ys[i], filter_window, filter_order) if use_filter else ys[i]
+        ax.plot(xs, ys_i, color=color, linewidth=lw, label=pop_label, zorder=13 - i)
+        legend = ax.legend(fontsize=4.5, frameon=False, loc="upper right")
+        ax.set_ylabel("Spikes/s", fontsize="x-small", labelpad=1)
+        ax.tick_params(axis="both", labelsize="xx-small")
+        set_frame_invisible(ax)
+        # X and Y limits
+        ax.set_xlim(xlims)
+        ax.set_ylim(ylims)
         # Mark criteria
         try:
             if "VIP" not in cri_df["subtype"][i]:
                 cri_x, cri_y = cri_df["time"][i], cri_df["fr"][i]
-                axs[lyr_idx].scatter(
-                    cri_x, cri_y, s=8, c=color, marker="x", linewidth=lw, zorder=13
+                ax.scatter(
+                    cri_x, cri_y, s=6, c=color, marker="x", linewidth=lw, zorder=13
                 )
         except:
             print("plotpsthlayer(): scatter cri_df failed!")
         # Shaded area
         try:
-            axs[lyr_idx].fill_between(
+            ax.fill_between(
                 xs,
                 ys_high[i],
                 ys_low[i],
                 color=color,
-                alpha=alpha,
+                alpha=shade_alpha,
                 linewidth=0,
                 zorder=1,
             )
         except:
             pass
         # VPM course
-        if vpm:
-            try:
-                vpm = pd.read_csv(os.path.join(spath, "vpm.csv"))
-                axs[lyr_idx].plot(
-                    vpm["time"],
-                    vpm["rate"],
-                    color="gray",
-                    alpha=0.3,
-                    linewidth=lw,
-                    linestyle=":",
-                    zorder=0,
-                )
-            except:
-                print("plotpsthlayer(): thalamic input plot failed!")
-    # Others
-    if isinstance(xlims, tuple):
-        plt.xlim(xlims)
-    if isinstance(ylims, tuple):
-        plt.ylim(ylims)
-    plt.xlabel("Time from\nstimulus onset (ms)", fontsize="small")
+        if plot_vpm:
+            vpm_data = pd.read_csv("./biology/vpm/vpm.csv").values
+            ax.plot(
+                vpm_data[:, 0],
+                vpm_data[:, 1],
+                color="gray",
+                alpha=0.3,
+                linewidth=lw,
+                zorder=0,
+            )
+    plt.xlabel("Time from\nstimulus onset (ms)", fontsize="x-small", labelpad=1)
     plt.figtext(0.0, 1.0, plabel, ha="left", va="top")
-    plt.tight_layout()
-    pname = os.path.join(spath, "psth{}".format(suffix))
-    plt.savefig(pname + ".png", dpi=400)
+    plt.tight_layout(pad=0.5)
+    file_name = os.path.join(spath, "psth{}".format(suffix))
+    plt.savefig(file_name + ".png", dpi=400)
     if EPS_ON:
-        plt.savefig(pname + ".eps", dpi=400)
+        plt.savefig(file_name + ".eps", dpi=400)
     plt.close()
 
 
