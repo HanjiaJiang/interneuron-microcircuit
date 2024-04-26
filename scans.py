@@ -554,7 +554,10 @@ class Scan:
 
         # calculate peaks for all data
         df_peak = self.calc_peak(df, self.svar_names, populations)
-        df_peak.to_csv(os.path.join(self.rdir, "df_peak_all_data.csv"), index=False)
+        if df_peak is None:
+            return
+        if isinstance(df_peak, pd.DataFrame):
+            df_peak.to_csv(os.path.join(self.rdir, "df_peak_all_data.csv"), index=False)
 
         # determine populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
@@ -568,8 +571,6 @@ class Scan:
 
         # calculate peaks for data in POI
         df_peak = self.calc_peak(df, self.svar_names, populations_poi)
-        if df_peak is None:
-            return
 
         # take seed-average of peaks if specified
         if seed_average_at == "peak":
@@ -577,7 +578,8 @@ class Scan:
             df_peak = df_peak.groupby(self.svar_names[:3]).mean().reset_index()
 
         # save peak data
-        df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak.csv"), index=False)
+        if isinstance(df_peak, pd.DataFrame):
+            df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak.csv"), index=False)
 
         # Calculate RMSE results
         cols_peak_amp = populations
@@ -651,7 +653,7 @@ def main():
     scan.wrap_th_heatmap(poi=[0, 1, 2])
     scan.wrap_th_heatmap(
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
+        #value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
         dimension_dict={svar_names[0]: "time_factor", svar_names[1]: "weight_factor", svar_names[2]: "delay_factor"}
     )
 
