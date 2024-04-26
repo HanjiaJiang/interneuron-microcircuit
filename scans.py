@@ -518,6 +518,18 @@ class Scan:
         df_rmse["RMSE" + suffix] = (df_rmse["SSE"]/len(square_error_columns))**(1/2)
         return df_rmse
 
+    def calc_peak(self, df_in, groupby_list, variable_list):
+        df_out = None
+        for levels, group in df_in.groupby(groupby_list):
+            df_max = pd.DataFrame(group.max()).T
+            for variable in variable_list:
+                df_max[variable + "_peak_time"] = group["time"].loc[group[variable].idxmax()]
+            if df_out is None:
+                df_out = df_max.copy()
+            else:
+                df_out = pd.concat((df_out, df_max), axis=0)
+        return df_out
+
     def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0), value_filter=None, dimension_dict=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
@@ -540,35 +552,31 @@ class Scan:
             for k, v in value_filter.items():
                 df = df[(df[k]>=v[0])&(df[k]<=v[1])]
 
-        # Populations of interest
+        # calculate peaks for all data
+        df_peak = self.calc_peak(df, self.svar_names, populations)
+        df_peak.to_csv(os.path.join(self.rdir, "df_peak_all_data.csv"), index=False)
+
+        # determine populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
         populations_poi = [populations[i] for i in poi]
 
-        # Calculate peak data
         # take seed-average of waveform
         if seed_average_at == "waveform":
             print("Take seed-average at waveform!")
             df = df.groupby(self.svar_names[:3] + ["time"]).mean().reset_index()
             df.to_csv("result_tha-psth_averaged.csv", index=False)
-        df_peak = None
-        init_flag = True
-        for levels, group in df.groupby(self.svar_names):
-            df_max = pd.DataFrame(group.max()).T
-            for pop_name in populations_poi:
-                max_index = group[pop_name].idxmax()
-                df_max[pop_name + "_peak_time"] = group["time"].loc[max_index]
-            if init_flag:
-                df_peak = df_max.copy()
-                init_flag = False
-            else:
-                df_peak = pd.concat((df_peak, df_max), axis=0)
+
+        # calculate peaks for data in POI
+        df_peak = self.calc_peak(df, self.svar_names, populations_poi)
         if df_peak is None:
             return
-        df_peak = df_peak.drop(columns=["time"])
-        # take seed-average of peaks, if average_seed == 1
+
+        # take seed-average of peaks if specified
         if seed_average_at == "peak":
             print("Take seed-average at result of peaks!")
             df_peak = df_peak.groupby(self.svar_names[:3]).mean().reset_index()
+
+        # save peak data
         df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak.csv"), index=False)
 
         # Calculate RMSE results
