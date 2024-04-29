@@ -25,11 +25,9 @@ for variable in variables:
     t, p = scipy.stats.ttest_ind(values_static, values_stp)
     dict_p[variable] = p
     dict_diff[variable] = np.mean(values_stp) - np.mean(values_static)
-
-# print result
-for k, v in dict_diff.items():
-    p = dict_p[k]
-    tmp_str = f"{k}: diff={v:.2f}, p={p:.4f}"
+    static = np.mean(values_static)
+    stp = np.mean(values_stp)
+    tmp_str = f"{variable}:   static={static:.1f},   stp={stp:.1f},   diff={stp-static:.1f},   p={p:.4f}"
     if p <= 0.05:
-        tmp_str += " (significant)"
+        tmp_str += f" ({variable} significant)"
     print(tmp_str)

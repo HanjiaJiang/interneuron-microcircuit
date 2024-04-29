@@ -4,6 +4,16 @@
 host="hanjia@hambach.inm.kfa-juelich.de"
 proxy="hanjia@login.inm.kfa-juelich.de"
 
+# include simulate.py or not
+echo "exclude simulate.py? (y/N)"
+read exclude_simulate
+if [[ $exclude_simulate = "y" ]]
+  then
+    exclude1="simulate.py"
+  else
+    exclude1="none"
+fi
+
 # read folder paths
 echo "root folder name? (default=sims)"
 read root_folder
@@ -33,6 +43,6 @@ ssh -J $proxy $host "mkdir -p ${work_path}"
 
 # sync to folder
 echo "rsync files to ${host}:${work_path} ..."
-rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" --exclude="__pycache__" --exclude=".git" \
+rsync -auv -e "ssh -A -J ${proxy}" --exclude="*.png" --exclude="*.tif" --exclude="__pycache__" --exclude=".git" --exclude="${exclude1}" \
   *.sh *.py *.csv *.yml .gitignore README.md LICENSE model analysis biology conn STP figures snakemake makefig bash $host:$work_path
 echo "done!"
