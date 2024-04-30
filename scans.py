@@ -272,15 +272,18 @@ class Scan:
             [(0.3, 0.15, 0.3, 0.2)]
             ]
         inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
-        arrow = r"$\rightarrow$"
+        right_arrow = r"$\rightarrow$"
+        up_arrow = r"$\uparrow$"
+        down_arrow = r"$\downarrow$"
+        rbg = "$r_\mathrm{bg}$"
         inset_legends = [
-            [{"pri": "original", "sec": f"STP-- (Exc{arrow}SOM)", "ter": ""}],
-            [{"pri": "original", "sec": "$r_\mathrm{bg}$++ (SOM)", "ter": "$r_\mathrm{bg}$-- (VIP)"}],
-            [{"pri": "original", "sec": "", "ter": ""}],
-            [{"pri": "original", "sec": "$r_\mathrm{bg}$-- (SOM)", "ter": ""}],
-            [{"pri": "original", "sec": f"STP-- (PV{arrow}SOM)", "ter": ""}],
-            [{"pri": "original", "sec": "", "ter": ""}],
-            [{"pri": "original", "sec": "", "ter": ""}],
+            [{"pri": "Original", "sec": f"Static Exc{right_arrow}SOM", "ter": ""}],
+            [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": f"{rbg}{down_arrow} (VIP)"}],
+            [{"pri": "Original", "sec": "", "ter": ""}],
+            [{"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""}],
+            [{"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""}],
+            [{"pri": "Original", "sec": "", "ter": ""}],
+            [{"pri": "Original", "sec": "", "ter": ""}],
             ]
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
