@@ -261,18 +261,27 @@ class Scan:
             data[str(int(ctype_stim))] = dict_target
         return data, df_stats
 
-    def wrap_ctypestim(self,
+    def wrap_ctypestim(self):
         inset_locs = [
             [(0.1, 0.13, 0.3, 0.2)],
-            [(0.15, 0.8, 0.3, 0.25)],
+            [(0.15, 0.7, 0.3, 0.2)],
             [0],
-            [(0.15, 0.8, 0.3, 0.25)],
-            [(0.3, 0.15, 0.4, 0.3)],
+            [(0.15, 0.75, 0.3, 0.2)],
+            [(0.3, 0.15, 0.3, 0.2)],
             [0],
-            [(0.3, 0.15, 0.4, 0.3)]
-            ],
-        inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]],
-        ):
+            [(0.3, 0.15, 0.3, 0.2)]
+            ]
+        inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
+        arrow = r"$\rightarrow$"
+        inset_legends = [
+            [{"pri": "original", "sec": f"STP-- (Exc{arrow}SOM)", "ter": ""}],
+            [{"pri": "original", "sec": "$r_\mathrm{bg}$++ (SOM)", "ter": "$r_\mathrm{bg}$-- (VIP)"}],
+            [{"pri": "original", "sec": "", "ter": ""}],
+            [{"pri": "original", "sec": "$r_\mathrm{bg}$-- (SOM)", "ter": ""}],
+            [{"pri": "original", "sec": f"STP-- (PV{arrow}SOM)", "ter": ""}],
+            [{"pri": "original", "sec": "", "ter": ""}],
+            [{"pri": "original", "sec": "", "ter": ""}],
+            ]
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
         df_primary = self.results["pop"]
@@ -309,7 +318,8 @@ class Scan:
         df_level8 = df_stats_primary[df_stats_primary["level"]==8]
         df_level8.to_csv(os.path.join(self.rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
         if self.stp > 0:
-            inset_locs[0][0] = (0.55, 0.2, 0.3, 0.2)
+            inset_locs[0][0] = (0.4, 0.72, 0.3, 0.2)
+            #inset_locs[0][0] = (0.63, 0.18, 0.3, 0.2)
         # Plot
         for i, (key, value) in enumerate(data_primary.items()):
             # The target (actually stimulated population) index
@@ -318,6 +328,7 @@ class Scan:
             # 1. inset cell types and positions for different cases
             inset_loc = inset_locs[target] if target < len(inset_locs) else 0
             inset_ctype = inset_ctypes[target] if target < len(inset_ctypes) else None
+            inset_legend = inset_legends[target] if target < len(inset_legends) else None
             # Set populations of interest
             if target in [0, 1, 2, 3]:
                 poi = [0, 1, 2, 3]
@@ -358,7 +369,7 @@ class Scan:
             # Make plot
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data,
-                suffix=suffix, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype,
+                suffix=suffix, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter,
                 err_ter=err_ter,
                 title=title,
@@ -367,7 +378,7 @@ class Scan:
             suffix_sig = suffix + "_sig"
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
-                suffix=suffix_sig, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype,
+                suffix=suffix_sig, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
                 err_ter=err_ter, sig_ter=sig_ter,
                 title=title, mark_significance=True

@@ -167,7 +167,6 @@ def plotctypestim(
     figsize=(1.5, 3),
     normline=False,
     llabel="",
-    legend=True,
     spath="",
     inset_loc=None,
     inset_ctype=None,
@@ -181,14 +180,15 @@ def plotctypestim(
     mark_significance=False,
     title=None,
     elinewidth=0.5,
+    inset_legend={},
 ):
     """Plot results of cell-type-specific stimulation."""
     # Plot inset
-    def plot_inset(ax_in, xs_in, ys_in, err_in, sig_in, errorbar=True, color="k", lw=0.5, elw=0.5, ms=0.5, ls="-"):
+    def plot_inset(ax_in, xs_in, ys_in, err_in, sig_in, errorbar=True, color="k", lw=0.5, elw=0.5, ms=0.5, ls="-", legend=""):
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
             yerr = err_in if errorbar else None
-            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls)
+            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls, label=legend)
         # significance
         ylims = ax_in.get_ylim()
         dy = (ylims[1] - ylims[0])/20
@@ -216,7 +216,8 @@ def plotctypestim(
         # inset
         if isinstance(inset_ctype, list) and ctypes[i] in inset_ctype and isinstance(inset_loc, list):
             # set inset axe
-            loc_ = inset_loc[inset_ctype.index(ctypes[i])]
+            inset_index = inset_ctype.index(ctypes[i])
+            loc_ = inset_loc[inset_index]
             if isinstance(loc_, int):
                 axin = inset_axes(ax, width="30%", height="30%", loc=loc_)
             elif isinstance(loc_, tuple):
@@ -231,11 +232,12 @@ def plotctypestim(
             sig_data_i = sig_data[i] if isinstance(sig_data, np.ndarray) and mark_significance else None
             sig_sec_i = sig_sec[i] if isinstance(sig_sec, np.ndarray) and mark_significance else None
             sig_ter_i = sig_ter[i] if isinstance(sig_ter, np.ndarray) and mark_significance else None
-            plot_inset(axin, xs, ys[i], err_in=err_data_i, sig_in=sig_data_i, color=colors[i])
-            plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, errorbar=False, color=colors[i], ls=":")
-            plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, errorbar=False, color=colors[i], ls="--")
+            plot_inset(axin, xs, ys[i], err_in=err_data_i, sig_in=sig_data_i, color=colors[i], legend=inset_legend[inset_index]["pri"])
+            plot_inset(axin, xs, ys_sec_i, err_in=err_sec_i, sig_in=sig_sec_i, errorbar=False, color=colors[i], ls=":", legend=inset_legend[inset_index]["sec"])
+            plot_inset(axin, xs, ys_ter_i, err_in=err_ter_i, sig_in=sig_ter_i, errorbar=False, color=colors[i], ls="--", legend=inset_legend[inset_index]["ter"])
+            axin.legend(loc="best", bbox_to_anchor=(0.0, 0.9, 1.0, 0.1), fontsize=4, frameon=False)
             plt.setp(axin.spines.values(), lw=0.5)
-            axin.tick_params(axis='both', which='major', labelsize=5, width=0.5, pad=1)
+            axin.tick_params(axis='both', which='major', labelsize=4, width=0.5, pad=1)
             axin.yaxis.tick_right()
             axin.yaxis.set_label_position("right")
     # Plot normline
@@ -245,10 +247,10 @@ def plotctypestim(
     if isinstance(title, str):
         ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
-    if legend:
-        ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
-    else:
-        ax.legend().set_visible(False)
+    ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
+    # Set xlims
+    x_span = xs[-1] - xs[0]
+    ax.set_xlim(xs[0]-0.25*x_span, xs[-1]+0.05*x_span)
     # Set ylims
     if isinstance(ylims, tuple):
         ax.set_ylim(ylims)
