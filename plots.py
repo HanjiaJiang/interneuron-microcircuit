@@ -162,6 +162,7 @@ def plotctypestim(
     colors,
     err_data=None,
     sig_data=None,
+    xlims=None,
     ylims=(-0.1, 2.1),
     suffix="",
     figsize=(1.5, 3),
@@ -249,8 +250,11 @@ def plotctypestim(
     # Legend
     ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
     # Set xlims
-    x_span = xs[-1] - xs[0]
-    ax.set_xlim(xs[0]-0.25*x_span, xs[-1]+0.05*x_span)
+    if isinstance(xlims, tuple):
+        ax.set_xlim(xlims)
+    else:
+        x_span = xs[-1] - xs[0]
+        ax.set_xlim(xs[0]-0.25*x_span, xs[-1]+0.05*x_span)
     # Set ylims
     if isinstance(ylims, tuple):
         ax.set_ylim(ylims)

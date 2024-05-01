@@ -4,6 +4,13 @@
 host="hanjia@hambach.inm.kfa-juelich.de"
 proxy="hanjia@login.inm.kfa-juelich.de"
 
+# read folder paths
+echo "root folder name? (default=sims)"
+read root_folder
+
+echo "work folder name? (default=copy)"
+read work_folder
+
 # include simulate.py or not
 echo "exclude simulate.py? (y/N)"
 read exclude_simulate
@@ -13,13 +20,6 @@ if [[ $exclude_simulate = "y" ]]
   else
     exclude1="none"
 fi
-
-# read folder paths
-echo "root folder name? (default=sims)"
-read root_folder
-
-echo "work folder name? (default=copy)"
-read work_folder
 
 # define folder paths
 if [[ -z $work_folder ]]
