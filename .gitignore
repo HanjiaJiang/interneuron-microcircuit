@@ -13,3 +13,7 @@ __pycache__/
 *.tif
 .~*
 use_stp.out
+makefig/*.pdf
+makefig/*.eps
+makefig/*.tex
+scripts/*.csv
