@@ -56,6 +56,8 @@ def heatmap_rmse(df, columns, poi=None, data_name='fr_data_mu', criteria='fr_cri
     df[columns + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
 
 
+os.system("rsync -u ../../plots.py .")
+
 folder_in = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 
 df_in = load(folder_in)

@@ -17,3 +17,5 @@ makefig/*.pdf
 makefig/*.eps
 makefig/*.tex
 scripts/*.csv
+scripts/rbg_fit/plots.py
+scripts/rbg_fit/*/
