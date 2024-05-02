@@ -29,6 +29,9 @@ def keep_df_numbers(df_in, group_cols):
     return df_out
 
 def heatmap_rmse(df, columns, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0, percentage=True, seed_average_at="before", save_path="data"):
+    if df is None:
+        print("heatmap_rmse(): no data!")
+        return
     # Prepare data
     df = keep_df_numbers(df, [data_name, criteria])
     # Filter by POI (population of interest)
@@ -53,7 +56,7 @@ def heatmap_rmse(df, columns, poi=None, data_name='fr_data_mu', criteria='fr_cri
     df[columns + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
 
 
-folder_in = "data_fitX"
+folder_in = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 
 df_in = load(folder_in)
 
