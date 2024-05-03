@@ -1,0 +1,39 @@
+MODULE = "rbg"
+
+RBG_EXC = [3000, 3500]
+RBG_PV = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000]
+RBG_SOM = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000]
+RBG_VIP = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000]
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}.out', a=RBG_EXC, b=RBG_PV, c=RBG_SOM, d=RBG_VIP)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py rbg_exc rbg_pv rbg_som rbg_vip {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}.out'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin'
+    shell:
+        '''
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d}
+        fi
+        > {params.finish}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}/touched', a=RBG_EXC, b=RBG_PV, c=RBG_SOM, d=RBG_VIP))
+    shell:
+       '''
+       echo {output}
+       '''
