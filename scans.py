@@ -101,6 +101,31 @@ class Scan:
         else:
             print("{} reading empty!".format(key))
 
+    def get_mean_sd_sem(self, df_in, group_variables, data_variables):
+        df_out = df_in.groupby(group_variables).mean().reset_index()
+        for variable in data_variables:
+            if variable not in df_in:
+                continue
+            df_out[variable + "_sd"] = df_in.groupby(group_variables).std().reset_index()[variable]
+            df_out[variable + "_sem"] = df_in.groupby(group_variables).sem().reset_index()[variable]
+        return df_out
+
+    def wrap_contributions(self):
+        if "pop" not in self.results or self.results["pop"] is None:
+            print("wrap_contributions(): No data for pop!")
+            return
+        columns = self.svar_names
+        df = keep_df_numbers(self.results["pop"], columns + ["seed"])
+        save_path = os.path.join(self.rdir, "wrap_contributions")
+        os.system(f"mkdir -p {save_path}")
+        df_seedavg_list = []
+        variable_list = ["pC_per_s_exc", "pC_per_s_inh", "pC_per_s_bg"]
+        for i, (levels, group) in enumerate(df.groupby(columns)):
+            df_seedavg = self.get_mean_sd_sem(group, ["pop_idx"], variable_list)
+            df_seedavg_list.append(df_seedavg)
+            levels_str = "-".join(np.array(levels).astype(str).tolist())
+            df_seedavg.to_csv(os.path.join(save_path, f"df_seedavg_{levels_str}.csv"), index=False)
+
     def wrap_fr_median(self):
         """Wrap function for firing rate median plot."""
         if "frs" not in self.results or self.results["frs"] is None:
@@ -655,6 +680,7 @@ def main():
     scan.wrap_fr_by_group(groupby=[0, 1, 2])
     scan.wrap_fr_median()
     scan.wrap_ai()
+    scan.wrap_contributions()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
