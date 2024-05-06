@@ -246,6 +246,20 @@ class Helper:
                 self.kill_recurrent_connections(connections="intralayer")
             if int(sys.argv[5]) == 0:
                 self.kill_recurrent_connections(connections="interlayer")
+        elif self.module == "paradox":
+            self.ctype_stim = 1 # L2/3 PV
+            CTYPE_STIM_RATES[1] = float(sys.argv[3])
+            e2e_factor = 1/float(sys.argv[4]) if float(sys.argv[4]) > 0 else 0.0
+            self.set_conn_factors(["L23_Exc"], ["L23_Exc"], e2e_factor, aspect="weight") # L2/3 E-to-E factor
+            ko = int(sys.argv[5]) # Knock-out connections
+            if ko == 1 or ko == 3:
+                self.set_conn_factors(["L23_VIP"], ["L23_Exc", "L23_PV", "L23_VIP"], 0, aspect="prob")
+            elif ko == 2 or ko == 3:
+                self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+                self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+            else:
+                pass
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
