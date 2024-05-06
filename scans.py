@@ -126,6 +126,13 @@ class Scan:
             levels_str = "-".join(np.array(levels).astype(str).tolist())
             df_seedavg.to_csv(os.path.join(save_path, f"df_seedavg_{levels_str}.csv"), index=False)
 
+            save_path = os.path.join(self.rdir, "wrap_contributions")
+            os.system("mkdir -p {save_path}")
+            plots.plot_contributions(
+                df_seedavg, self.populations["colors"].values.tolist(),
+                variable_list, error_keys=[x + "_sem" for x in variable_list],
+                figure_size=(2, 1.5), save_path=save_path, suffix=levels_str)
+
     def wrap_fr_median(self):
         """Wrap function for firing rate median plot."""
         if "frs" not in self.results or self.results["frs"] is None:

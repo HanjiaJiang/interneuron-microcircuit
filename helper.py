@@ -252,9 +252,13 @@ class Helper:
             e2e_factor = 1/float(sys.argv[4]) if float(sys.argv[4]) > 0 else 0.0
             self.set_conn_factors(["L23_Exc"], ["L23_Exc"], e2e_factor, aspect="weight") # L2/3 E-to-E factor
             ko = int(sys.argv[5]) # Knock-out connections
-            if ko == 1 or ko == 3:
+            if ko == 1:
                 self.set_conn_factors(["L23_VIP"], ["L23_Exc", "L23_PV", "L23_VIP"], 0, aspect="prob")
-            elif ko == 2 or ko == 3:
+            elif ko == 2:
+                self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+                self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+            elif ko == 3:
+                self.set_conn_factors(["L23_VIP"], ["L23_Exc", "L23_PV", "L23_VIP"], 0, aspect="prob")
                 self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
                 self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
             else:

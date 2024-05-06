@@ -56,6 +56,63 @@ def set_heatmap_annotation(ax, values, len_indice, len_column, note_size, color=
             if note_size > 0:
                 ax.text(j, i, value_str, ha="center", va="center", color=color, fontsize=note_size)
 
+def legend_cell_type(ax_in, labels, colors, ncol=4, legend_fontsize=5, marker='s', marker_size=4, bbox_to_anchor=(0.5, 1.2)):
+    for i in range(len(labels)):
+        ax_in.scatter([], [], marker=marker, s=marker_size, label=labels[i], color=colors[i])
+    ax_in.legend(loc="upper center", ncol=ncol, fontsize=legend_fontsize, frameon=False, bbox_to_anchor=bbox_to_anchor, columnspacing=1.5)
+
+def mark_layers(ax_in, layer_borders):
+    xlims = ax_in.get_xlim()
+    ylims = ax_in.get_ylim()
+    height = ylims[1]-ylims[0]
+    padding = height/15
+    ax_in.add_patch(patches.Rectangle((layer_borders[0], ylims[0]), layer_borders[1]-layer_borders[0], height, color="lightgray"))
+    ax_in.add_patch(patches.Rectangle((layer_borders[2], ylims[0]), layer_borders[3]-layer_borders[2], height, color="lightgray"))
+    plt.text((layer_borders[1]+layer_borders[0])/2, ylims[0]-padding, "L2/3", ha="center", va="center", fontsize="xx-small")
+    plt.text((layer_borders[2]+layer_borders[1])/2, ylims[0]-padding, "L4", ha="center", va="center", fontsize="xx-small")
+    plt.text((layer_borders[3]+layer_borders[2])/2, ylims[0]-padding, "L5", ha="center", va="center", fontsize="xx-small")
+    plt.text((layer_borders[4]+layer_borders[3])/2, ylims[0]-padding, "L6", ha="center", va="center", fontsize="xx-small")
+
+def plot_contributions(
+    df_in, colors, data_keys, error_keys=None, figure_size=(2, 1.5), save_path="", suffix="", ylims=None, xlims=None,
+    bar_width=0.2, layer_borders=None):
+    fig, ax = plt.subplots(figsize=figure_size)
+    xs = list(range(len(df_in)))
+    border_shift = (1 - len(data_keys)*bar_width)/2
+    if not isinstance(layer_borders, list):
+        layer_borders = [-0.5+border_shift, 3.5+border_shift, 6.5+border_shift, 9.5+border_shift, 12.5+border_shift]
+    for i, key in enumerate(data_keys):
+        ys = df_in[key]
+        error_key = error_keys[i] if isinstance(error_keys, list) else "none"
+        errors = df_in[error_key].values.tolist() if error_key in df_in else None
+        for j, (x, y, color) in enumerate(zip(xs, ys, colors)):
+            x_shift = bar_width*i
+            ax.bar(x+x_shift, y, color=color, edgecolor="none", width=bar_width, zorder=3)
+            if isinstance(errors, list):
+                ax.errorbar(x+x_shift, y, errors[j], color=color, lw=0.5, mew=0.3, capsize=0.5, marker="", zorder=3)
+    plt.xticks(ticks=[])
+    ax.tick_params(axis='y', which='major', labelsize="xx-small", pad=1)
+    if isinstance(xlims, tuple):
+        ax.set_xlim(xlims)
+    else:
+        ax.set_xlim((layer_borders[0], layer_borders[-1]))
+    if isinstance(ylims, tuple):
+        ax.set_ylim(ylims)
+    legend_cell_type(ax, ["Exc", "PV", "SOM", "VIP"], colors=colors)
+    mark_layers(ax, layer_borders)
+    # Tweak plot and save
+    ax.spines["right"].set_visible(False)
+    ax.spines["top"].set_visible(False)
+    ax.set_ylabel("pC/s", fontsize="x-small", labelpad=1)
+    #plt.title("Input", fontsize="x-small", pad=10)
+    ax.set_position([0.23, 0.1, 0.7, 0.7])
+    #plt.tight_layout(pad=0.8)
+    pname = os.path.join(save_path, "plot_contributions" + suffix)
+    plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
+    plt.close()
+
 def plot_th_heatmap_d3(
     df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
     figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0, dimensions=None, value_unit="",
