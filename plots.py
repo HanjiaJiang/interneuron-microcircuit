@@ -66,8 +66,8 @@ def mark_layers(ax_in, layer_borders):
     ylims = ax_in.get_ylim()
     height = ylims[1]-ylims[0]
     padding = height/15
-    ax_in.add_patch(patches.Rectangle((layer_borders[0], ylims[0]), layer_borders[1]-layer_borders[0], height, color="lightgray"))
-    ax_in.add_patch(patches.Rectangle((layer_borders[2], ylims[0]), layer_borders[3]-layer_borders[2], height, color="lightgray"))
+    ax_in.add_patch(patches.Rectangle((layer_borders[0], ylims[0]), layer_borders[1]-layer_borders[0], height, color="lightgray", zorder=0))
+    ax_in.add_patch(patches.Rectangle((layer_borders[2], ylims[0]), layer_borders[3]-layer_borders[2], height, color="lightgray", zorder=0))
     plt.text((layer_borders[1]+layer_borders[0])/2, ylims[0]-padding, "L2/3", ha="center", va="center", fontsize="xx-small")
     plt.text((layer_borders[2]+layer_borders[1])/2, ylims[0]-padding, "L4", ha="center", va="center", fontsize="xx-small")
     plt.text((layer_borders[3]+layer_borders[2])/2, ylims[0]-padding, "L5", ha="center", va="center", fontsize="xx-small")
@@ -764,16 +764,6 @@ def plotfr(
     if not isinstance(ylims, tuple):
         ylims = (-1.0, 51.0)
 
-    # Mark layers
-    height = ylims[1]-ylims[0]
-    padding = 1
-    ax.add_patch(patches.Rectangle((xlims[0], ylims[0]), 4.0, height, color="lightgray"))
-    ax.add_patch(patches.Rectangle((6.5, ylims[0]), 3.0, height, color="lightgray"))
-    plt.text(1.5, ylims[1]+padding, "L2/3", ha="center", fontsize="xx-small")
-    plt.text(5.0, ylims[1]+padding, "L4", ha="center", fontsize="xx-small")
-    plt.text(8.0, ylims[1]+padding, "L5", ha="center", fontsize="xx-small")
-    plt.text(11.0, ylims[1]+padding, "L6", ha="center", fontsize="xx-small")
-
     # Plot data (bar)
     # (error: average error across simulations)
     hs_d = df[dkey].values
@@ -782,31 +772,34 @@ def plotfr(
         ax.bar(x, y, color=color, edgecolor="none", width=0.7)
         ax.errorbar(x, y, err, color=color, lw=0.6, mew=0.6, capsize=1.5, marker="")
 
-    # Plot criteria (cross)
-    hs_c = df[ckey].values
-    errs_c = df[cekey].values
-    for x, y, err in zip(xs, hs_c, errs_c):
-        ax.errorbar(
-            x, y, err, color="k", marker="x", lw=0.5, ms=3, mew=0.5, capsize=1
+    # Mark criteria and calculate percentage deviation
+    if isinstance(ckey, str) and isinstance(cekey, str):
+        # mark criteria (cross)
+        hs_c = df[ckey].values
+        errs_c = df[cekey].values
+        for x, y, err in zip(xs, hs_c, errs_c):
+            ax.errorbar(
+                x, y, err, color="k", marker="x", lw=0.5, ms=3, mew=0.5, capsize=1
+            )
+        # percentage deviation
+        ps = (df[dkey].values / df[ckey].values).round(4)
+        xlabels = df["subtype"].values
+        np.savetxt(
+            os.path.join(spath, "fr_dev.txt"),
+            np.concatenate(([xlabels], [ps]), axis=0),
+            fmt="%s",
+            delimiter=",",
         )
 
-    # Mark percentages
-    ps = (df[dkey].values / df[ckey].values).round(4)
-    xlabels = df["subtype"].values
-    np.savetxt(
-        os.path.join(spath, "fr_dev.txt"),
-        np.concatenate(([xlabels], [ps]), axis=0),
-        fmt="%s",
-        delimiter=",",
-    )
-
-    # Label xticks
+    # Tweak xticks and yticks
     plt.xticks(ticks=[])
-    plt.yticks(ticks=np.arange(0.0, ylims[1], ytick_interval), fontsize="xx-small")
-    ax.tick_params(axis="x", which="major")
-    for tick in ax.xaxis.get_major_ticks():
-        tick.tick1line.set_visible(False)
-        tick.tick2line.set_visible(False)
+    if isinstance(ytick_interval, float):
+        plt.yticks(ticks=np.arange(0.0, ylims[1], ytick_interval), fontsize="xx-small")
+    else:
+        plt.yticks(fontsize="xx-small")
+
+    mark_layers(plt.gca(), [-0.5, 3.5, 6.5, 9.5, 12.5])
+    legend_cell_type(plt.gca(), ["Exc", "PV", "SOM", "VIP"], colors)
 
     # Tweak plot and save
     ax.spines["right"].set_visible(False)
@@ -814,7 +807,8 @@ def plotfr(
     plt.ylabel("spikes/s", fontsize="x-small")
     plt.xlim(xlims)
     plt.ylim(ylims)
-    plt.tight_layout(pad=0.8)
+    plt.gca().set_position([0.23, 0.1, 0.7, 0.7])
+    # plt.tight_layout(pad=0.8)
     pname = os.path.join(spath, "fr" + suffix)
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
