@@ -127,7 +127,7 @@ class Scan:
             df_seedavg.to_csv(os.path.join(save_path, f"df_seedavg_{levels_str}.csv"), index=False)
 
             save_path = os.path.join(self.rdir, "wrap_contributions")
-            os.system("mkdir -p {save_path}")
+            os.system(f"mkdir -p {save_path}")
             plots.plot_contributions(
                 df_seedavg, self.populations["colors"].values.tolist(),
                 variable_list, error_keys=[x + "_sem" for x in variable_list],

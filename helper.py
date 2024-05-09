@@ -50,6 +50,7 @@ class Helper:
         self.on_pc = True if os.cpu_count() < 10 else False
         self.Ks_static = Ks_static
         self.Ks_stp = Ks_stp
+        self.kill_l4_l5_l6_flag = False
         # set connection probability
         if conn_file is not None:
             conn = np.loadtxt(conn_file, delimiter=",").tolist()
@@ -246,6 +247,7 @@ class Helper:
                 self.kill_recurrent_connections(connections="intralayer")
             if int(sys.argv[5]) == 0:
                 self.kill_recurrent_connections(connections="interlayer")
+            self.save_frs = True
         elif self.module == "paradox":
             self.ctype_stim = 1 # L2/3 PV
             CTYPE_STIM_RATES[1] = float(sys.argv[3])
@@ -255,12 +257,10 @@ class Helper:
             if ko == 1:
                 self.set_conn_factors(["L23_VIP"], ["L23_Exc", "L23_PV", "L23_VIP"], 0, aspect="prob")
             elif ko == 2:
-                self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
-                self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+                self.kill_l4_l5_l6()
             elif ko == 3:
                 self.set_conn_factors(["L23_VIP"], ["L23_Exc", "L23_PV", "L23_VIP"], 0, aspect="prob")
-                self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
-                self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+                self.kill_l4_l5_l6()
             else:
                 pass
             self.sim_dict["master_seed"] = int(sys.argv[6])
@@ -317,6 +317,9 @@ class Helper:
                 )
         if self.use_stp:
             self.set_Ks(self.Ks_stp)
+        if self.kill_l4_l5_l6_flag:
+            for i in range(4, 13):
+                self.net_dict["K_ext"][i] = 0
 
     def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""
@@ -446,6 +449,11 @@ class Helper:
             ['L6_PV'], ['L6_Exc', 'L6_SOM'], l6_factor, aspect='weight')
         psp_after = copy.deepcopy(self.net_dict['psp_means'])
         self.plot_tweak(psp_before, psp_after, title="tweak_deep")
+
+    def kill_l4_l5_l6(self):
+        self.set_conn_factors([0, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+        self.set_conn_factors([4, 5, 6, 7, 8, 9, 10, 11, 12], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 0, aspect="prob")
+        self.kill_l4_l5_l6_flag = True
 
     def kill_recurrent_connections(self, connections):
         set_l23 = set([0, 1, 2, 3])
