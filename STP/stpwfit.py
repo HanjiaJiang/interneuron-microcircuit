@@ -3,6 +3,7 @@ import copy
 import json
 import random
 from random import sample
+import time
 
 import nest
 import numpy as np
@@ -317,6 +318,7 @@ class STPwfit:
 
     # Loop through projections to fit the weight
     def loop_projections(self, populations, stp_dict):
+        t0 = time.time()
         # prepare presynaptic spikes for all presynaptic neurons
         spk_ts_by_pop = self.make_all_spikes()
         # post_ctype, pre_ctype: E, PV, or L23E, ...
@@ -341,3 +343,4 @@ class STPwfit:
                                 spk_ts=spk_ts_by_pop[c],
                             )
                             self.log += "\n"
+        print(f"STPwfit(): Time for loop_projections() = {time.time()-t0:.2f}")
