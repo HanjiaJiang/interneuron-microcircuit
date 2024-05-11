@@ -317,7 +317,7 @@ class Scan:
             [{"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""}],
             [{"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""}],
             [{"pri": "Original", "sec": "", "ter": ""}],
-            [{"pri": "Original", "sec": "", "ter": ""}],
+            [{"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""}],
             ]
         """Wrap function for the results and plots of cell-type-specific stimulation."""
         # Load primary data (df)
