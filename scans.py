@@ -115,6 +115,8 @@ class Scan:
             print("wrap_contributions(): No data for pop!")
             return
         columns = self.svar_names
+        if "seed" not in self.results["pop"]:
+            return
         df = keep_df_numbers(self.results["pop"], columns + ["seed"])
         save_path = os.path.join(self.rdir, "wrap_contributions")
         os.system(f"mkdir -p {save_path}")

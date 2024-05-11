@@ -222,7 +222,7 @@ def plotctypestim(
     xlims=None,
     ylims=(-0.1, 2.1),
     suffix="",
-    figsize=(1.5, 3),
+    figsize=(1.5, 2.5),
     normline=False,
     llabel="",
     spath="",
@@ -305,7 +305,7 @@ def plotctypestim(
     if isinstance(title, str):
         ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
-    ax.legend(frameon=False, fontsize="x-small", bbox_to_anchor=[0.5, 1.2], loc='center')
+    ax.legend(frameon=False, fontsize="xx-small", bbox_to_anchor=[0.5, 1.25], loc='center')
     # Set xlims
     if isinstance(xlims, tuple):
         ax.set_xlim(xlims)
@@ -326,9 +326,9 @@ def plotctypestim(
             arrow_wid = (ax.get_ylim()[1]-ax.get_ylim()[0])/30
             ax.arrow(xs[-1]+arrow_len, ys[i][-1], -0.4*arrow_len, 0, width=arrow_wid/2, head_width=arrow_wid, head_length=0.2*arrow_len, color="r", clip_on=False)
     # Tweak axes
-    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="small", labelpad=2)
-    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="small", labelpad=2)
-    ax.tick_params(axis="both", labelsize="small")
+    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="x-small", labelpad=2)
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize="x-small", labelpad=2)
+    ax.tick_params(axis="both", labelsize="x-small")
     set_frame_invisible(ax)
     ax.set_position([0.3, 0.15, 0.6, 0.6])
     ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
