@@ -298,7 +298,7 @@ class Scan:
     def wrap_ctypestim(self):
         inset_locs = [
             [(0.1, 0.13, 0.3, 0.2)],
-            [(0.15, 0.7, 0.3, 0.2)],
+            [(0.11, 0.7, 0.3, 0.2)],
             [0],
             [(0.15, 0.75, 0.3, 0.2)],
             [(0.3, 0.15, 0.3, 0.2)],
@@ -310,9 +310,10 @@ class Scan:
         up_arrow = r"$\uparrow$"
         down_arrow = r"$\downarrow$"
         rbg = "$r_\mathrm{bg}$"
+        ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)" if self.stp == 0 else f"{rbg}{up_arrow} (SOM), Static PV{right_arrow}SOM"
         inset_legends = [
             [{"pri": "Original", "sec": f"Static Exc{right_arrow}SOM", "ter": ""}],
-            [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": f"{rbg}{down_arrow} (VIP)"}],
+            [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string}],
             [{"pri": "Original", "sec": "", "ter": ""}],
             [{"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""}],
             [{"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""}],
