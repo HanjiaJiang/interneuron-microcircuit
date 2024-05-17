@@ -189,7 +189,7 @@ class Scan:
             suffix=suffix_fr,
         )
 
-    def wrap_fr_by_group(self, groupby=[0, 1, 2]):
+    def wrap_fr_by_group(self, groupby=[0, 1, 2, 3]):
         """Wrap function for firing rate mean plot."""
         if "pop" not in self.results or self.results["pop"] is None:
             print("wrap_fr_by_group(): No data for pop!")
@@ -197,6 +197,8 @@ class Scan:
         df_ = keep_df_numbers(self.results["pop"], ["layer", "subtype"])
         # calculate by group
         groupby_names = [self.svar_names[i] for i in groupby]
+        if "seed" in groupby_names:
+            groupby_names.remove("seed")
         df_by_group = df_.groupby(groupby_names + ["layer", "subtype"]).mean().reset_index()
         df_by_group["fr_data_se"] = df_.groupby(groupby_names + ["layer", "subtype"]).sem().reset_index()["fr_data_mu"]
         # save individual group data and plots
@@ -689,7 +691,7 @@ def main():
 
     # Ground state
     scan.wrap_fr_mean()
-    scan.wrap_fr_by_group(groupby=[0, 1, 2])
+    scan.wrap_fr_by_group()
     scan.wrap_fr_median()
     scan.wrap_ai()
     scan.wrap_contributions()
