@@ -115,6 +115,8 @@ class Scan:
             print("wrap_contributions(): No data for pop!")
             return
         columns = self.svar_names
+        if self.stp > 0:
+            return
         if "seed" not in self.results["pop"]:
             return
         df = keep_df_numbers(self.results["pop"], columns + ["seed"])
