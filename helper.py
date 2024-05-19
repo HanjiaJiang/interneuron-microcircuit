@@ -81,7 +81,7 @@ class Helper:
         self.save_frs = False
         self.set_model_by_module()
         if test:
-            self.set_conn_factors(["L4_Exc"], ["L23_Exc"], 0.0, aspect="weight")
+            self.set_conn_factors([4], [0, 1, 2, 3], 0.0, aspect="weight")
 
     def extrapolate_vpm(self, times_in, shape_in, factor, dt):
         """Extrapolate VPM firing shape according to given time-extension factor."""
