@@ -664,7 +664,7 @@ class Scan:
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
             "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4), n_rows=5, n_plots=5, vmin=2.0, vmax=6.0, dimensions=dimension_dict,
-            value_unit="ms", ylabelpad=10, tickinterval=2)
+            value_unit="ms", ylabelpad=10)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
