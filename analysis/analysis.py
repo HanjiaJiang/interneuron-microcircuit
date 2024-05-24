@@ -418,6 +418,7 @@ class Analysis:
                 "population",
                 "layer_idx",
             ],
+            "thalamus_recorder": ["id", "time", "population", "layer_idx"],
         }
         # Loop device type
         for i, dev_type in enumerate(self.net_dict["rec_dev"]):

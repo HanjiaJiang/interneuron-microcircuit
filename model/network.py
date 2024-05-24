@@ -200,12 +200,22 @@ class Network:
 
     def create_thalamus(self):
         """Create thalamic input."""
+        self.record_thalamus = True
         if self.stim_dict["thalamic_input"]:
             if nest.Rank() == 0:
                 print("Thalamic input created")
             self.thalamic_population = nest.Create(
                 "parrot_neuron", self.stim_dict["n_thal"]
             )
+            #
+            if self.record_thalamus:
+                self.net_dict["rec_dev"].append("thalamus_recorder")
+                recdict = {
+                    "record_to": "ascii",
+                    "label": os.path.join(self.sim_dict["data_path"], "thalamus_recorder"),
+                }
+                self.thalamus_recorder = nest.Create("spike_recorder", params=recdict)
+                nest.Connect(self.thalamic_population, self.thalamus_recorder)
             #
             if "thalamic_inhomogeneous" in self.stim_dict and "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
                 self.thalamic_population_excsom = nest.Create(
