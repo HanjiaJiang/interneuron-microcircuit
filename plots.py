@@ -311,7 +311,7 @@ def plotctypestim(
         ax.set_xlim(xlims)
     else:
         x_span = xs[-1] - xs[0]
-        ax.set_xlim(xs[0]-0.25*x_span, xs[-1]+0.05*x_span)
+        ax.set_xlim(xs[0]-0.25*x_span, xs[-1]+0.25*x_span)
     # Set ylims
     if isinstance(ylims, tuple):
         ax.set_ylim(ylims)

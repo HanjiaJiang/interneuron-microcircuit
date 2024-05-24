@@ -299,7 +299,7 @@ class Scan:
 
     def define_inset(self):
         inset_locs = [
-            [(0.1, 0.13, 0.3, 0.2)], [(0.11, 0.7, 0.3, 0.2)], [0], [(0.15, 0.75, 0.3, 0.2)],
+            [(0.65, 0.2, 0.3, 0.2)], [(0.11, 0.7, 0.3, 0.2)], [0], [(0.15, 0.78, 0.3, 0.2)],
             [(0.3, 0.15, 0.3, 0.2)], [0], [(0.3, 0.15, 0.3, 0.2)]
             ]
         right_arrow = r"$\rightarrow$"
@@ -310,11 +310,10 @@ class Scan:
             inset_ctypes = [None, ["VIP"], None, ["Exc"], None, None, ["Exc"]]
             ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)"
         else:
-            inset_locs[0][0] = (0.4, 0.72, 0.3, 0.2)
             inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
             ter_l23_pv_string = f"{rbg}{up_arrow} (SOM), Static PV{right_arrow}SOM"
         inset_legends = [
-            [{"pri": "Original", "sec": f"Static Exc{right_arrow}SOM", "ter": ""}],
+            [{"pri": "Original", "sec": f"Static\nExc{right_arrow}SOM", "ter": ""}],
             [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string}],
             [{"pri": "Original", "sec": "", "ter": ""}],
             [{"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""}],
