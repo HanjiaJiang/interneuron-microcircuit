@@ -359,6 +359,12 @@ def plotctypestim(
                 elinewidth=elinewidth)
         ax_top.set_ylim(bottom=new_main_top)
         ax_top.tick_params(axis="y", labelsize="x-small")
+        # slants
+        d = .5  # proportion of vertical to horizontal extent of the slanted line
+        kwargs = dict(marker=[(-1, -d), (1, d)], markersize=8,
+              linestyle="none", color='k', mec='k', mew=1, clip_on=False)
+        ax_top.plot([0], [0], transform=ax_top.transAxes, **kwargs)
+        ax.plot([0], [1], transform=ax.transAxes, **kwargs)
         set_frame_invisible(ax_top, sides=["top", "bottom", "right"])
     else:
         ax_top.set_axis_off()
