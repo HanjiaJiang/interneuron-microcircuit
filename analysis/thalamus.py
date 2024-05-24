@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats, interpolate, signal, fftpack
 
+import matplotlib.pyplot as plt
+
 from .tools import *
 import plots
 
@@ -28,6 +30,7 @@ class Thalamus:
             self.OKflag = True
             self.calc_psth(stims, bw=bw, plot=plot)
             self.calc_latency(stims, bw=bw, plot=plot)
+            self.calc_psth_thalamus(stims, bw, plot=plot)
         else:
             print("class Thalamus: No thalamic input!")
 
@@ -99,6 +102,45 @@ class Thalamus:
                 ylims=(0.0, 0.2),
                 suffix="_stp" if self.main.has_stp else "_static"
             )
+
+    # Calculate PSTH by segments
+    def calc_psth_by_segment(self, data, stims, interval, bw, segs):
+        sum = None
+        times = None
+        for j, (head, tail) in enumerate(segs):
+            data_seg = data[(data[:, 1] >= head) & (data[:, 1] < tail)]
+            bins = np.arange(head, tail + bw, bw)
+            hist, bins = np.histogram(data_seg[:, 1], bins=bins)
+            if sum is None:
+                sum = np.zeros(len(hist))
+            sum = np.add(sum, hist)
+            # Time from stimulus onset
+            ts = bins[:-1] - stims[j]
+            if times is None:
+                times = ts.tolist()
+        psth = (
+            (1000.0 / bw) * (sum / self.main.stim_dict["n_thal"]) / len(stims)
+        )
+        return psth.tolist(), times
+
+    # Calculate PSTH in thalamus cells
+    def calc_psth_thalamus(self, stims, bw, plot=False):
+        # load file
+        data_ = self.main.get_data(dev_type="thalamus_recorder")
+        data = data_[0]
+        df = pd.DataFrame(data=data, columns=["ID", "time"])
+        # calculate PSTH
+        psth, times = self.calc_psth_by_segment(data, stims, self.interval, bw, self.segs)
+        df_psth = pd.DataFrame(data=np.array([times, psth]).T, columns=["time", "PSTH"])
+        if plot:
+            plt.plot(times, psth)
+            plt.xlim((-2.0, 42.0))
+            plt.savefig(os.path.join(self.main.path, "thalamus_psth.eps"))
+            plt.close()
+            file_name_spikes = os.path.join(self.main.path, "thalamus_spikes.csv")
+            df.to_csv(file_name_spikes, index=False)
+            file_name_psth = os.path.join(self.main.path, "thalamus_psth.csv")
+            df_psth.to_csv(file_name_psth, index=False)
 
     # Calculate PSTH
     def calc_psth(self, stims, bw=1, plot=False):
