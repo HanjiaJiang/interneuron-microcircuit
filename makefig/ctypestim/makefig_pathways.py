@@ -27,9 +27,11 @@ panel_width_inch = panel_size_inch[0]
 panel_height_inch = panel_size_inch[1]
 label_space_height_inch = 0.5
 
-ctypestim_size_inch = (2.7, 4.5)
+ctypestim_size_inch = (3, 5)
+#ctypestim_size_inch = (2.7, 4.5)
 ctypestim_width_inch = ctypestim_size_inch[0]
 ctypestim_height_inch = ctypestim_size_inch[1]
+plot_occupy_fraction = 0.9
 
 ########## SET PANEL LABEL NAMES ##########
 label_names = [
@@ -202,7 +204,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,panels_p
     for key, value in panels_position_dict.items():
         file.write(r"    \node[inner sep=-1pt,rectangle] (inkscape_sketch) at (%.4f,%.4f)" % (value[0],value[1]))
         file.write("\n")
-        file.write(r"    {\includegraphics[width=%.2fcm]{%s}};" % (panels_width_dict[key]*0.8, key))
+        file.write(r"    {\includegraphics[width=%.2fcm]{%s}};" % (panels_width_dict[key]*plot_occupy_fraction, key))
         file.write("\n")
     if draw_grid:
         file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (figure_left_cm, figure_top_cm, figure_right_cm, figure_bottom_cm))
