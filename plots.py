@@ -234,11 +234,11 @@ def plotctypestim(
     ys_ter=None,
     err_ter=None,
     sig_ter=None,
-    arrow_ctype=None,
     mark_significance=False,
     title=None,
     elinewidth=0.5,
     inset_legend={},
+    broken_axis=False,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Plot inset
@@ -257,7 +257,8 @@ def plotctypestim(
                     ax_in.scatter(xs_in[i], pos[i]+dy, s=3, c=color, marker="$*$", linewidth=0.2)
 
     # Create figure
-    fig, ax = plt.subplots(figsize=figsize)
+    fig, (ax, ax_top) = plt.subplots(2, 1, figsize=figsize)
+    # fig, ax = plt.subplots(figsize=figsize)
     # Population labels
     pop_labels = [rf"$\bf{{{llabel}\ {x}}}$" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
     # Set dashes for stimulated target
@@ -270,7 +271,7 @@ def plotctypestim(
         yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
         ax.errorbar(
             xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
-            elinewidth=elinewidth, marker="o", markersize=2, label=pop_labels[i])
+            elinewidth=elinewidth, marker="o", markersize=1.5, label=pop_labels[i])
         # inset
         if isinstance(inset_ctype, list) and ctypes[i] in inset_ctype and isinstance(inset_loc, list):
             # set inset axe
@@ -319,12 +320,6 @@ def plotctypestim(
         auto_ylims = ax.get_ylim()
         y_span = max(1-auto_ylims[0], auto_ylims[1]-1, 0.55)
         ax.set_ylim((1-y_span, 1+y_span))
-    # Add arrows to highlight cell type
-    for i in range(len(ys)):
-        if ctypes[i] == arrow_ctype:
-            arrow_len = (ax.get_xlim()[1]-ax.get_xlim()[0])/5
-            arrow_wid = (ax.get_ylim()[1]-ax.get_ylim()[0])/30
-            ax.arrow(xs[-1]+arrow_len, ys[i][-1], -0.4*arrow_len, 0, width=arrow_wid/2, head_width=arrow_wid, head_length=0.2*arrow_len, color="r", clip_on=False)
     # Tweak axes
     ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize="x-small", labelpad=2)
     ax.set_ylabel("$r_\mathrm{norm}$", fontsize="x-small", labelpad=2)
@@ -334,6 +329,39 @@ def plotctypestim(
     ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
     ax.yaxis.set_major_locator(ticker.MultipleLocator(0.5))
     ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
+    # Broken axis
+    if broken_axis and np.max(ys) >= ax.get_ylim()[1]:
+        print(f"plotctypestim(): Setting broken axis for target={target}")
+        # parameters
+        y_bottom = ax.get_ylim()[0]
+        y_top = ax.get_ylim()[1]
+        ax_span, ax_top_span = 0.85, 0.13
+        gap = 1 - ax_span - ax_top_span
+        # new ylims for main plot
+        new_main_top = y_bottom + ax_span*(y_top - y_bottom)
+        print(f"new_main_top={new_main_top}")
+        ax.set_ylim((y_bottom, new_main_top))
+        bbox = ax.get_position()
+        # new position and legend for main plot
+        ax.set_position([bbox.x0, bbox.y0, bbox.width, bbox.height*ax_span])
+        ax.legend(frameon=False, fontsize="xx-small", bbox_to_anchor=[0.5, 1.4], loc='center')
+        # new position for top plot
+        ax_top.set_position([bbox.x0, bbox.y1-bbox.height*(ax_top_span-gap), bbox.width, bbox.height*ax_top_span])
+        # xlims and ylims for top plot
+        ax_top.set_xlim((ax.get_xlim()[0], ax.get_xlim()[1]))
+        ax_top.set_xticks([])
+        # do top plot
+        for i in range(len(ys)):
+            linestyle = "--" if i == target else "-"
+            yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
+            ax_top.errorbar(
+                xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
+                elinewidth=elinewidth)
+        ax_top.set_ylim(bottom=new_main_top)
+        ax_top.tick_params(axis="y", labelsize="x-small")
+        set_frame_invisible(ax_top, sides=["top", "bottom", "right"])
+    else:
+        ax_top.set_axis_off()
     # Save
     pname = os.path.join(spath, f"{pname}")
     plt.savefig(pname + ".png", dpi=400)
@@ -1018,9 +1046,6 @@ def set_legend(labels, colors, marker=None, fontsize=30, ncol=2, y=1.2, s=200):
     )
 
 
-def set_frame_invisible(ax_in, all=False):
-    ax_in.spines["right"].set_visible(False)
-    ax_in.spines["top"].set_visible(False)
-    if all:
-        ax_in.spines["left"].set_visible(False)
-        ax_in.spines["bottom"].set_visible(False)
+def set_frame_invisible(ax_in, sides=["right", "top"]):
+    for side in sides:
+        ax_in.spines[side].set_visible(False)

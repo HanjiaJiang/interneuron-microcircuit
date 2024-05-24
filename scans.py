@@ -398,10 +398,20 @@ class Scan:
                 inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
             )
+            # Make plot with broken axis
+            os.system(f"mkdir -p {os.path.join(self.rdir, 'broken_axis')}")
+            plots.plotctypestim(
+                xs, ys, target_in, ctypes, colors, err_data=err_data,
+                pname=pname, llabel=layer_label, spath=os.path.join(self.rdir, "broken_axis"),
+                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
+                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
+                broken_axis=True
+            )
             # Make plot with significance
+            os.system(f"mkdir -p {os.path.join(self.rdir, 'significance')}")
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
-                pname=pname + "_sig", llabel=layer_label, spath=self.rdir,
+                pname=pname, llabel=layer_label, spath=os.path.join(self.rdir, "significance"),
                 inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
                 err_ter=err_ter, sig_ter=sig_ter,
