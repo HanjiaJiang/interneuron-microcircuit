@@ -297,22 +297,22 @@ class Scan:
             data[str(int(ctype_stim))] = dict_target
         return data, df_stats
 
-    def wrap_ctypestim(self):
+    def define_inset(self):
         inset_locs = [
-            [(0.1, 0.13, 0.3, 0.2)],
-            [(0.11, 0.7, 0.3, 0.2)],
-            [0],
-            [(0.15, 0.75, 0.3, 0.2)],
-            [(0.3, 0.15, 0.3, 0.2)],
-            [0],
-            [(0.3, 0.15, 0.3, 0.2)]
+            [(0.1, 0.13, 0.3, 0.2)], [(0.11, 0.7, 0.3, 0.2)], [0], [(0.15, 0.75, 0.3, 0.2)],
+            [(0.3, 0.15, 0.3, 0.2)], [0], [(0.3, 0.15, 0.3, 0.2)]
             ]
-        inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
         right_arrow = r"$\rightarrow$"
         up_arrow = r"$\uparrow$"
         down_arrow = r"$\downarrow$"
         rbg = "$r_\mathrm{bg}$"
-        ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)" if self.stp == 0 else f"{rbg}{up_arrow} (SOM), Static PV{right_arrow}SOM"
+        if self.stp == 0:
+            inset_ctypes = [None, ["VIP"], None, ["Exc"], None, None, ["Exc"]]
+            ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)"
+        else:
+            inset_locs[0][0] = (0.4, 0.72, 0.3, 0.2)
+            inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
+            ter_l23_pv_string = f"{rbg}{up_arrow} (SOM), Static PV{right_arrow}SOM"
         inset_legends = [
             [{"pri": "Original", "sec": f"Static Exc{right_arrow}SOM", "ter": ""}],
             [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string}],
@@ -322,7 +322,12 @@ class Scan:
             [{"pri": "Original", "sec": "", "ter": ""}],
             [{"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""}],
             ]
+        return inset_locs, inset_ctypes, inset_legends
+
+    def wrap_ctypestim(self):
         """Wrap function for the results and plots of cell-type-specific stimulation."""
+        # define insets
+        inset_locs, inset_ctypes, inset_legends = self.define_inset()
         # Load primary data (df)
         df_primary = self.results["pop"]
         if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
@@ -357,9 +362,6 @@ class Scan:
         df_stats_primary.to_csv(os.path.join(self.rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
         df_level8 = df_stats_primary[df_stats_primary["level"]==8]
         df_level8.to_csv(os.path.join(self.rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
-        if self.stp > 0:
-            inset_locs[0][0] = (0.4, 0.72, 0.3, 0.2)
-            #inset_locs[0][0] = (0.63, 0.18, 0.3, 0.2)
         # Plot
         for i, (key, value) in enumerate(data_primary.items()):
             # The target (actually stimulated population) index
@@ -409,7 +411,8 @@ class Scan:
             # Make plot
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data,
-                suffix=suffix, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
+                suffix=suffix, llabel=layer_label, spath=self.rdir,
+                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter,
                 err_ter=err_ter,
                 title=title,
@@ -418,7 +421,8 @@ class Scan:
             suffix_sig = suffix + "_sig"
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
-                suffix=suffix_sig, llabel=layer_label, spath=self.rdir, inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
+                suffix=suffix_sig, llabel=layer_label, spath=self.rdir,
+                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
                 err_ter=err_ter, sig_ter=sig_ter,
                 title=title, mark_significance=True
