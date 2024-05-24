@@ -221,7 +221,7 @@ def plotctypestim(
     sig_data=None,
     xlims=None,
     ylims=(-0.1, 2.1),
-    suffix="",
+    pname="",
     figsize=(1.5, 2.5),
     normline=False,
     llabel="",
@@ -335,7 +335,7 @@ def plotctypestim(
     ax.yaxis.set_major_locator(ticker.MultipleLocator(0.5))
     ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
     # Save
-    pname = os.path.join(spath, f"{suffix}")
+    pname = os.path.join(spath, f"{pname}")
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
         plt.savefig(pname + ".eps", dpi=400)

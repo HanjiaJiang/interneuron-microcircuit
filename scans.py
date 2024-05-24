@@ -336,21 +336,6 @@ class Scan:
         col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
         # Headers for stimulation level
         col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
-        # Calculate percentage changes from baseline
-        cols = []
-        for col in df_primary.columns:
-            if "ctypestim_frs-norm" in col:
-                cols.append(col)
-        df_ = keep_df_numbers(df_primary, ["ctypestim-target", "populations"] + cols)
-        df_mean = (
-            df_[["ctypestim-target", "populations"] + cols]
-            .groupby(["ctypestim-target", "populations"])
-            .mean()
-            .reset_index()
-        )
-        df_mean[cols] -= 1.0
-        df_mean[cols] *= 100.0
-        df_mean.to_csv("ctypestim_fr_changes.csv", index=False, float_format="%.1f")
         # Load primary data (plot)
         data_primary, df_stats_primary = self.get_ctypestim_data("pop", col_lvl, col_fr)
         # Load secondary data (plot)
@@ -403,28 +388,24 @@ class Scan:
             ctypes = self.populations["subtype"][poi].values.tolist()
             colors = self.populations["colors"][poi].values.tolist()
             # Tweak labeling
-            title = "(50% SOM" + r"$\rightarrow$" + "PV)" if int(key) == 102 else None
             layer_label = "L2/3" if target < 4 else "L4"
             stp_str = "_static" if self.stp == 0 else "_stp"
-            suffix = f"ctype_stim_{key}" + stp_str
+            pname = f"ctype_stim_{key}" + stp_str
             # Make plot
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data,
-                suffix=suffix, llabel=layer_label, spath=self.rdir,
+                pname=pname, llabel=layer_label, spath=self.rdir,
                 inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
-                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter,
-                err_ter=err_ter,
-                title=title,
+                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
             )
             # Make plot with significance
-            suffix_sig = suffix + "_sig"
             plots.plotctypestim(
                 xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
-                suffix=suffix_sig, llabel=layer_label, spath=self.rdir,
+                pname=pname + "_sig", llabel=layer_label, spath=self.rdir,
                 inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
                 ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
                 err_ter=err_ter, sig_ter=sig_ter,
-                title=title, mark_significance=True
+                mark_significance=True
             )
 
 
