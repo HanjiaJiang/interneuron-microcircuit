@@ -465,7 +465,7 @@ class Network:
             #
             if "thalamic_inhomogeneous" in self.stim_dict and \
                 "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"] and \
-                i not in [1, 5, 8, 11]:
+                i in [0, 4, 7, 10]:
                     print(f"Population {i} connecting to adjusted thalamic input.")
                     nest.Connect(self.thalamic_population_excsom, target_pop, conn_dict, syn_dict_th)
                     continue

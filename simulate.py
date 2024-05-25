@@ -27,10 +27,10 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper as helper_functions
 
-RUN_SIM = False
+RUN_SIM = True
 
 USE_STP = False  # Turn on/off STP
-THALAMUS = True  # Turn on/off thalamic input
+THALAMUS = False  # Turn on/off thalamic input
 CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
