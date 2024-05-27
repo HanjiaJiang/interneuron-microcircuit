@@ -33,10 +33,15 @@ import seaborn as sns
 
 EPS_ON = True
 
-def set_colorbar(object_in, aspect=10, label="", labelsize="xx-small", labelrotation=270, labelpad=6, ticklabelsize="xx-small", ticklabelrotation=0):
-    cbar = plt.colorbar(object_in, aspect=aspect)
+def set_colorbar(
+        object_in, aspect=10, label="", labelsize="xx-small", labelrotation=270, labelpad=6,
+        ticklabelsize="xx-small", ticklabelrotation=0, tick_min=1.0, tick_max=10.0):
+    ticks = np.linspace(tick_min, tick_max, 4)
+    cbar = plt.colorbar(object_in, aspect=aspect, ticks=ticks)
     cbar.set_label(label=label, size=labelsize, labelpad=labelpad, rotation=labelrotation)
     cbar.ax.tick_params(labelsize=ticklabelsize, pad=1, rotation=ticklabelrotation)
+    cbar.ax.minorticks_off()
+    cbar.ax.set_yticklabels([f"{i:.0f}" for i in cbar.get_ticks()])
 
 def reset_ticklabel_interval(labels, interval):
     idx_out = np.arange(0, len(labels), interval).tolist()
@@ -115,7 +120,7 @@ def plot_contributions(
 
 def plot_th_heatmap_d3(
     df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
-    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=0.0, vmax=100.0, dimensions=None, value_unit="",
+    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=10.0, vmax=100.0, dimensions=None, value_unit="",
     ylabelpad=None, tickinterval=3):
     # determine number of plots demanded
     n_plots = n_plots if isinstance(n_plots, int) else len(set(df_in[plot_dimension]))
@@ -149,8 +154,12 @@ def plot_th_heatmap_d3(
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
         values = matrix.iloc[::-1].values
         # plot heatmap and its colorbar
-        im = ax.imshow(values, cmap="Reds", vmin=vmin, vmax=vmax)
-        set_colorbar(im, label=value_unit, ticklabelsize=5)
+        if vmax <= 10.0:
+            im = ax.imshow(values, cmap="Reds", vmin=vmin, vmax=vmax)
+        else:
+            norm = mplcolors.LogNorm(vmin, vmax)
+            im = ax.imshow(values, cmap="Reds", norm=norm)
+        set_colorbar(im, label=value_unit, ticklabelsize=4, tick_min=vmin, tick_max=vmax)
         # get data for labeling
         indices = matrix.index.to_list()[::-1]
         columns = matrix.columns.to_list()
