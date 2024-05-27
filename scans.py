@@ -652,12 +652,14 @@ class Scan:
         # Do the heatmaps
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[0], self.svar_names[1], self.svar_names[2],
-            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir,figsize=(2.5, 4), n_rows=5, n_plots=10, vmin=0.0, vmax=100.0, dimensions=dimension_dict,
+            "RMSE_fr", f"plot_th_heatmap_fr_{poi_str}", "", self.rdir,figsize=(1.25, 4),
+            vmin=10.0, vmax=100.0, dimensions=dimension_dict,
             value_unit="spikes/s")
         plots.plot_th_heatmap_d3(
             df_peak_rmse, self.svar_names[1], self.svar_names[0], self.svar_names[2],
-            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4), n_rows=5, n_plots=5, vmin=2.0, vmax=6.0, dimensions=dimension_dict,
-            value_unit="ms", ylabelpad=10)
+            "RMSE_t", f"plot_th_heatmap_t_{poi_str}", "", self.rdir, figsize=(1.25, 4),
+            vmin=3.0, vmax=6.0, dimensions=dimension_dict,
+            value_unit="ms", ylabelpad=10, tickinterval=2)
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
@@ -696,7 +698,8 @@ def main():
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")
     scan.wrap_th_heatmap(
-        poi=[0, 1, 2, 3]
+        poi=[0, 1, 2, 3],
+        value_filter={svar_names[0]: (0.3, 0.7)},
     )
     scan.wrap_th_heatmap(
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],

@@ -44,7 +44,10 @@ def set_colorbar(
     cbar.ax.set_yticklabels([f"{i:.0f}" for i in cbar.get_ticks()])
 
 def reset_ticklabel_interval(labels, interval):
-    idx_out = np.arange(0, len(labels), interval).tolist()
+    if float(labels[0]) < float(labels[-1]):
+       idx_out = np.arange(0, len(labels), interval).tolist()
+    else:
+       idx_out = np.arange(len(labels)-1, -1, -interval).tolist()[::-1]
     labels_out = [labels[x] for x in idx_out]
     return idx_out, labels_out
 
@@ -120,13 +123,11 @@ def plot_contributions(
 
 def plot_th_heatmap_d3(
     df_in, plot_dimension, index_dimension, column_dimension, value_name, file_name, suffix, save_path,
-    figsize=(2.5, 4), note_size=0, n_rows=5, n_plots=None, vmin=10.0, vmax=100.0, dimensions=None, value_unit="",
+    figsize=(2.5, 4), note_size=0, n_rows=5, n_columns=1, n_plots=None,
+    vmin=10.0, vmax=100.0, dimensions=None, value_unit="",
     ylabelpad=None, tickinterval=3):
     # determine number of plots demanded
     n_plots = n_plots if isinstance(n_plots, int) else len(set(df_in[plot_dimension]))
-    assert n_plots >= n_rows, "plot_th_heatmap_d3(): n_plots < n_rows is not OK!"
-    # determine number of columns
-    n_columns = math.ceil(n_plots/n_rows)
     # determine figure size
     fig, axes = plt.subplots(n_rows, n_columns, figsize=figsize)
     # get the axes to plot with
