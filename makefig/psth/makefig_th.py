@@ -9,16 +9,16 @@ cm_per_inch = 2.54
 # plot dimensions
 
 h_panel = 4*cm_per_inch
-h_space = 0.8*cm_per_inch
+h_space = 1.0*cm_per_inch
 
-w_psth = 2*cm_per_inch
+w_psth = 1.5*cm_per_inch
 w_a = w_psth
-w_b1 = 2.5*cm_per_inch
+w_b1 = 1.25*cm_per_inch
 w_b2 = w_psth
 w_c1 = 1.25*cm_per_inch
 w_c2 = w_psth
 w_c3 = w_psth
-w_space = 0.01*cm_per_inch
+w_space = 0.0*cm_per_inch
 
 border_width = 0.01                # inch
 
@@ -62,8 +62,8 @@ def some_matplotlib_figure(
         fig_size=(8, 4),             ## figure size (width, height) in inches
         font_size=20,                ## font size
         dpi=400,                     ## print resolution
-        panel_label_pos=(0.1,0.97),  ## x-/y- positions of panel labels (in units of axis size)
-        panel_title_pos=(0.6,0.87)
+        panel_label_pos=(0.05,0.98),  ## x-/y- positions of panel labels (in units of axis size)
+        panel_title_pos=(0.6,0.86)
     ):
     '''
     Creates some matplotlib figure and saves the result as pdf.
@@ -87,32 +87,32 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Original model', (0.3, 0.97), size=12, bold=False)
+    panel_label('Original model', (0.2, 0.975), size=12, bold=False)
     panel_label('Evoked responses\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,1])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('With adjusted recurrent synaptic weights', (0.3, 0.97), size=12, bold=False)
-    panel_label('RMSE of\npeak amplitudes (L2/3)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('With adjusted recurrent\nsynaptic weights', (0.2, 0.96), size=12, bold=False)
+    panel_label('RMSE of peak\namplitudes\n(L2/3)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,2])
     plt.axis('off')
-    panel_label('Best-fit evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Best-fit evoked\nresponses\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,3])
     plt.axis('off')
     panel_label('C', panel_label_pos)
-    panel_label('With adjusted recurrent synaptic weights and\nthalamic input parameters', (0.3, 0.96), size=12, bold=False)
+    panel_label('With adjusted recurrent synaptic weights and\nthalamic input parameters', (0.25, 0.96), size=12, bold=False)
     panel_label('RMSE of\npeak times', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,4])
     plt.axis('off')
-    panel_label('Best-fit evoked\nresponses (static synapses)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Best-fit evoked\nresponses\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,5])
     plt.axis('off')
-    panel_label('Best-fit evoked\nresponses (STP)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Best-fit evoked\nresponses\n(STP)', panel_title_pos, size=10, bold=False, ha='center')
 
     fname = 'master_figure'
     plt.savefig("%s.pdf" % fname)
@@ -165,8 +165,6 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
     file.write("\n")
     file.write(r"\noindent")
     file.write("\n")
-    file.write(r"\resizebox{\paperwidth}{!}{%")
-    file.write("\n")
     file.write(r"  \begin{tikzpicture}%")
     file.write("\n")
     file.write(r"    \node[inner sep=-1pt] (matplotlib_figure) at (0,0)")
@@ -182,8 +180,6 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
         file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-0.5*figure_size_cm[0], -0.5*figure_size_cm[1], 0.5*figure_size_cm[0], 0.5*figure_size_cm[1]))
         file.write("\n")
     file.write(r"  \end{tikzpicture}%")
-    file.write("\n")
-    file.write(r"}")
     file.write("\n")
     file.write(r"\end{document}")
     file.write("\n")
@@ -207,7 +203,7 @@ composite_figure_name_root = 'thalamic-psth'
 ## name of external file
 ext_file_names = [
     'psth_static_original',
-    'plot_th_heatmap_fr_0-1-2',
+    'plot_th_heatmap_fr_0-1-2-3',
     'psth_static_shallow',
     'plot_th_heatmap_t_0-1-2-4-5-6-7-8-9-10-11-12',
     'psth_static_tc',
@@ -217,7 +213,7 @@ ext_file_names = [
 ## panel position in the composite figure
 pos_ext_figure = {
     'psth_static_original':                         (figure_left+0.5*w_a, figure_bottom+0.5*h_panel), 
-    'plot_th_heatmap_fr_0-1-2':                     (figure_left+w_a+0.5*w_b1, figure_bottom+0.5*h_panel),
+    'plot_th_heatmap_fr_0-1-2-3':                     (figure_left+w_a+0.5*w_b1, figure_bottom+0.5*h_panel),
     'psth_static_shallow':                          (figure_left+w_a+w_b1+0.5*w_b2, figure_bottom+0.5*h_panel),
     'plot_th_heatmap_t_0-1-2-4-5-6-7-8-9-10-11-12': (figure_left+w_a+w_b1+w_b2+0.5*w_c1, figure_bottom+0.5*h_panel),
     'psth_static_tc':                               (figure_left+w_a+w_b1+w_b2+w_c1+0.5*w_c2, figure_bottom+0.5*h_panel),
