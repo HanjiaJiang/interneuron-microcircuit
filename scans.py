@@ -602,7 +602,7 @@ class Scan:
         if df_peak is None:
             return
         if isinstance(df_peak, pd.DataFrame):
-            df_peak.to_csv(os.path.join(self.rdir, "df_peak_all_data.csv"), index=False)
+            df_peak.to_csv(os.path.join(self.rdir, folder_name, "df_peak_all_data.csv"), index=False)
 
         # determine populations of interest
         poi = poi if isinstance(poi, list) else copy.deepcopy(populations)
@@ -648,7 +648,6 @@ class Scan:
             print("Take seed-average after getting RMSE!")
             df_peak_rmse = df_peak_rmse.groupby(self.svar_names[:3]).mean().reset_index()
         df_peak_rmse.to_csv(os.path.join(self.rdir, folder_name, "df_peak_rmse.csv"), index=False)
-        df_peak_rmse.to_csv(os.path.join(self.rdir, "df_peak_rmse.csv"), index=False)
 
         # Do the heatmaps
         plots.plot_th_heatmap_d3(
