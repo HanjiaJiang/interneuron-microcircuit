@@ -695,18 +695,20 @@ def main():
 
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")
-    scan.wrap_th_heatmap(poi=[0, 1, 2])
+    scan.wrap_th_heatmap(
+        poi=[0, 1, 2, 3]
+    )
     scan.wrap_th_heatmap(
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        #value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
-        dimension_dict={svar_names[0]: "time_factor", svar_names[1]: "weight_factor", svar_names[2]: "delay_factor"}
+        value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
+        #dimension_dict={svar_names[0]: "time_factor", svar_names[1]: "weight_factor", svar_names[2]: "delay_factor"}
     )
 
     scan.wrap_psth(groupby=[0, 1, 2])
 
     # Thalamic stimulation: latency
-    scan.load(inputs, "results_tha-lat.csv")
-    scan.wrap_latency()
+    #scan.load(inputs, "results_tha-lat.csv")
+    #scan.wrap_latency()
 
     # makefig
     try:

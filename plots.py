@@ -147,13 +147,13 @@ def plot_th_heatmap_d3(
             continue
         # pivot data
         matrix = group.pivot_table(index=index_dimension, columns=column_dimension, values=value_name)
+        values = matrix.iloc[::-1].values
         # plot heatmap and its colorbar
-        im = ax.imshow(matrix.values, cmap="Reds", vmin=vmin, vmax=vmax)
+        im = ax.imshow(values, cmap="Reds", vmin=vmin, vmax=vmax)
         set_colorbar(im, label=value_unit, ticklabelsize=5)
         # get data for labeling
-        indices = matrix.index.to_list()
+        indices = matrix.index.to_list()[::-1]
         columns = matrix.columns.to_list()
-        values = matrix.values
         # set subplot title
         ax_label = dimensions[plot_dimension] if isinstance(dimensions, dict) else plot_dimension
         ax.set_title(f"{ax_label} = {levels[0]:.1f}", fontsize="x-small")
