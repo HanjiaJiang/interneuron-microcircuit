@@ -227,7 +227,7 @@ class Network:
                     generator = nest.Create("inhomogeneous_poisson_generator")
                     rate_times = (
                         np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times"])
-                        + t
+                        + t - 1
                     )
                     rate_shape = self.stim_dict["thalamic_inhomogeneous"]["rate_shape"]
                     nest.SetStatus(
@@ -239,7 +239,7 @@ class Network:
                         generator_excsom = nest.Create("inhomogeneous_poisson_generator")
                         rate_times_excsom = (
                             np.array(self.stim_dict["thalamic_inhomogeneous"]["rate_times_excsom"])
-                            + t
+                            + t - 1
                         )
                         rate_shape_excsom = self.stim_dict["thalamic_inhomogeneous"]["rate_shape_excsom"]
                         nest.SetStatus(
