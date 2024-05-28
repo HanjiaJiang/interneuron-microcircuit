@@ -5,6 +5,7 @@ import pickle
 
 import numpy as np
 import pandas as pd
+from matplotlib.colors import ListedColormap
 
 from .ai import AI
 from .thalamus import Thalamus
@@ -62,6 +63,15 @@ class Analysis:
             self.make_heatmaps()
         self.calc_stp_steady_weight()
 
+    def make_cmap(self):
+        N = 256
+        vals = np.ones((N, 4))
+        vals[:, 0] = np.linspace(1, 128/256, N)
+        vals[:, 1] = np.linspace(1, 128/256, N)
+        vals[:, 2] = np.linspace(1, 128/256, N)
+        newcmp = ListedColormap(vals)
+        return newcmp
+
     def make_heatmaps(self):
         """Make heatmaps for connection probability, PSC, and STP weight modification."""
         subtypes = self.populations["subtype"].values.tolist()
@@ -74,6 +84,7 @@ class Analysis:
             axis=1,
         )
         formatter = lambda x, pos: f"{100*x:.1f}"
+        cmap = self.make_cmap()
         plots.plotgrid(
             prob_grid,
             subtypes + [r"$\mathrm{Exc_{th}}$"],
@@ -84,12 +95,13 @@ class Analysis:
             anno_size=3.5,
             figsize=(3.3, 2.8),
             pname="conn_probs",
-            cmap="binary",
+            cmap=cmap,
             fpath="biology/biology_conn-flags.csv",
             spath=self.path,
             cbar_fmt=formatter,
-            dpi=600,
+            dpi=800,
             logscale=True,
+            alpha=None,
         )
 
         # PSC

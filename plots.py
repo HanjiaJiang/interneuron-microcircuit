@@ -22,6 +22,7 @@ import math
 
 import numpy as np
 import pandas as pd
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.colors as mplcolors
 import matplotlib.patches as patches
@@ -604,10 +605,17 @@ def plotgrid(
         norm = mplcolors.LogNorm(bounds[0], bounds[1])
     else:
         norm = mplcolors.Normalize(bounds[0], bounds[1])
+    if isinstance(cmap, str):
+        cmap_ = mpl.colormaps[cmap]
+    elif isinstance(cmap, mplcolors.Colormap):
+        cmap_ = cmap
+    else:
+        cmap_ = mpl.colormaps["binary"]
+    cmap_.set_bad(color="white")
     cx = plt.imshow(
         data,
         interpolation="none",
-        cmap=cmap,
+        cmap=cmap_,
         extent=[0, len(data[0]), 0, len(data)],
         norm=norm,
         alpha=alpha,
