@@ -107,7 +107,7 @@ axs[0].plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, colo
 # plt.plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, color="k")
 
 # actual PSTH evoked in simulated VPM neurons
-df_psth = pd.read_csv("thalamus_psth_neuron.csv")
+df_psth = pd.read_csv("thalamus_psth.csv")
 t_start, t_stop = 0, time_limit
 ts = df_psth["time"]
 mask = (ts>=t_start)&(ts<=t_stop)
