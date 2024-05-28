@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import curve_fit
 from scipy.stats import gamma
+import pandas as pd
 
 np.set_printoptions(precision=2, linewidth=500, suppress=True)
 
@@ -100,18 +101,21 @@ np.savetxt(
 
 fig, axs = plt.subplots(1, 2, figsize=(3.0, 1.5))
 # plt.figure(figsize=(1.5, 1.5))
-axs[0].scatter(xs[xs < time_limit], ys[xs < time_limit], s=0.5, color="dimgray", label="experiment")
-axs[0].plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, color="k", label="fitted")
+axs[0].scatter(xs[xs < time_limit], ys[xs < time_limit], s=0.5, color="dimgray", label="Experiment")
+axs[0].plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, color="k", label="Fitted")
 # plt.scatter(xs[xs < time_limit], ys[xs < time_limit], s=0.5, color="dimgray")
 # plt.plot(xs_fit[xs_fit < time_limit], ys_fit[xs_fit < time_limit], lw=1, color="k")
 
 # actual PSTH evoked in simulated VPM neurons
-data_psth = np.loadtxt("thalamus_psth.csv", delimiter=",", skiprows=1)
+df_psth = pd.read_csv("thalamus_psth_neuron.csv")
 t_start, t_stop = 0, time_limit
-ts = data_psth[:, 0]
-psth = data_psth[:, 1]
+ts = df_psth["time"]
 mask = (ts>=t_start)&(ts<=t_stop)
-axs[1].plot(ts[mask], psth[mask], lw=1, color="dimgray", label="generated")
+ts = ts[mask]
+psth = df_psth["mean"][mask]
+psth_sem = df_psth["SEM"][mask]
+axs[1].fill_between(ts, psth-psth_sem, psth+psth_sem, color="lightgray", lw=0)
+axs[1].plot(ts, psth, lw=1, color="dimgray", label="Generated")
 
 for ax in axs:
     set_frame_invisible(ax)

@@ -103,6 +103,34 @@ class Thalamus:
                 suffix="_stp" if self.main.has_stp else "_static"
             )
 
+    def calc_psth_by_neuron(self, neurons, senders, times, stims, interval, bw, segs):
+        times_pop = None
+        sum_pop = []
+        psth_pop = []
+        for neuron in neurons:
+            sum_neuron = None
+            times_neuron = times[senders==neuron]
+            senders_neuron = senders[senders==neuron]
+            for j, (head, tail) in enumerate(segs):
+                times_seg = times_neuron[(times_neuron>=head)&(times_neuron<tail)]
+                senders_seg = senders_neuron[(times_neuron>=head)&(times_neuron<tail)]
+                bins = np.arange(head, tail + bw, bw)
+                hist, bins = np.histogram(times_seg, bins=bins)
+                if sum_neuron is None:
+                    sum_neuron = np.zeros(len(hist))
+                sum_neuron = np.add(sum_neuron, hist)
+                # Time from stimulus onset
+                if times_pop is None:
+                    ts = bins[:-1] - stims[j]
+                    times_pop = ts.tolist()
+            psth_neuron = (1000.0 / bw) * sum_neuron / len(stims)
+            sum_pop.append(sum_neuron.tolist())
+            psth_pop.append(psth_neuron.tolist())
+        mean_psth_pop = (1000.0 / bw) * (np.sum(sum_pop, axis=0) / self.main.stim_dict["n_thal"]) / len(stims)
+        sd_psth_pop = np.std(psth_pop, axis=0)
+        sem_psth_pop = stats.sem(psth_pop)
+        return mean_psth_pop.tolist(), sd_psth_pop.tolist(), sem_psth_pop.tolist(), times_pop
+
     # Calculate PSTH by segments
     def calc_psth_by_segment(self, data, stims, interval, bw, segs):
         sum = None
@@ -132,6 +160,13 @@ class Thalamus:
         # calculate PSTH
         psth, times = self.calc_psth_by_segment(data, stims, self.interval, bw, self.segs)
         df_psth = pd.DataFrame(data=np.array([times, psth]).T, columns=["time", "PSTH"])
+        senders = data[:, 0]
+        neuron_set = np.arange(np.min(senders), np.max(senders)+1).astype(int)
+        psth_mean, psth_sd, psth_sem, psth_times = self.calc_psth_by_neuron(
+            neuron_set, senders, data[:, 1],
+            stims, self.interval, bw, self.segs)
+        df_psth_neuron = pd.DataFrame(
+            data=np.array([psth_mean, psth_sd, psth_sem, psth_times]).T, columns=["mean", "SD", "SEM", "time"])
         if plot:
             plt.plot(times, psth)
             plt.xlim((-2.0, 42.0))
@@ -141,6 +176,7 @@ class Thalamus:
             df.to_csv(file_name_spikes, index=False)
             file_name_psth = os.path.join(self.main.path, "thalamus_psth.csv")
             df_psth.to_csv(file_name_psth, index=False)
+            df_psth_neuron.to_csv(os.path.join(self.main.path, "thalamus_psth_neuron.csv"), index=False)
 
     # Calculate PSTH
     def calc_psth(self, stims, bw=1, plot=False):
