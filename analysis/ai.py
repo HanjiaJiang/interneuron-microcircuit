@@ -186,6 +186,7 @@ class AI:
         df_lyr = self.main.rdict["results_lyr"]
         cri_corr = [
             (df_lyr["corr_cri_max"][0], "awake\nmax"),
+            (df_lyr["corr_cri_min"][0], "awake\nmin"),
         ]
         cri_cvisi = [
             (df_lyr["cv_cri_max"][0], "awake\nmax"),
