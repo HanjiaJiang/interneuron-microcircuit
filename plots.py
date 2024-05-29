@@ -985,25 +985,26 @@ def plotai(
         tick.tick2line.set_visible(False)
     try:
         for cri, text in criteria:
-            ax.axhline(y=cri, c="k", linestyle="dotted", lw=1)
-            ax.text(x=ax.get_xlim()[1], y=cri, s=text, va="center", fontsize=5, style="italic")
+            ax.axhline(y=cri, c="k", linestyle="dotted", lw=0.7)
+            ax.text(x=ax.get_xlim()[1]+0.1, y=cri, s=text, va="center", fontsize=4)
     except:
         print("plotai(): No criteria data.")
     # Settings and save
     if subject == "corr":
         title = "Pairwise spike\ncount correlation"
-        ax.set_ylim((0.0, 0.015))
+        ax.set_ylim((-0.0002, 0.0102))
         ax.yaxis.set_major_locator(ticker.MultipleLocator(0.005))
         ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.3f'))
     elif subject == "cvisi":
         title = "CV ISI"
-        ax.set_ylim((0.5, 1.25))
+        ax.set_ylim((-0.02, 1.27))
         ax.yaxis.set_major_locator(ticker.MultipleLocator(0.25))
         ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.2f'))
     ax.set_title(title, fontsize="x-small")
     ax.spines["right"].set_visible(False)
     ax.spines["top"].set_visible(False)
-    plt.setp(ax.get_xticklabels(), rotation=30, ha="center", rotation_mode="anchor")
+    ax.tick_params(axis="x", which="major", pad=0.1)
+    plt.setp(ax.get_xticklabels(), rotation=30, ha="right", rotation_mode="anchor")
     # plt.setp(ax.get_yticklabels(), rotation=30, ha="right", rotation_mode="anchor")
     plt.tight_layout(pad=0.5)
     pname = os.path.join(spath, "{}{}".format(subject, suffix))

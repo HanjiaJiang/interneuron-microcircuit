@@ -185,13 +185,13 @@ class AI:
         # Criteria
         df_lyr = self.main.rdict["results_lyr"]
         cri_corr = [
-            (df_lyr["corr_cri_max"][0], "awake\nmax"),
-            (df_lyr["corr_cri_min"][0], "awake\nmin"),
+            (df_lyr["corr_cri_max"][0], "Awake\nmax"),
+            (df_lyr["corr_cri_min"][0], "Awake\nmin"),
         ]
         cri_cvisi = [
-            (df_lyr["cv_cri_max"][0], "awake\nmax"),
-            (df_lyr["cv_cri_min"][0], "awake\nmin"),
-            (df_lyr["cv_cri_upstate"][0], "anesth.\nUp state"),
+            (df_lyr["cv_cri_max"][0], "Awake\nmax"),
+            (df_lyr["cv_cri_min"][0], "Awake\nmin"),
+            (df_lyr["cv_cri_upstate"][0], "Anesth.\nUp state"),
         ]
 
         # Plot

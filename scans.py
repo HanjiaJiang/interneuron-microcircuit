@@ -227,12 +227,13 @@ class Scan:
         df_std = df_.groupby(["layer"]).std().reset_index()
         # Criteria
         corr_criteria = [
-            (df_lyr["corr_cri_max"][0], "awake\nmax"),
+            (df_lyr["corr_cri_max"][0], "Awake\nmax"),
+            (df_lyr["corr_cri_min"][0], "Awake\nmin"),
         ]
         cvisi_criteria = [
-            (df_lyr["cv_cri_max"][0], "awake\nmax"),
-            (df_lyr["cv_cri_min"][0], "awake\nmin"),
-            (df_lyr["cv_cri_upstate"][0], "anesth.\nUp state"),
+            (df_lyr["cv_cri_max"][0], "Awake\nmax"),
+            (df_lyr["cv_cri_min"][0], "Awake\nmin"),
+            (df_lyr["cv_cri_upstate"][0], "Anesth.\nUp state"),
         ]
         # Plot
         suffix_ai = "_static" if self.stp == 0 else "_stp"
