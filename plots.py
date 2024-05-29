@@ -271,7 +271,12 @@ def plotctypestim(
     fig, (ax, ax_top) = plt.subplots(2, 1, figsize=figsize)
     # fig, ax = plt.subplots(figsize=figsize)
     # Population labels
-    pop_labels = [rf"$\bf{{{llabel}\ {x}}}$" if i == target else f"{llabel} {x}" for i, x in enumerate(ctypes)]
+    pop_labels = []
+    for i, x in enumerate(ctypes):
+        if i == target:
+            pop_labels.append(rf"$\bf{{{llabel}\ {x}}}$" + "\n" + r"$\bf{{(stimulated)}}$")
+        else:
+            pop_labels.append(f"{llabel} {x}")
     # Set dashes for stimulated target
     dashes = [(1, 0) for i in range(len(ys))]
     dashes[target] = (2, 2)
@@ -317,7 +322,7 @@ def plotctypestim(
     if isinstance(title, str):
         ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
-    ax.legend(frameon=False, fontsize="xx-small", bbox_to_anchor=[0.5, 1.25], loc='center')
+    ax.legend(frameon=False, fontsize=5, bbox_to_anchor=[0.5, 1.25], loc='center')
     # Set xlims
     if isinstance(xlims, tuple):
         ax.set_xlim(xlims)
