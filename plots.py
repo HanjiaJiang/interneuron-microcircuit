@@ -598,6 +598,7 @@ def plotgrid(
     dpi=400,
     lw=0.5,
     logscale=False,
+    plot_pad=0.2,
 ):
     """Plot heatmaps according to input."""
     layers = ["L2/3", "L4", "L5", "L6"] if layers is None else layers
@@ -756,7 +757,7 @@ def plotgrid(
     # Save
     pname = os.path.join(spath, pname)
     if tight:
-        plt.tight_layout(pad=0.2)
+        plt.tight_layout(pad=plot_pad)
     plt.figtext(0.0, 0.95, plabel, ha="left", va="top")
     plt.savefig(pname + ".png", dpi=dpi)
     if EPS_ON:

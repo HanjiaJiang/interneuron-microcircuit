@@ -25,7 +25,7 @@ class STP:
         self.EIset = ["E", "PV", "SOM", "VIP", "Eth"]
         self.EEset = ["L23_E", "L4_E", "L5_E", "L6_E"]
 
-    def plot(self, figsize=(3.4, 3.4), rotation=30, w=0.25, ncol=3, anchor=(0.5, 1.4)):
+    def plot(self, figsize=(3.4, 3.4), rotation=30, w=0.25, ncol=3, anchor=(0.5, 1.25)):
         # loop each STP set
         EIshift = False
         # E to I
@@ -120,12 +120,15 @@ class STP:
             # set frame width
             set_frame_width(ax[i], 0.5)
 
+            # tweak ticks
+            ax[i].tick_params(axis='both', which='major', pad=1)
+
         # legend
         for i in range(3):
             ax[0].scatter(
                 [],
                 [],
-                s=40,
+                s=20,
                 marker="s",
                 label=self.legends[i],
                 color=self.colors[i],
@@ -137,9 +140,10 @@ class STP:
             frameon=False,
             fontsize="x-small",
         )
-        plt.figtext(0.0, 0.95, "B", ha="left", va="top")
-        fig.tight_layout(pad=1.0)
-        plt.savefig(os.path.join(self.spath, "stp.png"), dpi=300)
+        # plt.figtext(0.0, 0.95, "B", ha="left", va="top")
+        fig.tight_layout(pad=0.5)
+        plt.savefig(os.path.join(self.spath, "stp.png"), dpi=400)
+        plt.savefig(os.path.join(self.spath, "stp.eps"), dpi=400)
         plt.close()
 
 

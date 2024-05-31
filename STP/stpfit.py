@@ -351,11 +351,11 @@ class STPfit:
 
     def calc_psp(self, vs_raw, ts_raw, interval, exp_lim=True):
         # Get labels
-        exp_label = "exp"
-        sim_label = raw_label = "sim"
+        exp_label = "Experiment"
+        sim_label = raw_label = "Simulation"
         if self.subtracted:
-            exp_label += " (subtracted)"
-            sim_label += " (subtracted)"
+            exp_label += "\n(subtracted)"
+            sim_label += "\n(subtracted)"
 
         # Subtraction
         vs_subtracted = np.concatenate(
@@ -439,12 +439,14 @@ class STPfit:
             ys = self.exp_data["psp"]
             plt.scatter(xs[: len(ys)], ys, color="r", label=exp_label, s=2, zorder=3)
             loc = "upper right" if self.post_type == "PV" else "upper left"
-            plt.legend(frameon=False, fontsize=4.5, loc=loc, labelspacing=0.1)
+            handles, labels = ax.get_legend_handles_labels()
+            plt.legend(handles[::-1], labels[::-1], frameon=False, fontsize=4, loc=loc)
             ax.spines["right"].set_visible(False)
             ax.spines["top"].set_visible(False)
-            if "L4E" in self.conn_name.split("-")[0]:
-                plt.figtext(0.0, 1.0, "A", ha="left", va="top")
-                plt.ylabel("Relative voltage", fontsize="xx-small")
+            plt.ylabel("Relative voltage", fontsize="xx-small", labelpad=1)
+            # if "L4E" in self.conn_name.split("-")[0]:
+                # plt.figtext(0.0, 1.0, "A", ha="left", va="top")
+                # plt.ylabel("Relative voltage", fontsize="xx-small")
             conn_name = self.conn_name.replace("-", r"$\rightarrow$")
             conn_name = conn_name.replace("Eth", r"E$_{th}$")
             conn_name = conn_name.replace("L23", "L2/3 ")
@@ -461,19 +463,14 @@ class STPfit:
                 ),
                 fontsize="xx-small",
             )
-            plt.xlabel("Time (ms)", fontsize="xx-small")
+            plt.xlabel("Time (ms)", fontsize="xx-small", labelpad=1)
             plt.xticks(fontsize="xx-small")
             plt.yticks(fontsize="xx-small")
-            plt.tight_layout(pad=0.6)
-            plt.savefig(
-                "plot/stpfit_{}.png".format(
-                    self.conn_name,
-                    self.syn_dict["U"],
-                    self.syn_dict["tau_fac"],
-                    self.syn_dict["tau_rec"],
-                ),
-                dpi=300,
-            )
+            # plt.tight_layout(pad=0.5)
+            ax.set_position([0.22, 0.2, 0.72, 0.6])
+            pname = f"plot/stpfit_{self.conn_name}"
+            plt.savefig(pname + ".png", dpi=400)
+            plt.savefig(pname + ".eps", dpi=400)
             plt.close()
 
     def collect_fitness(self, plotit=False):

@@ -150,21 +150,23 @@ class Analysis:
                 ),
                 axis=1,
             )
+            w_mod_stp[w_mod_stp==1] = 0
             plots.plotgrid(
                 w_mod_stp,
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 None,  # scaling factor has no unit
-                bounds=(1.0, 20.0),
-                anno_exclude=1.0,
+                bounds=(0.5, 100.0),
+                anno_exclude=0.0,
                 anno_round=2,
                 anno_size=4,
-                plabel="C",
+                plabel="",
                 figsize=(3.4, 3.4),
                 cmap="Greens",
                 pname="w_mod_stp",
                 spath=self.path,
                 logscale=True,
+                plot_pad=0.3,
             )
 
     def load(self):
