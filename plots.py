@@ -247,9 +247,12 @@ def plotctypestim(
     sig_ter=None,
     mark_significance=False,
     title=None,
-    elinewidth=0.5,
+    main_line_width=0.5,
+    eline_width=0.5,
     inset_legend={},
     broken_axis=False,
+    main_marker="o", # "o" or None
+    legend_fontsize=5,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Plot inset
@@ -257,7 +260,11 @@ def plotctypestim(
         # data
         if isinstance(xs_in, np.ndarray) and isinstance(ys_in, np.ndarray):
             yerr = err_in if errorbar else None
-            axin.errorbar(xs_in, ys_in, yerr=yerr, color=color, linewidth=lw, elinewidth=elw, linestyle=ls, label=legend)
+            axin.errorbar(
+                xs_in, ys_in, yerr=yerr, color=color,
+                linewidth=lw, elinewidth=elw, linestyle=ls, label=legend,
+                capsize=eline_width, capthick=eline_width,
+                )
         # significance
         ylims = ax_in.get_ylim()
         dy = (ylims[1] - ylims[0])/20
@@ -277,17 +284,24 @@ def plotctypestim(
             pop_labels.append(rf"$\bf{{{llabel}\ {x}}}$" + "\n" + r"$\bf{{(stimulated)}}$")
         else:
             pop_labels.append(f"{llabel} {x}")
-    # Set dashes for stimulated target
-    dashes = [(1, 0) for i in range(len(ys))]
-    dashes[target] = (2, 2)
+    # Control zorder
+    zorders = {"Exc": 6, "PV": 5, "SOM": 4, "VIP": 3}
     # Plot main lines (loop for cell types)
     for i in range(len(ys)):
         # main data
-        linestyle = "--" if i == target else "-"
+        linestyle = "-"
+        # linestyle = "--" if i == target else "-"
+        marker= "x" if i == target else main_marker
+        markersize= 3 if i == target else 1.5
         yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
         ax.errorbar(
-            xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
-            elinewidth=elinewidth, marker="o", markersize=1.5, label=pop_labels[i])
+            xs, ys[i], yerr=yerr, color=colors[i],
+            linewidth=main_line_width, linestyle=linestyle,
+            elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
+            marker=marker, markersize=markersize,
+            label=pop_labels[i],
+            zorder=zorders[ctypes[i]],
+            )
         # inset
         if isinstance(inset_ctype, list) and ctypes[i] in inset_ctype and isinstance(inset_loc, list):
             # set inset axe
@@ -322,7 +336,7 @@ def plotctypestim(
     if isinstance(title, str):
         ax.set_title(title, pad=47, fontsize="x-small")
     # Legend
-    ax.legend(frameon=False, fontsize=5, bbox_to_anchor=[0.5, 1.25], loc='center')
+    ax.legend(frameon=False, fontsize=legend_fontsize, bbox_to_anchor=[0.5, 1.25], loc='center')
     # Set xlims
     if isinstance(xlims, tuple):
         ax.set_xlim(xlims)
@@ -360,7 +374,7 @@ def plotctypestim(
         bbox = ax.get_position()
         # new position and legend for main plot
         ax.set_position([bbox.x0, bbox.y0, bbox.width, bbox.height*ax_span])
-        ax.legend(frameon=False, fontsize="xx-small", bbox_to_anchor=[0.5, 1.4], loc='center')
+        ax.legend(frameon=False, fontsize=legend_fontsize, bbox_to_anchor=[0.5, 1.4], loc='center')
         # new position for top plot
         ax_top.set_position([bbox.x0, bbox.y1-bbox.height*(ax_top_span-gap), bbox.width, bbox.height*ax_top_span])
         # xlims and ylims for top plot
@@ -368,11 +382,14 @@ def plotctypestim(
         ax_top.set_xticks([])
         # do top plot
         for i in range(len(ys)):
-            linestyle = "--" if i == target else "-"
+            linestyle = "-"
+            # linestyle = "--" if i == target else "-"
             yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
             ax_top.errorbar(
-                xs, ys[i], yerr=yerr, color=colors[i], linewidth=1, linestyle=linestyle, dashes=dashes[i],
-                elinewidth=elinewidth)
+                xs, ys[i], yerr=yerr, color=colors[i], marker="o", markersize=1.0,
+                linewidth=main_line_width, linestyle=linestyle,
+                elinewidth=eline_width, capsize=eline_width, capthick=eline_width
+            )
         ax_top.set_ylim(bottom=new_main_top)
         ax_top.tick_params(axis="y", labelsize="x-small")
         # slants

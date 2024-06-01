@@ -128,7 +128,7 @@ def some_matplotlib_figure(
                     pass
             if isinstance(label_text, list) and isinstance(label_text_positions, list):
                 try:
-                    panel_label(label_text[i][j], label_text_positions[i][j], size=12, bold=False)
+                    panel_label(label_text[i][j], label_text_positions[i][j], size=10, bold=False)
                 except:
                     pass
             if isinstance(subtitle_names, list) and isinstance(subtitle_positions, list):
