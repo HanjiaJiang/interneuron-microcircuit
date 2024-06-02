@@ -7,7 +7,7 @@ import pandas as pd
 import scipy
 
 import plots
-
+from lib import wrap_ctypestim
 
 class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
@@ -684,17 +684,20 @@ def main():
     scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    scan.wrap_fr_mean()
-    scan.wrap_fr_by_group()
-    scan.wrap_fr_median()
-    scan.wrap_ai()
-    scan.wrap_contributions()
+    # scan.wrap_fr_mean()
+    # scan.wrap_fr_by_group()
+    # scan.wrap_fr_median()
+    # scan.wrap_ai()
+    # scan.wrap_contributions()
 
     # RMSE heatmap
-    scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
+    # scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
-    scan.wrap_ctypestim()
+    # scan.wrap_ctypestim()
+    wrap_ctypestim(
+        scan.results["pop"], scan.get_ctypestim_data, scan.rdir,
+        scan.populations["subtype"],  scan.populations["colors"], scan.stp)
 
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")

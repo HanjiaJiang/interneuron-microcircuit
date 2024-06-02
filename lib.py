@@ -1,0 +1,171 @@
+import os
+import sys
+import copy
+
+import numpy as np
+import pandas as pd
+import scipy
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+
+import plots
+from plots import set_frame_invisible
+
+def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, stp):
+    """Wrap function for the results and plots of cell-type-specific stimulation."""
+    if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
+        print("wrap_ctypestim(): No cell-type-specific stimulation data.")
+        return
+    # Headers for firing rate
+    col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
+    # Headers for stimulation level
+    col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
+    # Load primary to tertiary data (plot)
+    data_primary, df_stats_primary = get_ctypestim_data("pop", col_lvl, col_fr)
+    data_sec, df_stats_sec = get_ctypestim_data("pop-sec", col_lvl, col_fr)
+    data_ter, df_stats_ter = get_ctypestim_data("pop-ter", col_lvl, col_fr)
+    # Save statistical test results
+    df_stats_primary.to_csv(os.path.join(rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
+    df_level8 = df_stats_primary[df_stats_primary["level"]==8]
+    df_level8.to_csv(os.path.join(rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
+    # Plot
+    for i, (key, value) in enumerate(data_primary.items()):
+        # The target (actually stimulated population) index
+        target = value["target"]
+        # Set populations of interest
+        if target in [0, 1, 2, 3]:
+            poi = [0, 1, 2, 3]
+        else:
+            poi = [4, 5, 6]
+        # Get primary data
+        xs = value["xs"]
+        ys = value["ys"][poi]
+        target_in = poi.index(target)
+        err_data = value["sem"][poi]
+        sig_data = value["p"][poi]
+        # Get secondary data
+        if key in data_sec:
+            ys_sec = data_sec[key]["ys"][poi]
+            err_sec = data_sec[key]["sem"][poi]
+            sig_sec = data_sec[key]["p"][poi]
+        else:
+            ys_sec = None
+            err_sec = None
+            sig_sec = None
+        # Get tertiary data
+        if key in data_ter:
+            ys_ter = data_ter[key]["ys"][poi]
+            err_ter = data_ter[key]["sem"][poi]
+            sig_ter = data_ter[key]["p"][poi]
+        else:
+            ys_ter = None
+            err_ter = None
+            sig_ter = None
+        # Celltype tags and colors
+        ctypes = ctypes_in[poi].values.tolist()
+        colors = colors_in[poi].values.tolist()
+        # Tweak labeling
+        stp_str = "_static" if stp == 0 else "_stp"
+        pname = f"ctype_stim_{key}" + stp_str
+        # Make plot
+        plotctypestim(
+            xs, ys, target_in, ctypes, colors, err_data=err_data,
+            pname=pname, spath=rdir,
+            # ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
+        )
+        os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
+        for ctype in ["Exc", "PV", "SOM", "VIP"]:
+            plotctypestim(
+                xs, ys, target_in, ctypes, colors, ylims=(None, None), err_data=err_data,
+                pname=pname, spath=os.path.join(rdir, "secondary"),
+                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
+                keep=[ctype],
+                suffix=f"_{ctype}"
+            )
+
+EPS_ON = True
+
+def set_frame_thickness(ax_in, lw=0.5):
+    plt.setp(ax_in.spines.values(), lw=lw)
+    ax_in.tick_params(width=lw)
+
+def plotctypestim(
+    xs, ys, target, ctypes, colors,
+    err_data=None, sig_data=None,
+    xlims=None, ylims=(-0.1, 2.1),
+    pname="", figsize=(0.8, 1.6), spath="",
+    ys_sec=None, err_sec=None, sig_sec=None,
+    ys_ter=None, err_ter=None, sig_ter=None,
+    mark_significance=False,
+    main_line_width=0.5, eline_width=0.5,
+    font_size=5, label_pad=1,
+    keep=["Exc", "PV", "SOM", "VIP"],
+    suffix="",
+):
+    """Plot results of cell-type-specific stimulation."""
+    # Create figure
+    fig, ax = plt.subplots(figsize=figsize)
+    # Control zorder
+    zorders = {"Exc": 6, "PV": 5, "SOM": 4, "VIP": 3}
+    # Linestyle
+    linestyle = "-"
+    # Plot main lines (loop for cell types)
+    for i in range(len(ys)):
+        if ctypes[i] not in keep:
+            continue
+        # main data
+        marker= "x" if i == target else "o"
+        markersize= 2.0 if i == target else 1.0
+        yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
+        ax.errorbar(
+            xs, ys[i], yerr=yerr, color=colors[i],
+            linewidth=main_line_width, linestyle=linestyle,
+            elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
+            marker=marker, markersize=markersize,
+            zorder=zorders[ctypes[i]],
+            )
+        if isinstance(ys_sec, np.ndarray) and \
+            isinstance(err_sec, np.ndarray) and \
+            i < len(ys_sec):
+            ax.errorbar(
+                xs, ys_sec[i], yerr=err_sec[i], color=colors[i],
+                linewidth=main_line_width, linestyle=":",
+                elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
+                marker=marker, markersize=markersize,
+                zorder=zorders[ctypes[i]],
+                )
+        if isinstance(ys_ter, np.ndarray) and \
+            isinstance(ys_ter, np.ndarray) and \
+            i < len(ys_ter):
+            ax.errorbar(
+                xs, ys_ter[i], yerr=err_ter[i], color=colors[i],
+                linewidth=main_line_width, linestyle="--",
+                elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
+                marker=marker, markersize=markersize,
+                zorder=zorders[ctypes[i]],
+                )
+    # Set ylims
+    auto_ylims = ax.get_ylim()
+    if isinstance(ylims, tuple):
+        ax.set_ylim(ylims)
+    else:
+        y_span = max(1-auto_ylims[0], auto_ylims[1]-1, 0.55)
+        ax.set_ylim((1-y_span, 1+y_span))
+    # Tweak axes
+    ax.set_xlabel("$r_\mathrm{stim}$ (spikes/s)", fontsize=font_size, labelpad=label_pad)
+    ax.set_ylabel("$r_\mathrm{norm}$", fontsize=font_size, labelpad=label_pad)
+    ax.tick_params(axis="both", labelsize=font_size, pad=1)
+    set_frame_invisible(ax)
+    ax.set_position([0.35, 0.18, 0.55, 0.75])
+    ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
+    if auto_ylims[1] - auto_ylims[0] < 0.5:
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.1))
+    # ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
+    set_frame_thickness(ax)
+    # Save
+    pname = os.path.join(spath, f"{pname}")
+    pname += suffix
+    plt.savefig(pname + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname + ".eps", dpi=400)
+    plt.close()
