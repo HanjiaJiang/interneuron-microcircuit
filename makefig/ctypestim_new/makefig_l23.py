@@ -37,9 +37,10 @@ file_vip2_right = {"name": "ctypestim_3_stp_Exc", "width": plot_width_inch, "hei
 ########## GIVE PANEL DIMENSIONS in inch (width, height) ##########
 # Scale the width and height together according to the original dimentions
 label_height_inch = 0.2
-text_height_inch = 0.2
-inter_space_inch = 0.3
-final_panel_shrink = 0.95
+text1_height_inch = 0.25
+text2_height_inch = 0.5
+inter_space_inch = 0.1
+final_panel_shrink = 0.98
 
 ########## SET PANEL LABEL NAMES ##########
 label_names = [
@@ -55,13 +56,14 @@ subtitle_names = [
 ]
 
 # get figure dimensions in inch
-figure_size_inch = (8*plot_width_inch+3*inter_space_inch, 2*plot_height_inch+2*text_height_inch+label_height_inch+legend_height_inch)
+figure_size_inch = (8*plot_width_inch+3*inter_space_inch, 2*plot_height_inch+text1_height_inch+text2_height_inch+label_height_inch+legend_height_inch)
 
 # get figure dimensions in cm
 cm_per_inch = 2.54
 figure_size_cm = (figure_size_inch[0]*cm_per_inch, figure_size_inch[1]*cm_per_inch)
 label_height_cm = label_height_inch*cm_per_inch
-text_height_cm = text_height_inch*cm_per_inch
+text1_height_cm = text1_height_inch*cm_per_inch
+text2_height_cm = text2_height_inch*cm_per_inch
 
 # get boundary positions
 figure_left_cm = -figure_size_cm[0]/2
@@ -73,37 +75,26 @@ plot_height_cm = plot_height_inch*cm_per_inch
 legend_width_cm = legend_width_inch*cm_per_inch
 legend_height_cm = legend_height_inch*cm_per_inch
 inter_space_cm = inter_space_inch*cm_per_inch
-h_legend = 2*plot_height_cm+2*text_height_cm+0.5*legend_height_inch
 panels_position_dict = {
-#    file_exc0_middle["name"]: (0.5*legend_width_cm, h_legend),
-#    file_pv0_middle["name"]: (1.5*legend_width_cm+inter_space_cm, h_legend),
-#    file_som0_middle["name"]: (2.5*legend_width_cm+2*inter_space_cm, h_legend),
-#    file_vip0_middle["name"]: (3.5*legend_width_cm+3*inter_space_cm, h_legend),
-
-    file_exc1_left["name"]: (0.5*plot_width_cm, 1.5*plot_height_cm+text_height_cm),
-    file_exc1_right["name"]: (1.5*plot_width_cm, 1.5*plot_height_cm+text_height_cm),
+    file_exc1_left["name"]: (0.5*plot_width_cm, 1.5*plot_height_cm+text2_height_cm),
+    file_exc1_right["name"]: (1.5*plot_width_cm, 1.5*plot_height_cm+text2_height_cm),
     file_exc2_left["name"]: (0.5*plot_width_cm, 0.5*plot_height_cm),    
     file_exc2_right["name"]: (1.5*plot_width_cm, 0.5*plot_height_cm),
 
-    file_pv1_left["name"]: (2.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text_height_cm),
-    file_pv1_right["name"]: (3.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text_height_cm),
+    file_pv1_left["name"]: (2.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
+    file_pv1_right["name"]: (3.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
     file_pv2_left["name"]: (2.5*plot_width_cm+inter_space_cm, 0.5*plot_height_cm),
     file_pv2_right["name"]: (3.5*plot_width_cm+inter_space_cm, 0.5*plot_height_cm),
 
-    file_som1_left["name"]: (4.5*plot_width_cm+2*inter_space_cm, 1.5*plot_height_cm+text_height_cm),
-    file_som1_right["name"]: (5.5*plot_width_cm+2*inter_space_cm, 1.5*plot_height_cm+text_height_cm),
+    file_som1_left["name"]: (4.5*plot_width_cm+2*inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
+    file_som1_right["name"]: (5.5*plot_width_cm+2*inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
 
-    file_vip1_left["name"]: (6.5*plot_width_cm+3*inter_space_cm, 1.5*plot_height_cm+text_height_cm),
-    file_vip1_right["name"]: (7.5*plot_width_cm+3*inter_space_cm, 1.5*plot_height_cm+text_height_cm),
+    file_vip1_left["name"]: (6.5*plot_width_cm+3*inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
+    file_vip1_right["name"]: (7.5*plot_width_cm+3*inter_space_cm, 1.5*plot_height_cm+text2_height_cm),
     file_vip2_left["name"]: (6.5*plot_width_cm+3*inter_space_cm, 0.5*plot_height_cm),
     file_vip2_right["name"]: (7.5*plot_width_cm+3*inter_space_cm, 0.5*plot_height_cm),
 }
 panels_width_dict = {
-#    file_exc0_middle["name"]: legend_width_cm,
-#    file_pv0_middle["name"]: legend_width_cm,
-#    file_som0_middle["name"]: legend_width_cm,
-#    file_vip0_middle["name"]: legend_width_cm,
-
     file_exc1_left["name"]: plot_width_cm,
     file_exc1_right["name"]: plot_width_cm,
     file_exc2_left["name"]: plot_width_cm,
@@ -124,7 +115,7 @@ panels_width_dict = {
 }
 
 # set label positions (inch)
-h1 = 2*plot_height_inch+2*text_height_inch+legend_height_inch+0.5*label_height_inch
+h1 = 2*plot_height_inch+text1_height_inch+text2_height_inch+legend_height_inch+0.5*label_height_inch
 label_positions = [
     [
      (0, h1), (0, 0),
@@ -146,28 +137,29 @@ label_text_positions = [
      (4*plot_width_inch+2*inter_space_inch+w1, h1),
      (6*plot_width_inch+3*inter_space_inch+w1, h1)],
 ]
-h2 = 2*plot_height_inch+1.0*text_height_inch
-h3 = 1*plot_height_inch+0.3*text_height_inch
+h2 = 2*plot_height_inch+text2_height_inch+0.2*text1_height_inch
+h3 = 1*plot_height_inch+0.3*text2_height_inch
+w2 = 0.1
 subtitle_positions = [
     [
-     (0.5*plot_width_inch, h2),
-     (1.5*plot_width_inch, h2),
-     (2.5*plot_width_inch+inter_space_inch, h2),
-     (3.5*plot_width_inch+inter_space_inch, h2),
-     (4.5*plot_width_inch+2*inter_space_inch, h2),
-     (5.5*plot_width_inch+2*inter_space_inch, h2),
-     (6.5*plot_width_inch+3*inter_space_inch, h2),
-     (7.5*plot_width_inch+3*inter_space_inch, h2),
+     (0.5*plot_width_inch+w2, h2),
+     (1.5*plot_width_inch+w2, h2),
+     (2.5*plot_width_inch+inter_space_inch+w2, h2),
+     (3.5*plot_width_inch+inter_space_inch+w2, h2),
+     (4.5*plot_width_inch+2*inter_space_inch+w2, h2),
+     (5.5*plot_width_inch+2*inter_space_inch+w2, h2),
+     (6.5*plot_width_inch+3*inter_space_inch+w2, h2),
+     (7.5*plot_width_inch+3*inter_space_inch+w2, h2),
     ],
     [
-     (0.5*plot_width_inch, h3),
-     (1.5*plot_width_inch, h3),
-     (2.5*plot_width_inch+inter_space_inch, h3),
-     (3.5*plot_width_inch+inter_space_inch, h3),
-     (4.5*plot_width_inch+2*inter_space_inch, h3),
-     (5.5*plot_width_inch+2*inter_space_inch, h3),
-     (6.5*plot_width_inch+3*inter_space_inch, h3),
-     (7.5*plot_width_inch+3*inter_space_inch, h3),
+     (0.5*plot_width_inch+w2, h3),
+     (1.5*plot_width_inch+w2, h3),
+     (2.5*plot_width_inch+inter_space_inch+w2, h3),
+     (3.5*plot_width_inch+inter_space_inch+w2, h3),
+     (4.5*plot_width_inch+2*inter_space_inch+w2, h3),
+     (5.5*plot_width_inch+2*inter_space_inch+w2, h3),
+     (6.5*plot_width_inch+3*inter_space_inch+w2, h3),
+     (7.5*plot_width_inch+3*inter_space_inch+w2, h3),
     ],
 ]
 

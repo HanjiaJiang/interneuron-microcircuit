@@ -28,6 +28,8 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
     df_stats_primary.to_csv(os.path.join(rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
     df_level8 = df_stats_primary[df_stats_primary["level"]==8]
     df_level8.to_csv(os.path.join(rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
+    # Define ylims
+    ylims_main = define_ylims()
     # Plot
     for i, (key, value) in enumerate(data_primary.items()):
         # The target (actually stimulated population) index
@@ -70,14 +72,17 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
         # Make legend
         make_legend(target_in, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
         # Make plot
+        ylims_a = ylims_main[i] if i < len(ylims_main) else (None, None)
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
             pname=pname, spath=rdir,
             # ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
+            ylims=ylims_a,
         )
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
         legends = define_legends(0) if stp ==0 else define_legends(1)
         legends_i = legends[i] if i < len(legends) else {"pri": None, "sec": None, "ter": None}
+        # ylims_b = ylims_compare[i] if i < len(ylims_compare) else (None, None)
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             plotctypestim(
                 xs, ys, target_in, ctypes, colors, ylims=(None, None), err_data=err_data,
@@ -90,6 +95,17 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
                 label_sec=legends_i["sec"],
                 label_ter=legends_i["ter"],
             )
+
+def define_ylims():
+    ylims_main = [
+        (-0.2, 5.6), (0.2, 1.6), (0, 2.7), (0.2, 1.8),
+        (0.9, 1.8), (0, 2.1), (0.5, 2.8)
+        ]
+    # ylims_compare = [
+    #     (None, None), (0.3, 1.7), (None, None), (0.99, 1.15),
+    #     (None, None), (None, None), (0.9, 1.15)
+    #     ]
+    return ylims_main
 
 def define_legends(stp):
     right_arrow = r"$\rightarrow$"
