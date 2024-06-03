@@ -84,8 +84,10 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
         legends_i = legends[i] if i < len(legends) else {"pri": None, "sec": None, "ter": None}
         # ylims_b = ylims_compare[i] if i < len(ylims_compare) else (None, None)
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
+            xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
+            ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
             plotctypestim(
-                xs, ys, target_in, ctypes, colors, ylims=(None, None), err_data=err_data,
+                xs, ys, target_in, ctypes, colors, xlims=xlims, ylims=ylims, err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
@@ -136,7 +138,7 @@ def set_frame_thickness(ax_in, lw=0.5):
 def plotctypestim(
     xs, ys, target, ctypes, colors,
     err_data=None, sig_data=None,
-    xlims=None, ylims=(-0.1, 2.1),
+    xlims=(None, None), ylims=(-0.1, 2.1),
     pname="", figsize=(0.8, 1.4), spath="",
     ys_sec=None, err_sec=None, sig_sec=None,
     ys_ter=None, err_ter=None, sig_ter=None,
@@ -198,6 +200,8 @@ def plotctypestim(
     # legends for adjusted model
     if isinstance(label_pri, str):
         ax.legend(frameon=False, fontsize=4, bbox_to_anchor=[0.5, 1.25], loc='center', ncol=1)
+    # Set xlims
+    ax.set_xlim(xlims)
     # Set ylims
     auto_ylims = ax.get_ylim()
     if isinstance(ylims, tuple):
