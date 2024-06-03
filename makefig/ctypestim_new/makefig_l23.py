@@ -8,16 +8,17 @@ composite_figure_name_root = 'ctypestim_l23'
 
 ########## GIVE PANEL FILE NAMES ##########
 plot_width_inch, plot_height_inch = 0.8, 1.6
-legend_width_inch, legend_height_inch = 1.6, 0.2
+legend_width_inch, legend_height_inch = 0.0, 0.0 #1.6, 0.2
 
-file_exc0_middle = {"name": "ctypestim_legend_0", "width": legend_width_inch, "height": legend_height_inch}
-file_pv0_middle = {"name": "ctypestim_legend_1", "width": legend_width_inch, "height": legend_height_inch}
-file_som0_middle = {"name": "ctypestim_legend_2", "width": legend_width_inch, "height": legend_height_inch}
-file_vip0_middle = {"name": "ctypestim_legend_3", "width": legend_width_inch, "height": legend_height_inch}
+#file_exc0_middle = {"name": "ctypestim_legend_0", "width": legend_width_inch, "height": legend_height_inch}
+#file_pv0_middle = {"name": "ctypestim_legend_1", "width": legend_width_inch, "height": legend_height_inch}
+#file_som0_middle = {"name": "ctypestim_legend_2", "width": legend_width_inch, "height": legend_height_inch}
+#file_vip0_middle = {"name": "ctypestim_legend_3", "width": legend_width_inch, "height": legend_height_inch}
 
 file_exc1_left = {"name": "ctypestim_0_static", "width": plot_width_inch, "height": plot_height_inch}
 file_exc1_right = {"name": "ctypestim_0_stp", "width": plot_width_inch, "height": plot_height_inch}
-file_exc2_middle = {"name": "ctypestim_0_stp_Exc", "width": plot_width_inch, "height": plot_height_inch}
+file_exc2_left = {"name": "ctypestim_legend_0", "width": plot_width_inch, "height": plot_height_inch}
+file_exc2_right = {"name": "ctypestim_0_stp_Exc", "width": plot_width_inch, "height": plot_height_inch}
 
 file_pv1_left = {"name": "ctypestim_1_static", "width": plot_width_inch, "height": plot_height_inch}
 file_pv1_right = {"name": "ctypestim_1_stp", "width": plot_width_inch, "height": plot_height_inch}
@@ -36,7 +37,7 @@ file_vip2_right = {"name": "ctypestim_3_stp_Exc", "width": plot_width_inch, "hei
 ########## GIVE PANEL DIMENSIONS in inch (width, height) ##########
 # Scale the width and height together according to the original dimentions
 label_height_inch = 0.2
-text_height_inch = 0.3
+text_height_inch = 0.2
 inter_space_inch = 0.3
 final_panel_shrink = 0.95
 
@@ -50,7 +51,7 @@ label_text = [
 ]
 subtitle_names = [
     ["Base", "Base-STP", "Base", "Base-STP", "Base", "Base-STP", "Base", "Base-STP"],
-    ["Base-STP\nvs. adjusted", "", "Base\nvs. adjusted", "Base-STP\nvs. adjusted", "", "", "Base\nvs. adjusted", "Base-STP\nvs. adjusted"],
+    ["", "Base-STP\nvs. adjusted", "Base\nvs. adjusted", "Base-STP\nvs. adjusted", "", "", "Base\nvs. adjusted", "Base-STP\nvs. adjusted"],
 ]
 
 # get figure dimensions in inch
@@ -74,14 +75,15 @@ legend_height_cm = legend_height_inch*cm_per_inch
 inter_space_cm = inter_space_inch*cm_per_inch
 h_legend = 2*plot_height_cm+2*text_height_cm+0.5*legend_height_inch
 panels_position_dict = {
-    file_exc0_middle["name"]: (0.5*legend_width_cm, h_legend),
-    file_pv0_middle["name"]: (1.5*legend_width_cm+inter_space_cm, h_legend),
-    file_som0_middle["name"]: (2.5*legend_width_cm+2*inter_space_cm, h_legend),
-    file_vip0_middle["name"]: (3.5*legend_width_cm+3*inter_space_cm, h_legend),
+#    file_exc0_middle["name"]: (0.5*legend_width_cm, h_legend),
+#    file_pv0_middle["name"]: (1.5*legend_width_cm+inter_space_cm, h_legend),
+#    file_som0_middle["name"]: (2.5*legend_width_cm+2*inter_space_cm, h_legend),
+#    file_vip0_middle["name"]: (3.5*legend_width_cm+3*inter_space_cm, h_legend),
 
     file_exc1_left["name"]: (0.5*plot_width_cm, 1.5*plot_height_cm+text_height_cm),
     file_exc1_right["name"]: (1.5*plot_width_cm, 1.5*plot_height_cm+text_height_cm),
-    file_exc2_middle["name"]: (1.0*plot_width_cm, 0.5*plot_height_cm),
+    file_exc2_left["name"]: (0.5*plot_width_cm, 0.5*plot_height_cm),    
+    file_exc2_right["name"]: (1.5*plot_width_cm, 0.5*plot_height_cm),
 
     file_pv1_left["name"]: (2.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text_height_cm),
     file_pv1_right["name"]: (3.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text_height_cm),
@@ -97,14 +99,15 @@ panels_position_dict = {
     file_vip2_right["name"]: (7.5*plot_width_cm+3*inter_space_cm, 0.5*plot_height_cm),
 }
 panels_width_dict = {
-    file_exc0_middle["name"]: legend_width_cm,
-    file_pv0_middle["name"]: legend_width_cm,
-    file_som0_middle["name"]: legend_width_cm,
-    file_vip0_middle["name"]: legend_width_cm,
+#    file_exc0_middle["name"]: legend_width_cm,
+#    file_pv0_middle["name"]: legend_width_cm,
+#    file_som0_middle["name"]: legend_width_cm,
+#    file_vip0_middle["name"]: legend_width_cm,
 
     file_exc1_left["name"]: plot_width_cm,
     file_exc1_right["name"]: plot_width_cm,
-    file_exc2_middle["name"]: plot_width_cm,
+    file_exc2_left["name"]: plot_width_cm,
+    file_exc2_right["name"]: plot_width_cm,
 
     file_pv1_left["name"]: plot_width_cm,
     file_pv1_right["name"]: plot_width_cm,
@@ -143,7 +146,7 @@ label_text_positions = [
      (4*plot_width_inch+2*inter_space_inch+w1, h1),
      (6*plot_width_inch+3*inter_space_inch+w1, h1)],
 ]
-h2 = 2*plot_height_inch+1.2*text_height_inch
+h2 = 2*plot_height_inch+1.0*text_height_inch
 h3 = 1*plot_height_inch+0.3*text_height_inch
 subtitle_positions = [
     [
@@ -157,7 +160,7 @@ subtitle_positions = [
      (7.5*plot_width_inch+3*inter_space_inch, h2),
     ],
     [
-     (plot_width_inch, h3),
+     (0.5*plot_width_inch, h3),
      (1.5*plot_width_inch, h3),
      (2.5*plot_width_inch+inter_space_inch, h3),
      (3.5*plot_width_inch+inter_space_inch, h3),

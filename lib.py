@@ -76,14 +76,40 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
             # ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
         )
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
+        legends = define_legends(0) if stp ==0 else define_legends(1)
+        legends_i = legends[i] if i < len(legends) else {"pri": None, "sec": None, "ter": None}
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             plotctypestim(
                 xs, ys, target_in, ctypes, colors, ylims=(None, None), err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
-                suffix=f"_{ctype}"
+                suffix=f"_{ctype}",
+                ax_position=[0.35, 0.18, 0.55, 0.55],
+                label_pri=legends_i["pri"],
+                label_sec=legends_i["sec"],
+                label_ter=legends_i["ter"],
             )
+
+def define_legends(stp):
+    right_arrow = r"$\rightarrow$"
+    up_arrow = r"$\uparrow$"
+    down_arrow = r"$\downarrow$"
+    rbg = "$r_\mathrm{bg}$"
+    if stp == 0:
+        ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)"
+    else:
+        ter_l23_pv_string = f"{rbg}{up_arrow} (SOM),\nStatic PV{right_arrow}SOM"
+    legends = [
+        {"pri": "Original", "sec": f"Static\nExc{right_arrow}SOM", "ter": ""},
+        {"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string},
+        {"pri": "Original", "sec": "", "ter": ""},
+        {"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""},
+        {"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""},
+        {"pri": "Original", "sec": "", "ter": ""},
+        {"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""},
+        ]
+    return legends
 
 EPS_ON = True
 
@@ -103,6 +129,10 @@ def plotctypestim(
     font_size=5, label_pad=1,
     keep=["Exc", "PV", "SOM", "VIP"],
     suffix="",
+    ax_position=[0.35, 0.18, 0.55, 0.75],
+    label_pri=None,
+    label_sec=None,
+    label_ter=None,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Create figure
@@ -116,8 +146,10 @@ def plotctypestim(
         if ctypes[i] not in keep:
             continue
         # main data
-        marker= "x" if i == target else "o"
-        markersize= 2.0 if i == target else 1.0
+        marker = "o"
+        markersize = 1.0
+        # marker= "x" if i == target else "o"
+        # markersize= 2.0 if i == target else 1.0
         yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
         ax.errorbar(
             xs, ys[i], yerr=yerr, color=colors[i],
@@ -125,6 +157,7 @@ def plotctypestim(
             elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
             marker=marker, markersize=markersize,
             zorder=zorders[ctypes[i]],
+            label=label_pri,
             )
         if isinstance(ys_sec, np.ndarray) and \
             isinstance(err_sec, np.ndarray) and \
@@ -135,6 +168,7 @@ def plotctypestim(
                 elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
                 marker=marker, markersize=markersize,
                 zorder=zorders[ctypes[i]],
+                label=label_sec,
                 )
         if isinstance(ys_ter, np.ndarray) and \
             isinstance(ys_ter, np.ndarray) and \
@@ -145,7 +179,11 @@ def plotctypestim(
                 elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
                 marker=marker, markersize=markersize,
                 zorder=zorders[ctypes[i]],
+                label=label_ter,
                 )
+    # legends for adjusted model
+    if isinstance(label_pri, str):
+        ax.legend(frameon=False, fontsize=4, bbox_to_anchor=[0.5, 1.25], loc='center', ncol=1)
     # Set ylims
     auto_ylims = ax.get_ylim()
     if isinstance(ylims, tuple):
@@ -158,7 +196,7 @@ def plotctypestim(
     ax.set_ylabel("$r_\mathrm{norm}$", fontsize=font_size, labelpad=label_pad)
     ax.tick_params(axis="both", labelsize=font_size, pad=1)
     set_frame_invisible(ax)
-    ax.set_position([0.35, 0.18, 0.55, 0.75])
+    ax.set_position(ax_position)
     ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
     if auto_ylims[1] - auto_ylims[0] < 0.5:
         ax.yaxis.set_major_locator(ticker.MultipleLocator(0.1))
@@ -173,16 +211,19 @@ def plotctypestim(
     plt.close()
 
 def make_legend(
-    target, ctypes, colors, spath, pname="ctypestim_legend",
-    figsize=(1.6, 0.2), main_line_width=0.5, eline_width=0.5, fontsize=5):
+    target, ctypes, colors, spath, pname="ctypestim_legend", ncol=1,
+    figsize=(0.8, 1.6), main_line_width=0.5, eline_width=0.5, fontsize="x-small"):
     fig, ax = plt.subplots(figsize=figsize)
     for i, ctype in enumerate(ctypes):
-        marker = "x" if i == target else "o"
-        markersize= 2.0 if i == target else 1.0
-        if i == target:
-            label_str = rf"$\bf{{{ctype}}}$" # + "\n" + r"$\bf{{(stimulated)}}$"
-        else:
-            label_str = ctype
+        marker = "o"
+        markersize = 1.0
+        label_str = ctype
+        # marker = "x" if i == target else "o"
+        # markersize= 2.0 if i == target else 1.0
+        # if i == target:
+        #     label_str = rf"$\bf{{{ctype}}}$" # + "\n" + r"$\bf{{(stimulated)}}$"
+        # else:
+        #     label_str = ctype
         ax.errorbar(
             [], [], yerr=[], color=colors[i],
             linewidth=main_line_width, linestyle="-",
@@ -192,7 +233,7 @@ def make_legend(
             )
     ax.legend(
         frameon=False, fontsize=fontsize, bbox_to_anchor=[0.5, 0.5], loc='center',
-        ncol=4, columnspacing=1.0)
+        ncol=ncol, columnspacing=1.0)
     set_frame_invisible(ax, ["top", "bottom", "left", "right"])
     ax.set_axis_off()
     # Save
