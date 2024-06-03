@@ -66,7 +66,9 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
         colors = colors_in[poi].values.tolist()
         # Tweak labeling
         stp_str = "_static" if stp == 0 else "_stp"
-        pname = f"ctype_stim_{key}" + stp_str
+        pname = f"ctypestim_{key}" + stp_str
+        # Make legend
+        make_legend(target_in, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
         # Make plot
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
@@ -168,4 +170,34 @@ def plotctypestim(
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
         plt.savefig(pname + ".eps", dpi=400)
+    plt.close()
+
+def make_legend(
+    target, ctypes, colors, spath, pname="ctypestim_legend",
+    figsize=(1.6, 0.2), main_line_width=0.5, eline_width=0.5, fontsize=5):
+    fig, ax = plt.subplots(figsize=figsize)
+    for i, ctype in enumerate(ctypes):
+        marker = "x" if i == target else "o"
+        markersize= 2.0 if i == target else 1.0
+        if i == target:
+            label_str = rf"$\bf{{{ctype}}}$" # + "\n" + r"$\bf{{(stimulated)}}$"
+        else:
+            label_str = ctype
+        ax.errorbar(
+            [], [], yerr=[], color=colors[i],
+            linewidth=main_line_width, linestyle="-",
+            elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
+            marker=marker, markersize=markersize,
+            label=label_str
+            )
+    ax.legend(
+        frameon=False, fontsize=fontsize, bbox_to_anchor=[0.5, 0.5], loc='center',
+        ncol=4, columnspacing=1.0)
+    set_frame_invisible(ax, ["top", "bottom", "left", "right"])
+    ax.set_axis_off()
+    # Save
+    pname_ = os.path.join(spath, pname)
+    plt.savefig(pname_ + ".png", dpi=400)
+    if EPS_ON:
+        plt.savefig(pname_ + ".eps", dpi=400)
     plt.close()
