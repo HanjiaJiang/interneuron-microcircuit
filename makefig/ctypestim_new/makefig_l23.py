@@ -4,16 +4,11 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE THE NAME OF THE COMPOSITE FIGURE TO BE GENERATED ##########
-composite_figure_name_root = 'ctypestim_l23'
+composite_figure_name_root = 'ctypestim_l23_new'
 
 ########## GIVE PANEL FILE NAMES ##########
-plot_width_inch, plot_height_inch = 0.8, 1.6
+plot_width_inch, plot_height_inch = 0.8, 1.4
 legend_width_inch, legend_height_inch = 0.0, 0.0 #1.6, 0.2
-
-#file_exc0_middle = {"name": "ctypestim_legend_0", "width": legend_width_inch, "height": legend_height_inch}
-#file_pv0_middle = {"name": "ctypestim_legend_1", "width": legend_width_inch, "height": legend_height_inch}
-#file_som0_middle = {"name": "ctypestim_legend_2", "width": legend_width_inch, "height": legend_height_inch}
-#file_vip0_middle = {"name": "ctypestim_legend_3", "width": legend_width_inch, "height": legend_height_inch}
 
 file_exc1_left = {"name": "ctypestim_0_static", "width": plot_width_inch, "height": plot_height_inch}
 file_exc1_right = {"name": "ctypestim_0_stp", "width": plot_width_inch, "height": plot_height_inch}
@@ -39,8 +34,8 @@ file_vip2_right = {"name": "ctypestim_3_stp_Exc", "width": plot_width_inch, "hei
 label_height_inch = 0.2
 text1_height_inch = 0.25
 text2_height_inch = 0.5
-inter_space_inch = 0.1
-final_panel_shrink = 0.98
+inter_space_inch = 0.2
+final_panel_shrink = 1.0
 
 ########## SET PANEL LABEL NAMES ##########
 label_names = [
@@ -78,7 +73,7 @@ inter_space_cm = inter_space_inch*cm_per_inch
 panels_position_dict = {
     file_exc1_left["name"]: (0.5*plot_width_cm, 1.5*plot_height_cm+text2_height_cm),
     file_exc1_right["name"]: (1.5*plot_width_cm, 1.5*plot_height_cm+text2_height_cm),
-    file_exc2_left["name"]: (0.5*plot_width_cm, 0.5*plot_height_cm),    
+    file_exc2_left["name"]: (0.5*plot_width_cm, 0.5*plot_height_cm+0.5*text2_height_cm),    
     file_exc2_right["name"]: (1.5*plot_width_cm, 0.5*plot_height_cm),
 
     file_pv1_left["name"]: (2.5*plot_width_cm+inter_space_cm, 1.5*plot_height_cm+text2_height_cm),

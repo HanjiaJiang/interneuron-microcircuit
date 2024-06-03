@@ -70,7 +70,7 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
         stp_str = "_static" if stp == 0 else "_stp"
         pname = f"ctypestim_{key}" + stp_str
         # Make legend
-        make_legend(target_in, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
+        make_legend(target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
         # Make plot
         ylims_a = ylims_main[i] if i < len(ylims_main) else (None, None)
         plotctypestim(
@@ -98,7 +98,7 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
 
 def define_ylims():
     ylims_main = [
-        (-0.2, 5.6), (0.2, 1.6), (0, 2.7), (0.2, 1.8),
+        (-0.2, 5.6), (0.2, 1.6), (0, 2.7), (0.1, 1.9),
         (0.9, 1.8), (0, 2.1), (0.5, 2.8)
         ]
     # ylims_compare = [
@@ -137,7 +137,7 @@ def plotctypestim(
     xs, ys, target, ctypes, colors,
     err_data=None, sig_data=None,
     xlims=None, ylims=(-0.1, 2.1),
-    pname="", figsize=(0.8, 1.6), spath="",
+    pname="", figsize=(0.8, 1.4), spath="",
     ys_sec=None, err_sec=None, sig_sec=None,
     ys_ter=None, err_ter=None, sig_ter=None,
     mark_significance=False,
@@ -163,9 +163,7 @@ def plotctypestim(
             continue
         # main data
         marker = "o"
-        markersize = 1.0
-        # marker= "x" if i == target else "o"
-        # markersize= 2.0 if i == target else 1.0
+        markersize = 1.8
         yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
         ax.errorbar(
             xs, ys[i], yerr=yerr, color=colors[i],
@@ -180,9 +178,9 @@ def plotctypestim(
             i < len(ys_sec):
             ax.errorbar(
                 xs, ys_sec[i], yerr=err_sec[i], color=colors[i],
-                linewidth=main_line_width, linestyle=":",
+                linewidth=main_line_width, #linestyle=":",
                 elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
-                marker=marker, markersize=markersize,
+                marker="x", markersize=2.4, markeredgewidth=0.5,
                 zorder=zorders[ctypes[i]],
                 label=label_sec,
                 )
@@ -191,9 +189,9 @@ def plotctypestim(
             i < len(ys_ter):
             ax.errorbar(
                 xs, ys_ter[i], yerr=err_ter[i], color=colors[i],
-                linewidth=main_line_width, linestyle="--",
+                linewidth=main_line_width, #linestyle="--",
                 elinewidth=eline_width, capsize=eline_width, capthick=eline_width,
-                marker=marker, markersize=markersize,
+                marker="^", markersize=markersize,
                 zorder=zorders[ctypes[i]],
                 label=label_ter,
                 )
@@ -228,18 +226,13 @@ def plotctypestim(
 
 def make_legend(
     target, ctypes, colors, spath, pname="ctypestim_legend", ncol=1,
-    figsize=(0.8, 1.6), main_line_width=0.5, eline_width=0.5, fontsize="x-small"):
+    figsize=(0.8, 1.4), main_line_width=0.5, eline_width=0.5, fontsize="x-small"):
     fig, ax = plt.subplots(figsize=figsize)
     for i, ctype in enumerate(ctypes):
         marker = "o"
-        markersize = 1.0
-        label_str = ctype
-        # marker = "x" if i == target else "o"
-        # markersize= 2.0 if i == target else 1.0
-        # if i == target:
-        #     label_str = rf"$\bf{{{ctype}}}$" # + "\n" + r"$\bf{{(stimulated)}}$"
-        # else:
-        #     label_str = ctype
+        markersize = 1.8
+        label_str = "L2/3 " + ctype if target < 4 else "L4 " + ctype
+        # ax.plot([], [], color=colors[i], linewidth=main_line_width, label=label_str)
         ax.errorbar(
             [], [], yerr=[], color=colors[i],
             linewidth=main_line_width, linestyle="-",
