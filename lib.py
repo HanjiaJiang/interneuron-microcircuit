@@ -86,6 +86,7 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
+            ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
             plotctypestim(
                 xs, ys, target_in, ctypes, colors, xlims=xlims, ylims=ylims, err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
@@ -198,7 +199,7 @@ def plotctypestim(
                 label=label_ter,
                 )
     # legends for adjusted model
-    if isinstance(label_pri, str):
+    if isinstance(label_pri, str) and isinstance(ys_sec, np.ndarray):
         ax.legend(frameon=False, fontsize=4, bbox_to_anchor=[0.5, 1.25], loc='center', ncol=1)
     # Set xlims
     ax.set_xlim(xlims)
@@ -228,6 +229,7 @@ def plotctypestim(
         plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
+# make stand-alone legend panel
 def make_legend(
     target, ctypes, colors, spath, pname="ctypestim_legend", ncol=1,
     figsize=(0.8, 1.4), main_line_width=0.5, eline_width=0.5, fontsize="x-small"):

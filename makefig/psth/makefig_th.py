@@ -87,8 +87,8 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Original model', (0.2, 0.975), size=12, bold=False)
-    panel_label('Evoked responses\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Original model\n(Base)', (0.2, 0.96), size=12, bold=False)
+    panel_label('Evoked responses', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,1])
     plt.axis('off')
@@ -98,7 +98,7 @@ def some_matplotlib_figure(
 
     plt.subplot(gs[0,2])
     plt.axis('off')
-    panel_label('Evoked responses of\nthe best-fit model\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Evoked responses of\nthe best-fit model', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,3])
     plt.axis('off')
@@ -108,11 +108,11 @@ def some_matplotlib_figure(
 
     plt.subplot(gs[0,4])
     plt.axis('off')
-    panel_label('Evoked responses of\nthe best-fit model\n(static synapses)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Evoked responses of\nthe best-fit model\n(TC-adjusted)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,5])
     plt.axis('off')
-    panel_label('Evoked responses of\nthe best-fit model\n(STP)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('Evoked responses of\nthe best-fit model\nwith STP\n(TC-adjusted-STP)', panel_title_pos, size=9, bold=False, ha='center')
 
     fname = 'master_figure'
     plt.savefig("%s.pdf" % fname)
