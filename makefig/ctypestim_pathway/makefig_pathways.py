@@ -8,13 +8,13 @@ composite_figure_name_root = 'pathways'
 
 ########## GIVE PANEL FILE NAMES ##########
 file_a = "Exc-SOM-Exc"
-file_a1 = ""
+file_a1 = "ctypestim_0_static_Exc"
 file_a2 = "ctypestim_0_stp_Exc"
 file_b = "PV-SOM-VIP"
 file_b1 = "ctypestim_1_static_VIP"
 file_b2 = "ctypestim_1_stp_VIP"
 file_c = "Exc-PV-SOM"
-file_c1 = ""
+file_c1 = "ctypestim_4_static_SOM"
 file_c2 = "ctypestim_4_stp_SOM"
 
 ########## GIVE PANEL DIMENSIONS in inch (width, height) ##########
@@ -42,9 +42,9 @@ label_names = [
 ]
 right_arrow = r"$\rightarrow$"
 label_text = [
-    [f"Exc{right_arrow}SOM{right_arrow}Exc (L2/3)", "", "Base-STP"],
+    [f"Exc{right_arrow}SOM{right_arrow}Exc (L2/3)", "Base", "Base-STP"],
     [f"PV{right_arrow}SOM{right_arrow}VIP (L2/3)", "Base", "Base-STP"],
-    [f"Exc{right_arrow}PV{right_arrow}SOM (L4)", "", "Base-STP"],
+    [f"Exc{right_arrow}PV{right_arrow}SOM (L4)", "Base", "Base-STP"],
 ]
 subtitle_names = [
     ["", "", ""],
@@ -74,24 +74,24 @@ figure_bottom_cm = -figure_size_cm[1]/2
 # define panel positions in the composite figure
 panels_position_dict = {
     file_a: (figure_left_cm+0.5*panel_width_cm, figure_bottom_cm+2.5*panel_height_cm+2*label_space_height_cm),
-    #file_a1: (figure_left_cm + panel_width_cm + 0.5*ctypestim_width_cm, figure_bottom_cm+2.5*panel_height_cm+2*label_space_height_cm),
-    file_a2: (figure_left_cm + panel_width_cm + 1*ctypestim_width_cm, figure_bottom_cm+2.5*panel_height_cm+2*label_space_height_cm),
+    file_a1: (figure_left_cm + panel_width_cm + 0.5*ctypestim_width_cm, figure_bottom_cm+2.5*panel_height_cm+2*label_space_height_cm),
+    file_a2: (figure_left_cm + panel_width_cm + 1.5*ctypestim_width_cm, figure_bottom_cm+2.5*panel_height_cm+2*label_space_height_cm),
     file_b: (figure_left_cm+0.5*panel_width_cm, figure_bottom_cm+1.5*panel_height_cm+label_space_height_cm),
     file_b1: (figure_left_cm + panel_width_cm + 0.5*ctypestim_width_cm, figure_bottom_cm+1.5*panel_height_cm+label_space_height_cm),
     file_b2: (figure_left_cm + panel_width_cm + 1.5*ctypestim_width_cm, figure_bottom_cm+1.5*panel_height_cm+label_space_height_cm),
     file_c: (figure_left_cm+0.5*panel_width_cm, figure_bottom_cm+0.5*panel_height_cm),
-    #file_c1: (figure_left_cm + panel_width_cm + 0.5*ctypestim_width_cm, figure_bottom_cm+0.5*panel_height_cm),
-    file_c2: (figure_left_cm + panel_width_cm + 1*ctypestim_width_cm, figure_bottom_cm+0.5*panel_height_cm),
+    file_c1: (figure_left_cm + panel_width_cm + 0.5*ctypestim_width_cm, figure_bottom_cm+0.5*panel_height_cm),
+    file_c2: (figure_left_cm + panel_width_cm + 1.5*ctypestim_width_cm, figure_bottom_cm+0.5*panel_height_cm),
 }
 panels_width_dict = {
     file_a: panel_width_cm,
-    #file_a1: ctypestim_width_cm,
+    file_a1: ctypestim_width_cm,
     file_a2: ctypestim_width_cm,
     file_b: panel_width_cm,
     file_b1: ctypestim_width_cm,
     file_b2: ctypestim_width_cm,
     file_c: panel_width_cm,
-    #file_c1: ctypestim_width_cm,
+    file_c1: ctypestim_width_cm,
     file_c2: ctypestim_width_cm,
 }
 
@@ -112,8 +112,8 @@ w1 = -0.2
 label_text_positions = [
     [
      ((1.5+gamma)*label_space_width_inch, h1),
-     (0,0),
-     (panel_width_inch + ctypestim_width_inch + w1, h1-h4)
+     (panel_width_inch + 0.5*ctypestim_width_inch + w1, h1-h4),
+     (panel_width_inch + 1.5*ctypestim_width_inch + w1, h1-h4)
     ],
     [
      ((1.5+gamma)*label_space_width_inch, h2),
@@ -122,8 +122,8 @@ label_text_positions = [
     ],
     [
      ((1.5+gamma)*label_space_width_inch, h3),
-     (0, 0),
-     (panel_width_inch + ctypestim_width_inch + w1, h3-h4)
+     (panel_width_inch + 0.5*ctypestim_width_inch + w1, h3-h4),
+     (panel_width_inch + 1.5*ctypestim_width_inch + w1, h3-h4)
     ],
 ]
 subtitle_positions = [
