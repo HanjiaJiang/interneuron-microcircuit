@@ -94,7 +94,7 @@ def some_matplotlib_figure(
     plt.axis('off')
     panel_label('B', panel_label_pos)
     panel_label('With adjusted recurrent\nsynaptic weights', (0.2, 0.96), size=12, bold=False)
-    panel_label('RMSE of peak\namplitudes\n(L2/3)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('RMSE of peak\namplitudes\n(L2/3 populations)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,2])
     plt.axis('off')
@@ -104,7 +104,7 @@ def some_matplotlib_figure(
     plt.axis('off')
     panel_label('C', panel_label_pos)
     panel_label('With adjusted recurrent synaptic weights and\nthalamic input parameters', (0.25, 0.96), size=12, bold=False)
-    panel_label('RMSE of\npeak times', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label('RMSE of\ntimes of peaks', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,4])
     plt.axis('off')

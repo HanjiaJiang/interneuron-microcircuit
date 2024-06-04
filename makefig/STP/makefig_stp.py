@@ -83,7 +83,7 @@ subtitle_positions = [
     [(0, 0), (0, 0)],
 ]
 
-def panel_label(s, pos, size=15, bold=True, transform="figure", ha="left", va="center"):
+def panel_label(s, pos, size=13, bold=True, transform="figure", ha="left", va="center"):
     ax = plt.gca()
     fig = plt.gcf()
     transform_object = fig.dpi_scale_trans if transform == "figure" else ax.transAxes
