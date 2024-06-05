@@ -683,20 +683,20 @@ def main():
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
 
-    # Ground state
+    # # Ground state
     # scan.wrap_fr_mean()
     # scan.wrap_fr_by_group()
     # scan.wrap_fr_median()
     # scan.wrap_ai()
     # scan.wrap_contributions()
-
-    # RMSE heatmap
+    #
+    # # RMSE heatmap
     # scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
     # scan.wrap_ctypestim()
     wrap_ctypestim(
-        scan.results["pop"], scan.get_ctypestim_data, scan.rdir,
+        scan.results, scan.results["pop"], scan.rdir,
         scan.populations["subtype"],  scan.populations["colors"], scan.stp)
 
     # Thalamic stimulation: PSTH

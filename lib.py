@@ -11,9 +11,9 @@ import matplotlib.ticker as ticker
 import plots
 from plots import set_frame_invisible
 
-def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, stp):
+def wrap_ctypestim(results, df_primary, rdir, ctypes_in, colors_in, stp):
     """Wrap function for the results and plots of cell-type-specific stimulation."""
-    if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
+    if "ctypestim-target" not in df_primary:
         print("wrap_ctypestim(): No cell-type-specific stimulation data.")
         return
     # Headers for firing rate
@@ -21,9 +21,9 @@ def wrap_ctypestim(df_primary, get_ctypestim_data, rdir, ctypes_in, colors_in, s
     # Headers for stimulation level
     col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
     # Load primary to tertiary data (plot)
-    data_primary, df_stats_primary = get_ctypestim_data("pop", col_lvl, col_fr)
-    data_sec, df_stats_sec = get_ctypestim_data("pop-sec", col_lvl, col_fr)
-    data_ter, df_stats_ter = get_ctypestim_data("pop-ter", col_lvl, col_fr)
+    data_primary, df_stats_primary = get_ctypestim_data(results, "pop", col_lvl, col_fr)
+    data_sec, df_stats_sec = get_ctypestim_data(results, "pop-sec", col_lvl, col_fr)
+    data_ter, df_stats_ter = get_ctypestim_data(results, "pop-ter", col_lvl, col_fr)
     # Save statistical test results
     df_stats_primary.to_csv(os.path.join(rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
     df_level8 = df_stats_primary[df_stats_primary["level"]==8]
@@ -257,3 +257,57 @@ def make_legend(
     if EPS_ON:
         plt.savefig(pname_ + ".eps", dpi=400)
     plt.close()
+
+def get_ctypestim_data(results, key, col_lvl, col_fr):
+    if key not in results or results[key] is None:
+        return [], []
+    df_in = results[key]
+    populations = list(set(df_in["populations"]))
+    df_stats = pd.DataFrame(data=dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[]))
+    data = {}
+    groupby_var = "ctype_stim" if "ctype_stim" in df_in else "ctypestim-target"
+    for levels, group in df_in.groupby([groupby_var]):
+        # get group data (numbers only)
+        df_tmp = keep_df_numbers(group, [])
+        # X values: stimulation levels
+        xs = group[col_lvl].iloc[0].values
+        # Y values: average firing rates in response to stimulation
+        ys = df_tmp.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
+        # Code for stimulation
+        ctype_stim = levels[0]
+        # Get target index from data (not necessarily equal to ctype_stim)
+        target = int(group["ctypestim-target"].iloc[0])
+        # Save data
+        dict_target = {}
+        dict_target["target"] = target
+        dict_target["xs"] = xs
+        dict_target["ys"] = ys
+        dict_target["sem"] = df_tmp.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
+        # Do statistical tests
+        sig_data = np.zeros(ys.shape)
+        for a, (levels_b, group_b) in enumerate(df_tmp.groupby(["pop_idx"])):
+            pop = levels_b[0]
+            for i, col in enumerate(col_fr):
+                values = group_b[col].values
+                if i==0:
+                    p, p_greater, p_less = 10.0, 10.0, 10.0
+                else:
+                    t, p = scipy.stats.ttest_1samp(values, 1.0)
+                    t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
+                    t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
+                stimulated = populations[target]
+                observed = populations[pop]
+                dict_tmp = dict(stimulated=[stimulated], observed=[observed], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
+                df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
+                sig_data[a, i] = p
+        dict_target["p"] = sig_data
+        data[str(int(ctype_stim))] = dict_target
+    return data, df_stats
+
+def keep_df_numbers(df_in, group_cols):
+    """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
+    df_out = df_in.select_dtypes(include=["number"])
+    for col in group_cols:
+        if col not in df_out.columns:
+            df_out = pd.concat([df_in[col], df_out], axis=1)
+    return df_out
