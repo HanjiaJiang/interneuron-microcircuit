@@ -7,10 +7,8 @@
 # srun --nodes=1 --ntasks-per-node=1 --cpus-per-task=24 --pty bash -i
 ################################################################################
 
-#root_folder=".."
-root_folder="/home/jiang/git/interneuron-microcircuit-hj"
-
 # Copy necessary files for simulation
+root_folder="/home/jiang/git/interneuron-microcircuit-hj"
 rsync -auv $root_folder/model $root_folder/analysis $root_folder/biology $root_folder/conn \
   $root_folder/STP $root_folder/makefig $root_folder/*.py $root_folder/*.csv .
 
