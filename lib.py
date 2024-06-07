@@ -73,7 +73,7 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         # Make legend
         make_legend(target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
         # Make plot
-        ylims_a = ylims_main[i] if i < len(ylims_main) else (None, None)
+        ylims_a = ylims_main[str(target)] if str(target) in ylims_main else (None, None)
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
             pname=pname, spath=rdir,
@@ -101,10 +101,10 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
             )
 
 def define_ylims():
-    ylims_main = [
-        (-0.2, 5.6), (0.2, 1.6), (0, 2.7), (0.1, 1.9),
-        (0.9, 1.8), (0, 2.1), (0.5, 2.8)
-        ]
+    ylims_main = {
+        "0": (-0.2, 5.6), "1": (0.2, 1.6), "2": (0, 2.7), "3": (0.1, 1.9),
+        "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 2.8)
+        }
     return ylims_main
 
 def define_legends(stp):
