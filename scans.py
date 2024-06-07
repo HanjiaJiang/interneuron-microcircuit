@@ -695,9 +695,13 @@ def main():
 
     # Cell-type-specific stimulation
     # scan.wrap_ctypestim()
+    extra_groupby = [] if "ctype_stim" in scan.svar_names else scan.svar_names[:3]
     wrap_ctypestim(
-        scan.results, scan.results["pop"], scan.rdir,
-        scan.populations["subtype"],  scan.populations["colors"], scan.stp)
+        scan.results, scan.rdir,
+        scan.populations["subtype"],  scan.populations["colors"], scan.stp,
+        scan.populations["populations"],
+        extra_groupby=extra_groupby,
+    )
 
     # Thalamic stimulation: PSTH
     scan.load(inputs, "results_tha-psth.csv")

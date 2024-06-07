@@ -11,8 +11,9 @@ import matplotlib.ticker as ticker
 import plots
 from plots import set_frame_invisible
 
-def wrap_ctypestim(results, df_primary, rdir, ctypes_in, colors_in, stp):
+def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_groupby=[]):
     """Wrap function for the results and plots of cell-type-specific stimulation."""
+    df_primary = results["pop"]
     if "ctypestim-target" not in df_primary:
         print("wrap_ctypestim(): No cell-type-specific stimulation data.")
         return
@@ -21,9 +22,9 @@ def wrap_ctypestim(results, df_primary, rdir, ctypes_in, colors_in, stp):
     # Headers for stimulation level
     col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
     # Load primary to tertiary data (plot)
-    data_primary, df_stats_primary = get_ctypestim_data(results, "pop", col_lvl, col_fr)
-    data_sec, df_stats_sec = get_ctypestim_data(results, "pop-sec", col_lvl, col_fr)
-    data_ter, df_stats_ter = get_ctypestim_data(results, "pop-ter", col_lvl, col_fr)
+    data_primary, df_stats_primary = get_ctypestim_data(results, "pop", col_lvl, col_fr, populations, extra_groupby)
+    data_sec, df_stats_sec = get_ctypestim_data(results, "pop-sec", col_lvl, col_fr, populations, extra_groupby)
+    data_ter, df_stats_ter = get_ctypestim_data(results, "pop-ter", col_lvl, col_fr, populations, extra_groupby)
     # Save statistical test results
     df_stats_primary.to_csv(os.path.join(rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
     df_level8 = df_stats_primary[df_stats_primary["level"]==8]
@@ -104,10 +105,6 @@ def define_ylims():
         (-0.2, 5.6), (0.2, 1.6), (0, 2.7), (0.1, 1.9),
         (0.9, 1.8), (0, 2.1), (0.5, 2.8)
         ]
-    # ylims_compare = [
-    #     (None, None), (0.3, 1.7), (None, None), (0.99, 1.15),
-    #     (None, None), (None, None), (0.9, 1.15)
-    #     ]
     return ylims_main
 
 def define_legends(stp):
@@ -258,51 +255,75 @@ def make_legend(
         plt.savefig(pname_ + ".eps", dpi=400)
     plt.close()
 
-def get_ctypestim_data(results, key, col_lvl, col_fr):
+def wrap_ttest_1samp(df, col_fr, shape, populations, target, label="none"):
+    sig_data = np.zeros(shape)
+    df_stats = None
+    for a, (levels, group) in enumerate(df.groupby(["pop_idx"])):
+        pop = levels[0]
+        for i, col in enumerate(col_fr):
+            values = group[col].values
+            if i==0:
+                p, p_greater, p_less = 10.0, 10.0, 10.0
+            else:
+                t, p = scipy.stats.ttest_1samp(values, 1.0)
+                t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
+                t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
+            stimulated = populations[target]
+            observed = populations[pop]
+            dict_tmp = dict(
+                stimulated=[stimulated], observed=[observed], level=[col_fr.index(col)],
+                diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less],
+                label=[label]
+            )
+            if df_stats is None:
+                df_stats = pd.DataFrame(data=dict_tmp)
+            else:
+                df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
+            sig_data[a, i] = p
+        return sig_data, df_stats
+
+def get_ctypestim_data(results, key, col_lvl, col_fr, populations, extra_groupby):
+    """This function returns the data for plotting (dictionary) and statistics (DataFrame)."""
     if key not in results or results[key] is None:
         return [], []
+    # Raw data
     df_in = results[key]
-    populations = list(set(df_in["populations"]))
-    df_stats = pd.DataFrame(data=dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[]))
-    data = {}
-    groupby_var = "ctype_stim" if "ctype_stim" in df_in else "ctypestim-target"
-    for levels, group in df_in.groupby([groupby_var]):
-        # get group data (numbers only)
+    # Objects to be returned
+    dict_all, df_stats = {}, None
+    # Determine the groupby variable that identifies stimulation target
+    # Use "ctype_stim" if exists
+    ctypestim_name = "ctype_stim" if "ctype_stim" in df_in else "ctypestim-target"
+    # Extra groupby variables, if given
+    groupby = [ctypestim_name] + extra_groupby
+    for levels, group in df_in.groupby(groupby):
+        # Get group data (numbers only)
         df_tmp = keep_df_numbers(group, [])
-        # X values: stimulation levels
-        xs = group[col_lvl].iloc[0].values
-        # Y values: average firing rates in response to stimulation
-        ys = df_tmp.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
-        # Code for stimulation
+        # Code for stimulation (0 to 6 + possible 102)
         ctype_stim = levels[0]
-        # Get target index from data (not necessarily equal to ctype_stim)
+        # Get target index from data (0 to 6 only)
         target = int(group["ctypestim-target"].iloc[0])
         # Save data
         dict_target = {}
         dict_target["target"] = target
-        dict_target["xs"] = xs
-        dict_target["ys"] = ys
+        # X values: stimulation levels
+        dict_target["xs"] = group[col_lvl].iloc[0].values
+        # Y values: average firing rates in response to stimulation
+        dict_target["ys"] = df_tmp.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
         dict_target["sem"] = df_tmp.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
         # Do statistical tests
-        sig_data = np.zeros(ys.shape)
-        for a, (levels_b, group_b) in enumerate(df_tmp.groupby(["pop_idx"])):
-            pop = levels_b[0]
-            for i, col in enumerate(col_fr):
-                values = group_b[col].values
-                if i==0:
-                    p, p_greater, p_less = 10.0, 10.0, 10.0
-                else:
-                    t, p = scipy.stats.ttest_1samp(values, 1.0)
-                    t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
-                    t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
-                stimulated = populations[target]
-                observed = populations[pop]
-                dict_tmp = dict(stimulated=[stimulated], observed=[observed], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
-                df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
-                sig_data[a, i] = p
+        label = ",".join([f"{var_name}={level}" for level, var_name in zip(levels, groupby)])
+        sig_data, df_stats_group = wrap_ttest_1samp(
+            group, col_fr, dict_target["ys"].shape, populations, target, label=label)
+        if df_stats is None:
+            df_stats = copy.deepcopy(df_stats_group)
+        else:
+            df_stats = pd.concat((df_stats, df_stats_group), axis=0)
+        # significance data for plotting only
         dict_target["p"] = sig_data
-        data[str(int(ctype_stim))] = dict_target
-    return data, df_stats
+        # Determine the key for data; if there is extra groupby variables, use it
+        key_group = str(int(ctype_stim)) if len(extra_groupby) == 0 else label
+        dict_all[key_group] = dict_target
+    return dict_all, df_stats
 
 def keep_df_numbers(df_in, group_cols):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""

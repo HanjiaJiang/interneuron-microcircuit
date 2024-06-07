@@ -47,7 +47,7 @@ label_text = [
 ]
 subtitle_names = [
     ["Base", "Base-STP", "Base", "Base-STP", "Base", "Base-STP", "Base", "Base-STP"],
-    ["", "Base-STP\nvs. adjusted", "Base\nvs. adjusted", "Base-STP\nvs. adjusted", "", "", "Base\nvs. adjusted", "Base-STP\nvs. adjusted"],
+    ["", "", "", "", "", "", "", ""],
 ]
 
 # get figure dimensions in inch
