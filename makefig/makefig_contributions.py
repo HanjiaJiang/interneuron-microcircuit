@@ -4,14 +4,14 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE THE NAME OF THE COMPOSITE FIGURE TO BE GENERATED ##########
-composite_figure_name_root = 'supp-recurrent-background-inputs'
+composite_figure_name_root = 'supp_recurrent_background_inputs'
 
 ########## GIVE PANEL FILE NAMES ##########
-file_a = 'plot_contributions'
-file_b = 'fr_intra=1_inter=1'
-file_c = 'fr_intra=0_inter=1'
-file_d = 'fr_intra=1_inter=0'
-file_e = 'fr_intra=0_inter=0'
+#file_a = 'plot_contributions'
+file_a = 'fr_intra=1_inter=1'
+file_b = 'fr_intra=0_inter=1'
+file_c = 'fr_intra=1_inter=0'
+file_d = 'fr_intra=0_inter=0'
 
 ########## GIVE PANEL DIMENSIONS in inch (width, height) ##########
 # The code is more reliable if we use the original panel file dimensions here.
@@ -21,21 +21,22 @@ file_e = 'fr_intra=0_inter=0'
 panel_size_inch = (2.0, 1.5)
 panel_width_inch = panel_size_inch[0]
 panel_height_inch = panel_size_inch[1]
-label_space_height_inch = 0.5
+label_space_height_inch = 0.2
 
 ########## SET PANEL LABEL NAMES ##########
 label_names = [
-    ["A", "B", "", "", ""], # row 1
+    ["A", "B", "C", "D"], # row 1
 ]
 label_text = [
-    ["Estimated recurrent and\nbackground inputs per neuron", "Average neuronal firing rates", "", "", ""]
+    ["Original", "Without intralaminar\nconnections", "Without interlaminar\nconnections", "Without intralaminar and\ninterlaminar connections"], # row 1
 ]
 subtitle_names = [
-    ["", "Original", "Without intralaminar\nconnections", "Without interlaminar\nconnections", "Without intralaminar and\ninterlaminar connections"], # row 1
+    []
+#    ["Original", "Without intralaminar\nconnections", "Without interlaminar\nconnections", "Without intralaminar and\ninterlaminar connections"], # row 1
 ]
 
 # get figure dimensions in inch
-panel_part_width_inch = panel_size_inch[0]*5
+panel_part_width_inch = panel_size_inch[0]*4
 panel_part_height_inch = panel_size_inch[1]
 figure_size_inch = (panel_part_width_inch, panel_part_height_inch+label_space_height_inch)
 
@@ -57,28 +58,33 @@ panels_position_dict = {
     file_b: (figure_left_cm+1.5*panel_width_cm, figure_bottom_cm+panel_height_cm/2),
     file_c: (figure_left_cm+2.5*panel_width_cm, figure_bottom_cm+panel_height_cm/2),
     file_d: (figure_left_cm+3.5*panel_width_cm, figure_bottom_cm+panel_height_cm/2),
-    file_e: (figure_left_cm+4.5*panel_width_cm, figure_bottom_cm+panel_height_cm/2),
+    #file_e: (figure_left_cm+4.5*panel_width_cm, figure_bottom_cm+panel_height_cm/2),
 }
 panels_width_dict = {
     file_a: panel_width_cm,
     file_b: panel_width_cm,
     file_c: panel_width_cm,
     file_d: panel_width_cm,
-    file_e: panel_width_cm,
+    #file_e: panel_width_cm,
 }
 
 # set label positions
 label_space_width_inch = 0.2
-alpha = 0.65
+alpha = 0.5
 label_positions = [
     [(0.5*label_space_width_inch, panel_size_inch[1]+alpha*label_space_height_inch),
-    (0.5*label_space_width_inch+panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch)],
+    (0.5*label_space_width_inch+panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
+    (0.5*label_space_width_inch+2*panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
+    (0.5*label_space_width_inch+3*panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
+    ],
 ]
 gamma = 0.5
 label_text_positions = [
     [
         ((1.5+gamma)*label_space_width_inch, panel_size_inch[1]+alpha*label_space_height_inch),
         ((1.5+gamma)*label_space_width_inch+panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
+        ((1.5+gamma)*label_space_width_inch+2*panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
+        ((1.5+gamma)*label_space_width_inch+3*panel_size_inch[0], panel_size_inch[1]+alpha*label_space_height_inch),
     ],
 ]
 beta = 0.25
