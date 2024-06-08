@@ -280,7 +280,7 @@ def wrap_ttest_1samp(df, col_fr, shape, populations, target, label="none"):
             else:
                 df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
             sig_data[a, i] = p
-        return sig_data, df_stats
+    return sig_data, df_stats
 
 def get_ctypestim_data(results, key, col_lvl, col_fr, populations, extra_groupby):
     """This function returns the data for plotting (dictionary) and statistics (DataFrame)."""
