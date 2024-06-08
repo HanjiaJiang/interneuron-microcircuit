@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
 
+name_root = 'resting_state_tc'
+
 # cm per inch
 cm_per_inch = 2.54
 
@@ -78,7 +80,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Model with static synapses (Base)', panel_title_pos, size=8, bold=False)
+    panel_label('Model with static synapses', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[0,1])
     plt.axis('off')
@@ -93,7 +95,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[1,0])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('Model with STP (Base-STP)', panel_title_pos, size=8, bold=False)
+    panel_label('Model with STP', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[1,1])
     plt.axis('off')
@@ -104,41 +106,16 @@ def some_matplotlib_figure(
     plt.subplot(gs[1,3])
     plt.axis('off')
 
-    fname = 'master_figure'
+    fname = os.path.join(name_root, 'master_figure')
     plt.savefig("%s.pdf" % fname)
     plt.savefig("%s.eps" % fname)
 
     return fname, fig_size
 
 #####################################
-def create_composite_figure(composite_figure_name_root,master_file_name,ext_file_names,pos_ext_figure,draw_grid=False,fig_size_in=(10,10)):
-    '''
-    Creates a composite figure composed of a master figure and an external figure, both availabe as pdf files. The resulting file is saved in pdf format.
+def create_composite_figure(master_file_name,ext_file_names,pos_ext_figure,draw_grid=False,fig_size_in=(10,10)):
 
-    Arguments:
-    ----------
-    composite_figure_name_root: str
-                                File name root of resulting composite figure
-
-    master_file_name:           str
-                                File name of master figure
-
-    ext_file_name:              str
-                                File name of external figure
-
-    pos_ext_figure:             tuple
-                                Position of external figure within the composite figure (the master figure is always centered at position (0,0)).
-
-    draw_grid:                  bool
-                                if True: draws some grid lines to assist positioning of external figure
-
-    Returns:
-    --------
-    0
-
-    '''
-
-    file = open('%s.tex' % composite_figure_name_root , 'w')
+    file = open('%s.tex' % name_root , 'w')
     file.write(r"\documentclass{article}")
     file.write("\n")
     file.write(r"\usepackage{geometry}")
@@ -164,12 +141,10 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
     file.write(r"    {\includegraphics{%s}};" % (master_file_name))
     file.write("\n")
     for ext_file_name in ext_file_names:
+        file_path = os.path.join(name_root, ext_file_name)
         file.write(r"    \node[inner sep=-1pt,rectangle] (inkscape_sketch) at (%.4f,%.4f)" % (pos_ext_figure[ext_file_name][0],pos_ext_figure[ext_file_name][1]))
         file.write("\n")
-        file.write(r"    {\includegraphics{%s}};" % (ext_file_name))
-        file.write("\n")
-    if draw_grid:
-        file.write(r"    \draw[style=help lines] (%.4f,%.4f) grid (%.4f,%.4f);" % (-(w_raster_fr+w_corr_cvisi), -(h_panel+h_space), (w_raster_fr+w_corr_cvisi), (h_panel+h_space)))
+        file.write(r"    {\includegraphics{%s}};" % (file_path))
         file.write("\n")
     file.write(r"  \end{tikzpicture}%")
     file.write("\n")
@@ -180,11 +155,8 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
 
     file.close()
 
-    ## generate pdf of composite figure using pdflatex
-    #os.system('pdflatex %s.tex' % composite_figure_name_root)
-
     ## generate eps of composite figure
-    os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (composite_figure_name_root,composite_figure_name_root,composite_figure_name_root))
+    os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (name_root,name_root,name_root))
 
     return 0
 
@@ -193,9 +165,6 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
 ## create a matplotlib master figure and save as pdf (and eps)
 # (this figure defines the layout of the final composite figure)
 master_file_name, fig_size_out =  some_matplotlib_figure(fig_size=figure_size_inch)
-
-## name (root) of resulting composite figure
-composite_figure_name_root = 'resting-state'
 
 ## name of external file
 ext_file_names = [
@@ -223,7 +192,6 @@ pos_ext_figure = {
 
 ## create the composite figure
 create_composite_figure(
-    composite_figure_name_root,
     master_file_name,
     ext_file_names,
     pos_ext_figure,
