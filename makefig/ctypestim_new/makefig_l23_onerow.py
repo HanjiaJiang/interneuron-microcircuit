@@ -4,7 +4,7 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-name_root = 'ctypestim_l23_thbest'
+name_root = 'ctypestim_l23_ax2'
 
 ########## GIVE PANEL FILE NAMES ##########
 plot_width_inch, plot_height_inch = 0.8, 1.4
