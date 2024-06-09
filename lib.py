@@ -72,6 +72,10 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         pname = f"ctypestim_{key}" + stp_str
         # Make legend
         make_legend(target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
+        make_legend(
+            target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}_ncol=4", ncol=4,
+            figsize=(3.2, 0.2), fontsize="x-small"
+        )
         # Make plot
         ylims_a = ylims_main[str(target)] if str(target) in ylims_main else (None, None)
         plotctypestim(

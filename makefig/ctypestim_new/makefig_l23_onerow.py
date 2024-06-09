@@ -4,31 +4,34 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-name_root = 'ctypestim_l23_ax2'
+name_root = 'ctypestim_l23_thbest'
 
 ########## GIVE PANEL FILE NAMES ##########
 plot_width_inch, plot_height_inch = 0.8, 1.4
 label_height_inch = 0.2
 subtitle_height_inch = 0.2
 interval_inch = 0.2
+legend_height_inch = 0.2
+legend_width_inch = 3.2
 panels_dict = {
-    "ctypestim_0_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (0.5*plot_width_inch, 0.5*plot_height_inch)},
-    "ctypestim_0_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (1.5*plot_width_inch, 0.5*plot_height_inch)},
+    "ctypestim_0_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (0.5*plot_width_inch, 0.5*plot_height_inch+legend_height_inch)},
+    "ctypestim_0_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (1.5*plot_width_inch, 0.5*plot_height_inch+legend_height_inch)},
 
-    "ctypestim_1_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (2.5*plot_width_inch+interval_inch, 0.5*plot_height_inch)},
-    "ctypestim_1_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (3.5*plot_width_inch+interval_inch, 0.5*plot_height_inch)},
+    "ctypestim_1_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (2.5*plot_width_inch+interval_inch, 0.5*plot_height_inch+legend_height_inch)},
+    "ctypestim_1_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (3.5*plot_width_inch+interval_inch, 0.5*plot_height_inch+legend_height_inch)},
 
-    "ctypestim_2_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (4.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch)},
-    "ctypestim_2_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (5.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch)},
+    "ctypestim_2_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (4.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
+    "ctypestim_2_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (5.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
 
-    "ctypestim_3_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (6.5*plot_width_inch+3*interval_inch, 0.5*plot_height_inch)},
-    "ctypestim_3_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (7.5*plot_width_inch+3*interval_inch, 0.5*plot_height_inch)},
+    "ctypestim_3_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (6.5*plot_width_inch+3*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
+    "ctypestim_3_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (7.5*plot_width_inch+3*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
+    "ctypestim_legend_0_ncol=4":    {"width": legend_width_inch, "height": legend_height_inch, "position": (4*plot_width_inch+1.5*interval_inch, 0.5*legend_height_inch)},
 }
 final_panel_shrink = 1.0
-figure_size_inch = (8*plot_width_inch+3*interval_inch, plot_height_inch+subtitle_height_inch+label_height_inch)
+figure_size_inch = (8*plot_width_inch+3*interval_inch, plot_height_inch+subtitle_height_inch+label_height_inch+legend_height_inch)
 
 ########## SET PANEL LABELS ##########
-label_height = 1.7
+label_height = 1.9
 label_names = [
     [
         {"A": (0, label_height)},
@@ -45,7 +48,7 @@ label_text = [
         {"L2/3 VIP stimulated": (5.6, label_height)},
     ],
 ]
-subtitle_height = 1.5
+subtitle_height = 1.7
 shift = 0.1
 subtitles = [
     [
