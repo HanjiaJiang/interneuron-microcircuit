@@ -529,6 +529,12 @@ class Scan:
         os.system(f"mkdir -p {save_path}")
         plots.plot_rbg_heatmap(df, self.svar_names, file_name, save_path, vmax)
         df[self.svar_names + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
+        save_path = os.path.join(self.rdir, 'heatmaps')
+        plots.plot_rbg_heatmaps(
+            df, self.svar_names, file_name, save_path, vmax=vmax,
+            var1="$r_\mathrm{bg(Exc)}$", var2="$r_\mathrm{bg(PV)}$",
+            var3="$r_\mathrm{bg(SOM)}$ (spikes/s)", var4="$r_\mathrm{bg(VIP)}$ (spikes/s)"
+        )
 
     def get_rmse_df(self, df_in, columns_primary, criteria_primary, poi, columns_second=None, criteria_second=None, percentage=True, suffix=""):
         # copy DataFrame contents
@@ -691,7 +697,7 @@ def main():
     # scan.wrap_contributions()
     #
     # # RMSE heatmap
-    # scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
+    scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
     # scan.wrap_ctypestim()

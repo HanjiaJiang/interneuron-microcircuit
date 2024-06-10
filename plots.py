@@ -36,13 +36,17 @@ EPS_ON = True
 
 def set_colorbar(
         object_in, aspect=10, label="", labelsize="xx-small", labelrotation=270, labelpad=6,
-        ticklabelsize="xx-small", ticklabelrotation=0, tick_min=1.0, tick_max=10.0):
+        ticklabelsize="xx-small", ticklabelrotation=0, tick_min=1.0, tick_max=10.0, round=True,
+        shrink=1.0):
     ticks = np.linspace(tick_min, tick_max, 4)
-    cbar = plt.colorbar(object_in, aspect=aspect, ticks=ticks)
+    cbar = plt.colorbar(object_in, aspect=aspect, ticks=ticks, shrink=shrink)
     cbar.set_label(label=label, size=labelsize, labelpad=labelpad, rotation=labelrotation)
     cbar.ax.tick_params(labelsize=ticklabelsize, pad=1, rotation=ticklabelrotation)
     cbar.ax.minorticks_off()
-    cbar.ax.set_yticklabels([f"{i:.0f}" for i in cbar.get_ticks()])
+    if round:
+        cbar.ax.set_yticklabels([f"{i:.0f}" for i in cbar.get_ticks()])
+    else:
+        cbar.ax.set_yticklabels([f"{i:.1f}" for i in cbar.get_ticks()])
 
 def reset_ticklabel_interval(labels, interval):
     if float(labels[0]) < float(labels[-1]):
@@ -221,6 +225,49 @@ def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
     if EPS_ON:
         plt.savefig(os.path.join(spath, file_name) + '.eps')
     plt.close()
+
+def plot_rbg_heatmaps(
+    df, var_names, file_name, spath, vmax=1.0, figsize=(1.5, 1.5),
+    var1="exc", var2="pv", var3="som", var4="vip"):
+    os.system(f"mkdir -p {spath}")
+    for i, (levels, group) in enumerate(df.groupby(var_names[0:2])):
+        # get data
+        matrix = group.pivot(index=var_names[2], columns=var_names[3], values='RMSE')
+        # set figure
+        fig, ax = plt.subplots(figsize=figsize)
+        # get values and indices and columns
+        values = matrix.iloc[::-1].values
+        indices = matrix.index.to_list()[::-1]
+        columns = matrix.columns.to_list()
+        # plot and set colorbar
+        im = plt.imshow(values, cmap="Reds", vmin=0.0, vmax=vmax)
+        set_colorbar(im, aspect=10, tick_min=0.0, tick_max=1.0, round=False, shrink=0.8, ticklabelsize="x-small")
+        # mark best-fit point
+        best_fit_value = np.min(values)
+        best_index = np.where(values==best_fit_value)[0][0]
+        best_column = np.where(values==best_fit_value)[1][0]
+        ax.scatter(best_column, best_index, marker="*", s=18, c="yellow", edgecolor="k", linewidth=0.5)
+        # tweak labels
+        plt.xlabel(var4, fontsize="x-small", labelpad=1)
+        plt.ylabel(var3, fontsize="x-small", labelpad=1)
+        xticks, xticklabels = reset_ticklabel_interval(columns, 2)
+        yticks, yticklabels = reset_ticklabel_interval(indices, 2)
+        xticklabels = np.array(xticklabels).astype(int)
+        yticklabels = np.array(yticklabels).astype(int)
+        ax.set_xticks(xticks, labels=xticklabels)
+        ax.set_yticks(yticks, labels=yticklabels)
+        ax.tick_params(axis='both', pad=1)
+        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize="xx-small")
+        plt.setp(ax.get_yticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize="xx-small")
+        # set title
+        plot_title = f"{var1} = {levels[0]:.0f} (spikes/s)\n{var2} = {levels[1]:.0f} (spikes/s)"
+        plt.title(plot_title, fontsize="x-small")
+        # save file
+        plt.tight_layout(pad=0.5)
+        file_suffix = f"_var1={levels[0]:.0f}_var2={levels[1]:.0f}"
+        plt.savefig(os.path.join(spath, file_name + file_suffix) + ".png", dpi=400)
+        plt.savefig(os.path.join(spath, file_name + file_suffix) + ".eps", dpi=400)
+        plt.close()
 
 def plotctypestim(
     xs,
