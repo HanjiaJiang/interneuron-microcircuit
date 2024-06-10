@@ -527,13 +527,17 @@ class Scan:
         file_name = f"RMSE_percentage={percentage}_data={data_name}_{poi_str}"
         save_path = os.path.join(self.rdir, 'heatmap_rmse')
         os.system(f"mkdir -p {save_path}")
-        plots.plot_rbg_heatmap(df, self.svar_names, file_name, save_path, vmax)
+        # plots.plot_rbg_heatmap(df, self.svar_names, file_name, save_path, vmax)
         df[self.svar_names + ["RMSE"]].to_csv(os.path.join(save_path, file_name + ".csv"), index=False)
+        # Individual RMSE heatmaps
+        file_name = "RMSE_rbg"
         save_path = os.path.join(self.rdir, 'heatmaps')
+        suffix = "_static" if self.stp == 0 else "_stp"
         plots.plot_rbg_heatmaps(
             df, self.svar_names, file_name, save_path, vmax=vmax,
             var1="$r_\mathrm{bg(Exc)}$", var2="$r_\mathrm{bg(PV)}$",
-            var3="$r_\mathrm{bg(SOM)}$ (spikes/s)", var4="$r_\mathrm{bg(VIP)}$ (spikes/s)"
+            var3="$r_\mathrm{bg(SOM)}$ (spikes/s)", var4="$r_\mathrm{bg(VIP)}$ (spikes/s)",
+            suffix=suffix
         )
 
     def get_rmse_df(self, df_in, columns_primary, criteria_primary, poi, columns_second=None, criteria_second=None, percentage=True, suffix=""):

@@ -228,7 +228,7 @@ def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
 
 def plot_rbg_heatmaps(
     df, var_names, file_name, spath, vmax=1.0, figsize=(1.5, 1.5),
-    var1="exc", var2="pv", var3="som", var4="vip"):
+    var1="exc", var2="pv", var3="som", var4="vip", suffix=""):
     os.system(f"mkdir -p {spath}")
     for i, (levels, group) in enumerate(df.groupby(var_names[0:2])):
         # get data
@@ -260,11 +260,11 @@ def plot_rbg_heatmaps(
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize="xx-small")
         plt.setp(ax.get_yticklabels(), rotation=45, ha="right", rotation_mode="anchor", fontsize="xx-small")
         # set title
-        plot_title = f"{var1} = {levels[0]:.0f} (spikes/s)\n{var2} = {levels[1]:.0f} (spikes/s)"
+        plot_title = f"{var1} = {levels[0]:.0f} spikes/s\n{var2} = {levels[1]:.0f} spikes/s"
         plt.title(plot_title, fontsize="x-small")
         # save file
         plt.tight_layout(pad=0.5)
-        file_suffix = f"_var1={levels[0]:.0f}_var2={levels[1]:.0f}"
+        file_suffix = suffix + f"_var1={levels[0]:.0f}_var2={levels[1]:.0f}"
         plt.savefig(os.path.join(spath, file_name + file_suffix) + ".png", dpi=400)
         plt.savefig(os.path.join(spath, file_name + file_suffix) + ".eps", dpi=400)
         plt.close()
