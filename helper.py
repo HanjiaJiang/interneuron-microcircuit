@@ -272,8 +272,6 @@ class Helper:
             self.save_frs = True
         self.set_default_module()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
-        if self.weight_record:
-            self.net_dict["rec_dev"] += ["weight_recorder"]
 
     def set_stp(self):
         print("Use STP.")
@@ -320,6 +318,9 @@ class Helper:
         if self.kill_l4_l5_l6_flag:
             for i in range(4, 13):
                 self.net_dict["K_ext"][i] = 0
+        if self.weight_record:
+            print("Set weight_recorder!")
+            self.net_dict["rec_dev"] += ["weight_recorder"]
 
     def set_ctype_stim(self, target, dict_in=None, randomize=False):
         """Set the model for cell-type-specific stimulation."""

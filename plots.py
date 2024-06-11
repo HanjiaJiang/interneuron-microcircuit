@@ -652,7 +652,6 @@ def plotgrid(
     cbar_shrink=0.65,
     layers=None,
     layer_pos=None,
-    fpath="",
     spath="",
     pname="grid",
     stds=None,
@@ -663,6 +662,7 @@ def plotgrid(
     lw=0.5,
     logscale=False,
     plot_pad=0.2,
+    flags=None,
 ):
     """Plot heatmaps according to input."""
     layers = ["L2/3", "L4", "L5", "L6"] if layers is None else layers
@@ -703,12 +703,14 @@ def plotgrid(
         cbar.set_label(variable, rotation=270, labelpad=8, fontsize="small")
 
     # Annotation filter flags
-    flags = np.full(data.shape, 0)
-    try:
-        tmp = np.loadtxt(fpath, delimiter=",")
-        flags[: tmp.shape[0], : tmp.shape[1]] = tmp
-    except:
+    if isinstance(flags, str):
+        tmp = np.loadtxt(flags, delimiter=",")
+        flags = np.full(data.shape, 0)
+        flags[:tmp.shape[0], :tmp.shape[1]] = tmp
+    elif isinstance(flags, np.ndarray):
         pass
+    else:
+        flags = np.full(data.shape, 0)
 
     # Add annotation text
     for i in range(len(data)):

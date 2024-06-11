@@ -36,6 +36,7 @@ class Analysis:
         self.save_data = save_data
         self.multiple_seed = multiple_seed
         self.save_frs = save_frs
+        self.weight_grid = None
         if len(self.net_dict["stp_dict"]) > 0:
             self.has_stp = True
         else:
@@ -96,29 +97,28 @@ class Analysis:
             figsize=(3.3, 2.8),
             pname="conn_probs",
             cmap=cmap,
-            fpath="biology/biology_conn-flags.csv",
             spath=self.path,
             cbar_fmt=formatter,
             dpi=800,
             logscale=True,
             alpha=None,
+            flags="biology/biology_conn-flags.csv",
         )
 
         # PSC
+        self.weight_grid = copy.deepcopy(self.network.psc_means)
+        self.weight_grid[prob_grid == 0.0] = 0.0
         if not self.has_stp:
-            weight_grid = copy.deepcopy(self.network.psc_means)
-            weight_grid[prob_grid == 0.0] = 0.0
             plots.plotgrid(
-                weight_grid,
+                self.weight_grid,
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 "PSC (pA)",
-                bounds=(-500.0, 500),
+                bounds=(-750, 750),
                 anno_round=1,
-                anno_size=3,
+                anno_size=2.5,
                 pname="psc_static",
                 spath=self.path,
-                plabel="A",
             )
 
         # STP weight modification (scaling factors)
@@ -160,7 +160,6 @@ class Analysis:
                 anno_exclude=0.0,
                 anno_round=2,
                 anno_size=4,
-                plabel="",
                 figsize=(3.4, 3.4),
                 cmap="Greens",
                 pname="w_mod_stp",
@@ -506,20 +505,35 @@ class Analysis:
             os.path.join(self.sim_dict["data_path"], "stp_steady_weight.csv"),
             index=False,
         )
-        # plot
+        # STP resting-state synaptic weights
         subtypes = self.populations["subtype"].values.tolist()
         arr = np.full((len(subtypes), len(subtypes)), 0.0)
         for i, (s, t) in enumerate(zip(df_means["spop"], df_means["tpop"])):
             arr[t, s] = df_means["weights"][i]
+        # fill in static weights, for projections without STP
+        if isinstance(self.weight_grid, np.ndarray):
+            weight_grid = copy.deepcopy(self.weight_grid[:arr.shape[0], :arr.shape[1]])
+        else:
+            weight_grid = self.network.psc_means
+        if isinstance(self.net_dict["w_mod_stp"], np.ndarray):
+            w_mod_stp = copy.deepcopy(self.net_dict["w_mod_stp"][:arr.shape[0], :arr.shape[1]])
+        else:
+            w_mod_stp = np.ones(arr.shape)
+        mask = (arr==0)&(weight_grid!=0)&(w_mod_stp==1)
+        arr[mask] = weight_grid[mask]
+        # make flags for *
+        flags = np.zeros(arr.shape)
+        flags[mask] = 1
+        # plot
         plots.plotgrid(
             arr,
             subtypes,
             subtypes[::-1],
             "PSC (pA)",
-            bounds=(-500.0, 500),
+            bounds=(-750, 750),
             anno_round=1,
-            anno_size=3,
+            anno_size=2.5,
             pname="psc_stp",
             spath=self.sim_dict["data_path"],
-            plabel="B",
+            flags=flags,
         )
