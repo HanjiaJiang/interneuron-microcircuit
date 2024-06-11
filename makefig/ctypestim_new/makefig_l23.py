@@ -33,7 +33,7 @@ file_vip2_right = {"name": "ctypestim_3_stp_Exc", "width": plot_width_inch, "hei
 # Scale the width and height together according to the original dimentions
 label_height_inch = 0.2
 text1_height_inch = 0.25
-text2_height_inch = 0.5
+text2_height_inch = 0.1
 inter_space_inch = 0.2
 final_panel_shrink = 1.0
 
