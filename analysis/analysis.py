@@ -93,7 +93,7 @@ class Analysis:
             "Connection probability (%)",
             bounds=(5e-4, 1),  # Just for better visualizing
             anno_round=-1,
-            anno_size=3.5,
+            anno_size=3,
             figsize=(3.3, 2.8),
             pname="conn_probs",
             cmap=cmap,
