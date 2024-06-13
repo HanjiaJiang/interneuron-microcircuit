@@ -30,6 +30,9 @@ figure_size_inch = (figure_size_cm[0]/cm_per_inch + border_width, figure_size_cm
 figure_left = -(figure_size_cm[0])/2
 figure_bottom = -(figure_size_cm[1])/2
 
+a_peak = r"$a_\mathrm{peak}$"
+t_peak = r"$t_\mathrm{peak}$"
+
 #####################################
 def panel_label(s,pos, size=15, bold=True, ha='left'):
     '''
@@ -94,7 +97,7 @@ def some_matplotlib_figure(
     plt.axis('off')
     panel_label('B', panel_label_pos)
     panel_label('With adjusted recurrent\nsynaptic weights', (0.2, 0.96), size=12, bold=False)
-    panel_label('RMSE of peak\namplitudes\n(L2/3 populations)', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label(f'RMSE of {a_peak}\n(L2/3 populations)', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,2])
     plt.axis('off')
@@ -104,7 +107,7 @@ def some_matplotlib_figure(
     plt.axis('off')
     panel_label('C', panel_label_pos)
     panel_label('With adjusted recurrent synaptic weights and\nthalamic input parameters', (0.25, 0.96), size=12, bold=False)
-    panel_label('RMSE of\ntimes of peaks', panel_title_pos, size=10, bold=False, ha='center')
+    panel_label(f'RMSE of {t_peak}', panel_title_pos, size=10, bold=False, ha='center')
 
     plt.subplot(gs[0,4])
     plt.axis('off')
@@ -198,7 +201,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
 master_file_name, fig_size_out =  some_matplotlib_figure(fig_size=figure_size_inch)
 
 ## name (root) of resulting composite figure
-composite_figure_name_root = 'thalamic-psth'
+composite_figure_name_root = 'thalamic_psth'
 
 ## name of external file
 ext_file_names = [
