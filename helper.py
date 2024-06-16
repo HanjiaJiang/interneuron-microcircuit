@@ -31,7 +31,7 @@ from STP.stpwfit import STPwfit
 # Cell-type-specific stimulation parameters
 CTYPE_STIM_N_REPEAT = 20
 CTYPE_STIM_N_LEVELS = 8
-CTYPE_STIM_RATES = [100.0, 1000.0, 50.0, 200.0, 200.0, 1000.0, 100.0]
+CTYPE_STIM_RATES = [1000, 1000, 200, 200, 200, 1000, 200]
 
 
 class Helper:
@@ -74,6 +74,7 @@ class Helper:
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp
+        self.stp_KO = {}
         self.thalamus = thalamus
         self.ctype_stim = ctype_stim
         self.sim_dict["master_seed"] = seed
@@ -158,13 +159,16 @@ class Helper:
             self.stim_dict["delay_th_sd"][6] *= delay_som
 
 
-    def set_Ks(self, Ks):
+    def set_Ks(self, Ks, mode="default"):
         """Set background input rate with given dictionary."""
         if isinstance(Ks, dict):
             for i, pop_name in enumerate(self.net_dict["populations"]):
                 for ctype, K in Ks.items():
                     if ctype in pop_name:
-                        self.net_dict["K_ext"][i] = K
+                        if mode == "plus":
+                            self.net_dict["K_ext"][i] += K
+                        else:
+                            self.net_dict["K_ext"][i] = K
 
     def hybrid_conn(self, conn):
         """Hybridize the connection probabilities."""
@@ -264,6 +268,26 @@ class Helper:
             else:
                 pass
             self.sim_dict["master_seed"] = int(sys.argv[6])
+        elif self.module == "ctype_mod":
+            # ctypestim with modified parameters
+            self.Ks_static["SOM"] += int(sys.argv[3])
+            self.Ks_stp["SOM"] += int(sys.argv[3])
+            self.Ks_static["VIP"] += int(sys.argv[4])
+            self.Ks_stp["VIP"] += int(sys.argv[4])
+            conn = int(sys.argv[5])
+            if conn in [2, 3, 4, 6]:
+                self.use_stp = True
+            if conn == 3:
+                self.stp_KO = {"E": "SOM"}
+            elif conn == 4:
+                self.stp_KO = {"PV": "SOM"}
+            elif conn == 5 or conn == 6:
+                # 50 % L4 SOM=>PV
+                pre_index = self.net_dict["populations"].index("L4_SOM")
+                post_index = self.net_dict["populations"].index("L4_PV")
+                self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
+            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.ctype_stim = int(sys.argv[7])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
@@ -276,6 +300,10 @@ class Helper:
     def set_stp(self):
         print("Use STP.")
         stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
+        for key, value in self.stp_KO.items():
+            if key in self.net_dict["stp_dict"] and value in self.net_dict["stp_dict"][key]:
+                del self.net_dict["stp_dict"][key][value]
+                print(f"set_stp(): {key}=>{value} is excluded.")
         stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
         os.system("> use_stp.out")
 
@@ -331,7 +359,7 @@ class Helper:
         print("Use cell-type-specific stimulation.")
         self.sim_dict["t_sim"] = 10000.0
         self.network.rs_window = (5000.0, 10000.0)
-        max_rate = CTYPE_STIM_RATES[target]
+        max_rate = float(CTYPE_STIM_RATES[target])
         if dict_in is None:
             dict_in = {
                 "type": "poisson",
