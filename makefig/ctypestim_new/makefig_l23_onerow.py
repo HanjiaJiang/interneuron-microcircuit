@@ -49,17 +49,17 @@ label_text = [
     ],
 ]
 subtitle_height = 1.7
-shift = 0.1
+shift = 0.0
 subtitles = [
     [
-        {"Base":     (0.4+shift,     subtitle_height)},
-        {"Base-STP": (1.2+shift,     subtitle_height)},
-        {"Base":     (1.8+0.4+shift, subtitle_height)},
-        {"Base-STP": (1.8+1.2+shift, subtitle_height)},
-        {"Base":     (3.6+0.4+shift, subtitle_height)},
-        {"Base-STP": (3.6+1.2+shift, subtitle_height)},
-        {"Base":     (5.4+0.4+shift, subtitle_height)},
-        {"Base-STP": (5.4+1.2+shift, subtitle_height)}],
+        {"TC-adjusted":     (0.4+shift,     subtitle_height)},
+        {"TC-adjusted-STP": (1.2+shift,     subtitle_height)},
+        {"TC-adjusted":     (1.8+0.4+shift, subtitle_height)},
+        {"TC-adjusted-STP": (1.8+1.2+shift, subtitle_height)},
+        {"TC-adjusted":     (3.6+0.4+shift, subtitle_height)},
+        {"TC-adjusted-STP": (3.6+1.2+shift, subtitle_height)},
+        {"TC-adjusted":     (5.4+0.4+shift, subtitle_height)},
+        {"TC-adjusted-STP": (5.4+1.2+shift, subtitle_height)}],
 ]
 
 # get figure dimensions in cm
@@ -102,8 +102,8 @@ def some_matplotlib_figure(
                     pass
 
     function_a(label_names, size=12, bold=True, ha="left", va="center")
-    function_a(label_text, size=10, bold=False, ha="left", va="center")
-    function_a(subtitles, size=8, bold=False, ha="center", va="center")
+    function_a(label_text, size=8, bold=False, ha="left", va="center")
+    function_a(subtitles, size=7, bold=False, ha="center", va="center")
 
     fname = os.path.join(name_root, 'master_figure')
     plt.savefig("%s.pdf" % fname)

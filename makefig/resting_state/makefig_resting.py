@@ -80,7 +80,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Model with static synapses', panel_title_pos, size=8, bold=False)
+    panel_label('Model with static synapses (TC-adjusted)', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[0,1])
     plt.axis('off')
@@ -95,7 +95,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[1,0])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('Model with STP', panel_title_pos, size=8, bold=False)
+    panel_label('Model with STP (TC-adjusted-STP)', panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[1,1])
     plt.axis('off')

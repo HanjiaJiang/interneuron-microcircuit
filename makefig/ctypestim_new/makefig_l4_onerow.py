@@ -4,7 +4,7 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-name_root = 'ctypestim_l4_ax2'
+name_root = 'ctypestim_l4_thbest'
 
 ########## DEFINE PANELS AND THE FIGURE ##########
 plot_width_inch, plot_height_inch = 0.8, 1.4
@@ -22,7 +22,7 @@ panels_dict = {
 
     "ctypestim_6_static": {"width": plot_width_inch, "height": plot_height_inch, "position": (4.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
     "ctypestim_6_stp":    {"width": plot_width_inch, "height": plot_height_inch, "position": (5.5*plot_width_inch+2*interval_inch, 0.5*plot_height_inch+legend_height_inch)},
-    "ctypestim_legend_0_ncol=4":    {"width": legend_width_inch, "height": legend_height_inch, "position": (3*plot_width_inch+interval_inch, 0.5*legend_height_inch)},
+    "ctypestim_legend_4_ncol=4":    {"width": legend_width_inch, "height": legend_height_inch, "position": (3*plot_width_inch+interval_inch, 0.5*legend_height_inch)},
 }
 final_panel_shrink = 1.0
 figure_size_inch = (6*plot_width_inch+2*interval_inch, plot_height_inch+subtitle_height_inch+label_height_inch+legend_height_inch)
@@ -44,15 +44,15 @@ label_text = [
     ],
 ]
 subtitle_height = 1.7
-shift = 0.1
+shift = 0.0
 subtitles = [
     [
-        {"Base":     (0.4+shift,     subtitle_height)},
-        {"Base-STP": (1.2+shift,     subtitle_height)},
-        {"Base":     (1.8+0.4+shift, subtitle_height)},
-        {"Base-STP": (1.8+1.2+shift, subtitle_height)},
-        {"Base":     (3.6+0.4+shift, subtitle_height)},
-        {"Base-STP": (3.6+1.2+shift, subtitle_height)},
+        {"TC-adjusted":     (0.4+shift,     subtitle_height)},
+        {"TC-adjusted-STP": (1.2+shift,     subtitle_height)},
+        {"TC-adjusted":     (1.8+0.4+shift, subtitle_height)},
+        {"TC-adjusted-STP": (1.8+1.2+shift, subtitle_height)},
+        {"TC-adjusted":     (3.6+0.4+shift, subtitle_height)},
+        {"TC-adjusted-STP": (3.6+1.2+shift, subtitle_height)},
     ]
 ]
 
@@ -97,7 +97,7 @@ def some_matplotlib_figure(
 
     function_a(label_names, size=12, bold=True, ha="left", va="center")
     function_a(label_text, size=10, bold=False, ha="left", va="center")
-    function_a(subtitles, size=8, bold=False, ha="center", va="center")
+    function_a(subtitles, size=7, bold=False, ha="center", va="center")
 
     fname = os.path.join(name_root, 'master_figure')
     plt.savefig("%s.pdf" % fname)
