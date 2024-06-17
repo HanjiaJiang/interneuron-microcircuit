@@ -140,19 +140,20 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         )
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
         legends = define_legends(0) if stp ==0 else define_legends(1)
-        legends_i = legends[i] if i < len(legends) else {"pri": None, "sec": None, "ter": None}
+        legends_i = legends[str(target)] if str(target)in legends else {"pri": None, "sec": None, "ter": None}
         # for secondary data
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
+            ylims = (0.89, 1.05) if stp > 0 and target == 6 and ctype == "Exc" else ylims
             plotctypestim(
                 xs, ys, target_in, ctypes, colors, xlims=xlims, ylims=ylims, err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
                 suffix=f"_{ctype}",
-                ax_position=[0.35, 0.18, 0.55, 0.55],
+                ax_position=[0.37, 0.18, 0.53, 0.55],
                 label_pri=legends_i["pri"],
                 label_sec=legends_i["sec"],
                 label_ter=legends_i["ter"],
@@ -174,15 +175,15 @@ def define_legends(stp):
         ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)"
     else:
         ter_l23_pv_string = f"{rbg}{up_arrow} (SOM),\nStatic PV{right_arrow}SOM"
-    legends = [
-        {"pri": "Original", "sec": f"Static\nExc{right_arrow}SOM", "ter": ""},
-        {"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string},
-        {"pri": "Original", "sec": "", "ter": ""},
-        {"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""},
-        {"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""},
-        {"pri": "Original", "sec": "", "ter": ""},
-        {"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""},
-        ]
+    legends = {
+        "0": {"pri": "Original", "sec": f"Static\nExc{right_arrow}SOM", "ter": ""},
+        "1": {"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string},
+        "2": {"pri": "Original", "sec": "", "ter": ""},
+        "3": {"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""},
+        "4": {"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""},
+        "5": {"pri": "Original", "sec": "", "ter": ""},
+        "6": {"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""},
+    }
     return legends
 
 EPS_ON = True
@@ -255,7 +256,7 @@ def plotctypestim(
                 )
     # legends for adjusted model
     if isinstance(label_pri, str) and isinstance(ys_sec, np.ndarray):
-        ax.legend(frameon=False, fontsize=4, bbox_to_anchor=[0.5, 1.25], loc='center', ncol=1)
+        ax.legend(frameon=False, fontsize=4, bbox_to_anchor=[0.45, 1.25], loc='center', ncol=1)
     # Set xlims
     ax.set_xlim(xlims)
     # Set ylims
