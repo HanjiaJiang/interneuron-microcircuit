@@ -11,6 +11,54 @@ import matplotlib.ticker as ticker
 import plots
 from plots import set_frame_invisible
 
+def define_filter(df, stp, data_type):
+    """This function defines the data filter used in ctypestim figures."""
+    # The filter will not take effect, if the key(s) is not in the target df.
+    if data_type == "primary":
+        conn = 1 if stp == 0 else 2
+        dict_out = dict(rbg_som_plus=0, rbg_vip_plus=0, conn=conn)
+    else:
+        # 1: Static, 2: STP, 3: KO Exc=>SOM, 4: KO PV=>SOM, 5: 50% Static, 6: 50% STP
+        target = str(df["ctypestim-target"][0])
+        if stp == 0:
+            if data_type == "secondary":
+                dict_filter = {
+                    "1": {"rbg_som_plus": 50, "rbg_vip_plus": 0},
+                    "3": {"rbg_som_plus": -200},
+                    "6": {"conn": 5}
+                }
+            else:
+                dict_filter = {
+                    "1": {"rbg_som_plus": 0, "rbg_vip_plus": -50}
+                }
+        else:
+            if data_type == "secondary":
+                dict_filter = {
+                    "0": {"conn": 3},
+                    "1": {"rbg_som_plus": 150, "rbg_vip_plus": 0, "conn": 2},
+                    "3": {"rbg_som_plus": -400},
+                    "4": {"conn": 4},
+                    "6": {"conn": 6}
+                }
+            else:
+                dict_filter = {
+                    "1": {"rbg_som_plus": 150, "rbg_vip_plus": 0, "conn": 4}
+                }
+        dict_out = dict_filter[target] if target in dict_filter else {}
+    return dict_out
+
+def save_ctypestim_stats(stats_list, labels, save_path):
+    for i, stats in enumerate(stats_list):
+        if not isinstance(stats, pd.DataFrame):
+            continue
+        stats.to_csv(
+            os.path.join(save_path, f"ctypestim_stats_{labels[i]}.csv"), index=False,
+            float_format="%.4f")
+        level8 = stats[stats["level"]==8]
+        level8.to_csv(
+            os.path.join(save_path, f"ctypestim_stats_{labels[i]}_level8.csv"), index=False,
+            float_format="%.4f")
+
 def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_groupby=[]):
     """Wrap function for the results and plots of cell-type-specific stimulation."""
     df_primary = results["pop"]
@@ -22,13 +70,19 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
     # Headers for stimulation level
     col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
     # Load primary to tertiary data (plot)
-    data_primary, df_stats_primary = get_ctypestim_data(results, "pop", col_lvl, col_fr, populations, extra_groupby)
-    data_sec, df_stats_sec = get_ctypestim_data(results, "pop-sec", col_lvl, col_fr, populations, extra_groupby)
-    data_ter, df_stats_ter = get_ctypestim_data(results, "pop-ter", col_lvl, col_fr, populations, extra_groupby)
+    filter_1 = define_filter(None, stp, "primary")
+    data_primary, df_stats_primary = get_ctypestim_data(
+        results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_1)
+    filter_2 = define_filter(results["pop"], stp, "secondary")
+    data_sec, df_stats_sec = get_ctypestim_data(
+        results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_2)
+    filter_3 = define_filter(results["pop"], stp, "tertiary")
+    data_ter, df_stats_ter = get_ctypestim_data(
+        results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_3)
     # Save statistical test results
-    df_stats_primary.to_csv(os.path.join(rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
-    df_level8 = df_stats_primary[df_stats_primary["level"]==8]
-    df_level8.to_csv(os.path.join(rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
+    stats_list = [df_stats_primary, df_stats_sec, df_stats_ter]
+    labels = ["primary", "secondary", "tertiary"]
+    save_ctypestim_stats(stats_list, labels, rdir)
     # Define ylims
     ylims_main = define_ylims()
     # Plot
@@ -71,7 +125,7 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         stp_str = "_static" if stp == 0 else "_stp"
         pname = f"ctypestim_{key}" + stp_str
         # Make legend
-        make_legend(target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}")
+        make_legend(target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}_ncol=1")
         make_legend(
             target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}_ncol=4", ncol=4,
             figsize=(3.2, 0.2), fontsize="x-small"
@@ -87,7 +141,7 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
         legends = define_legends(0) if stp ==0 else define_legends(1)
         legends_i = legends[i] if i < len(legends) else {"pri": None, "sec": None, "ter": None}
-        # ylims_b = ylims_compare[i] if i < len(ylims_compare) else (None, None)
+        # for secondary data
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
@@ -286,12 +340,16 @@ def wrap_ttest_1samp(df, col_fr, shape, populations, target, label="none"):
             sig_data[a, i] = p
     return sig_data, df_stats
 
-def get_ctypestim_data(results, key, col_lvl, col_fr, populations, extra_groupby):
+def get_ctypestim_data(
+    results, key, col_lvl, col_fr, populations, extra_groupby, filter_positive):
     """This function returns the data for plotting (dictionary) and statistics (DataFrame)."""
-    if key not in results or results[key] is None:
+    if key not in results or results[key] is None or filter_positive == {}:
         return [], []
     # Raw data
-    df_in = results[key]
+    df_in = copy.deepcopy(results[key])
+    for key, value in filter_positive.items():
+        if key in df_in:
+            df_in = df_in[df_in[key]==value]
     # Objects to be returned
     dict_all, df_stats = {}, None
     # Determine the groupby variable that identifies stimulation target

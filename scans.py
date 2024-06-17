@@ -693,19 +693,21 @@ def main():
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
 
-    # # Ground state
+    # Ground state
     # scan.wrap_fr_mean()
     # scan.wrap_fr_by_group()
     # scan.wrap_fr_median()
     # scan.wrap_ai()
     # scan.wrap_contributions()
-    #
-    # # RMSE heatmap
+
+    # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
-    # scan.wrap_ctypestim()
-    extra_groupby = [] if "ctype_stim" in scan.svar_names else scan.svar_names[:3]
+    if "paradox" in scan.svar_names:
+        extra_groupby = scan.svar_names[:3]
+    else:
+        extra_groupby = []
     wrap_ctypestim(
         scan.results, scan.rdir,
         scan.populations["subtype"],  scan.populations["colors"], scan.stp,
