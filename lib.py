@@ -130,18 +130,25 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
             target, ctypes, colors, rdir, pname=f"ctypestim_legend_{key}_ncol=4", ncol=4,
             figsize=(3.2, 0.2), fontsize="x-small"
         )
-        # Make plot
+        # Make plot for primary data
         ylims_a = ylims_main[str(target)] if str(target) in ylims_main else (None, None)
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
             pname=pname, spath=rdir,
-            # ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
             ylims=ylims_a,
         )
+        # Make plot with broken axis
+        os.system(f"mkdir -p {os.path.join(rdir, 'broken_axis')}")
+        plotctypestim(
+            xs, ys, target_in, ctypes, colors, err_data=err_data,
+            pname=pname, spath=os.path.join(rdir, "broken_axis"),
+            ylims=ylims_a,
+            broken_axis=True
+        )
+        # Make plot for secondary data
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
         legends = define_legends(0) if stp ==0 else define_legends(1)
         legends_i = legends[str(target)] if str(target)in legends else {"pri": None, "sec": None, "ter": None}
-        # for secondary data
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
@@ -162,7 +169,7 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
 def define_ylims():
     ylims_main = {
         "0": (-0.2, 5.6), "1": (0.2, 1.6), "2": (0, 2.7), "3": (0.1, 1.9),
-        "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 2.8)
+        "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 3.0)
         }
     return ylims_main
 
@@ -192,6 +199,48 @@ def set_frame_thickness(ax_in, lw=0.5):
     plt.setp(ax_in.spines.values(), lw=lw)
     ax_in.tick_params(width=lw)
 
+def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_width, eline_width, cut=0.05):
+    # Broken axis
+    print("Setting broken axis.")
+    # parameters
+    y_bottom = ax.get_ylim()[0]
+    y_top = ax.get_ylim()[1]
+    ax_span, ax_top_span = 0.85, 0.13
+    gap = 1 - ax_span - ax_top_span
+    # new ylims for main plot
+    new_main_top = y_bottom + ax_span*(y_top - y_bottom)
+    print(f"new_main_top={new_main_top}")
+    ax.set_ylim((y_bottom, new_main_top))
+    bbox = ax.get_position()
+    # new position and legend for main plot
+    ax.set_position([bbox.x0, bbox.y0, bbox.width, bbox.height*ax_span])
+    # ax.legend(frameon=False, fontsize=legend_fontsize, bbox_to_anchor=[0.5, 1.4], loc='center')
+    # new position for top plot
+    ax_top.set_position([bbox.x0, bbox.y1-bbox.height*(ax_top_span-gap), bbox.width, bbox.height*ax_top_span])
+    # xlims and ylims for top plot
+    ax_top.set_xlim((ax.get_xlim()[0], ax.get_xlim()[1]))
+    ax_top.set_xticks([])
+    # do top plot
+    for i in range(len(ys)):
+        linestyle = "-"
+        yerr = err_data[i] if isinstance(err_data, np.ndarray) else None
+        ax_top.errorbar(
+            xs, ys[i], yerr=yerr, color=colors[i], marker="o", markersize=1.0,
+            linewidth=main_line_width, linestyle=linestyle,
+            elinewidth=eline_width, capsize=eline_width, capthick=eline_width
+        )
+    span = (ax_top.get_ylim()[1] - new_main_top)
+    ax_top.set_ylim(bottom=new_main_top+span*cut)
+    ax_top.tick_params(axis="y", labelsize=font_size)
+    # slants
+    d = .5  # proportion of vertical to horizontal extent of the slanted line
+    kwargs = dict(marker=[(-1, -d), (1, d)], markersize=4,
+          linestyle="none", color='k', mec='k', mew=0.5, clip_on=False)
+    ax_top.plot([0], [0], transform=ax_top.transAxes, **kwargs)
+    ax.plot([0], [1], transform=ax.transAxes, **kwargs)
+    set_frame_thickness(ax_top)
+    set_frame_invisible(ax_top, sides=["top", "bottom", "right"])
+
 def plotctypestim(
     xs, ys, target, ctypes, colors,
     err_data=None, sig_data=None,
@@ -208,10 +257,11 @@ def plotctypestim(
     label_pri=None,
     label_sec=None,
     label_ter=None,
+    broken_axis=False,
 ):
     """Plot results of cell-type-specific stimulation."""
     # Create figure
-    fig, ax = plt.subplots(figsize=figsize)
+    fig, (ax, ax_top) = plt.subplots(2, 1, figsize=figsize)
     # Control zorder
     zorders = {"Exc": 6, "PV": 5, "SOM": 4, "VIP": 3}
     # Linestyle
@@ -277,6 +327,11 @@ def plotctypestim(
         ax.yaxis.set_major_locator(ticker.MultipleLocator(0.1))
     # ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
     set_frame_thickness(ax)
+    # Set broken axis
+    if broken_axis and np.max(ys) >= ax.get_ylim()[1]:
+        set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_width, eline_width)
+    else:
+        ax_top.set_axis_off()
     # Save
     pname = os.path.join(spath, f"{pname}")
     pname += suffix
