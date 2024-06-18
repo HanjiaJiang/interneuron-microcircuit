@@ -4,6 +4,7 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
+# name_root = 'ctypestim_l4_ax2'
 name_root = 'ctypestim_l4_thbest'
 
 ########## DEFINE PANELS AND THE FIGURE ##########
@@ -29,30 +30,33 @@ figure_size_inch = (6*plot_width_inch+2*interval_inch, plot_height_inch+subtitle
 
 ########## SET PANEL LABELS ##########
 label_height = 1.9
+shift = 0.1
 label_names = [
     [
-        {"A": (0, label_height)},
-        {"B": (1.8, label_height)},
-        {"C": (3.6, label_height)},
+        {"A": (0+shift, label_height)},
+        {"B": (1.8+shift, label_height)},
+        {"C": (3.6+shift, label_height)},
     ],
 ]
 label_text = [
     [
-        {"L4 Exc stimulated": (0.2, label_height)},
-        {"L4 PV stimulated":  (2.0, label_height)},
-        {"L4 SOM stimulated": (3.8, label_height)},
+        {"L4 Exc stimulated": (0.2+shift, label_height)},
+        {"L4 PV stimulated":  (2.0+shift, label_height)},
+        {"L4 SOM stimulated": (3.8+shift, label_height)},
     ],
 ]
 subtitle_height = 1.7
-shift = 0.0
+shift = 0.05 if name_root == "ctypestim_l4_thbest" else 0.1
+text_static = "Static synapses\n(TC-adjusted)" if name_root == "ctypestim_l4_thbest" else "Static synapses"
+text_stp = "STP\n(TC-adjusted-STP)" if name_root == "ctypestim_l4_thbest" else "STP"
 subtitles = [
     [
-        {"TC-adjusted":     (0.4+shift,     subtitle_height)},
-        {"TC-adjusted-STP": (1.2+shift,     subtitle_height)},
-        {"TC-adjusted":     (1.8+0.4+shift, subtitle_height)},
-        {"TC-adjusted-STP": (1.8+1.2+shift, subtitle_height)},
-        {"TC-adjusted":     (3.6+0.4+shift, subtitle_height)},
-        {"TC-adjusted-STP": (3.6+1.2+shift, subtitle_height)},
+        {text_static:     (0.4+shift,     subtitle_height)},
+        {text_stp:        (1.2+shift,     subtitle_height)},
+        {text_static:     (1.8+0.4+shift, subtitle_height)},
+        {text_stp:        (1.8+1.2+shift, subtitle_height)},
+        {text_static:     (3.6+0.4+shift, subtitle_height)},
+        {text_stp:        (3.6+1.2+shift, subtitle_height)},
     ]
 ]
 
@@ -96,8 +100,8 @@ def some_matplotlib_figure(
                     pass
 
     function_a(label_names, size=12, bold=True, ha="left", va="center")
-    function_a(label_text, size=10, bold=False, ha="left", va="center")
-    function_a(subtitles, size=7, bold=False, ha="center", va="center")
+    function_a(label_text, size=8, bold=False, ha="left", va="center")
+    function_a(subtitles, size=6, bold=False, ha="center", va="center")
 
     fname = os.path.join(name_root, 'master_figure')
     plt.savefig("%s.pdf" % fname)
