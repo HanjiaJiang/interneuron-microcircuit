@@ -13,11 +13,11 @@ subtitle_height_inch = 0.0
 panels_dict = {
     "RMSE_rbg_static_var1=5000_var2=6900":
         {"width": plot_width_inch, "height": plot_height_inch, "position": (0.5*plot_width_inch, 1.5*plot_height_inch+label_height_inch+subtitle_height_inch)},
-    "RMSE_rbg_static_var1=5100_var2=7000":
+    "RMSE_rbg_static_var1=5000_var2=6700":
         {"width": plot_width_inch, "height": plot_height_inch, "position": (1.5*plot_width_inch, 1.5*plot_height_inch+label_height_inch+subtitle_height_inch)},
-    "RMSE_rbg_static_var1=5100_var2=6900":
+    "RMSE_rbg_static_var1=5100_var2=7000":
         {"width": plot_width_inch, "height": plot_height_inch, "position": (2.5*plot_width_inch, 1.5*plot_height_inch+label_height_inch+subtitle_height_inch)},
-    "RMSE_rbg_static_var1=5000_var2=6800":
+    "RMSE_rbg_static_var1=5100_var2=6900":
         {"width": plot_width_inch, "height": plot_height_inch, "position": (3.5*plot_width_inch, 1.5*plot_height_inch+label_height_inch+subtitle_height_inch)},
 
     "RMSE_rbg_stp_var1=5000_var2=6800":

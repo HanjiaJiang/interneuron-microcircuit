@@ -95,12 +95,13 @@ panels_width_dict = {
 
 # set label positions (inch)
 h1 = 2*plot_height_inch+text1_height_inch+text2_height_inch+legend_height_inch+0.5*label_height_inch
+w0 = 0.05
 label_positions = [
     [
-     (0, h1), (0, 0),
-     (2*plot_width_inch+inter_space_inch, h1), (0, 0),
-     (4*plot_width_inch+2*inter_space_inch, h1), (0, 0),
-     (6*plot_width_inch+3*inter_space_inch, h1), (0, 0)
+     (0+w0, h1), (0, 0),
+     (2*plot_width_inch+inter_space_inch+w0, h1), (0, 0),
+     (4*plot_width_inch+2*inter_space_inch+w0, h1), (0, 0),
+     (6*plot_width_inch+3*inter_space_inch+w0, h1), (0, 0)
     ],
     [
      (0, 0), (0, 0),

@@ -168,8 +168,10 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
 
 def define_ylims():
     ylims_main = {
-        "0": (-0.2, 5.6), "1": (0.2, 1.6), "2": (0, 2.7), "3": (0.1, 1.9),
-        "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 3.0)
+        "0": (-0.1, 3.1), "1": (-0.1, 2.1), "2": (-0.1, 2.1), "3": (-0.1, 2.1),
+        "4": (-0.1, 2.1), "5": (-0.1, 2.1), "6": (-0.1, 2.1)
+        # "0": (-0.2, 5.6), "1": (0.2, 1.6), "2": (0, 2.7), "3": (0.1, 1.9),
+        # "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 3.0)
         }
     return ylims_main
 
@@ -199,7 +201,7 @@ def set_frame_thickness(ax_in, lw=0.5):
     plt.setp(ax_in.spines.values(), lw=lw)
     ax_in.tick_params(width=lw)
 
-def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_width, eline_width, cut=0.05):
+def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_width, eline_width, cut=0.1):
     # Broken axis
     print("Setting broken axis.")
     # parameters
@@ -229,9 +231,15 @@ def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_w
             linewidth=main_line_width, linestyle=linestyle,
             elinewidth=eline_width, capsize=eline_width, capthick=eline_width
         )
-    span = (ax_top.get_ylim()[1] - new_main_top)
+    top_panel_top = ax_top.get_ylim()[1]
+    span = (top_panel_top - new_main_top)
     ax_top.set_ylim(bottom=new_main_top+span*cut)
     ax_top.tick_params(axis="y", labelsize=font_size)
+    top_ytick_bottom = np.ceil(new_main_top+span*cut)
+    top_ytick_top = np.floor(top_panel_top)
+    top_ytick_top = top_ytick_top if top_ytick_top > top_ytick_bottom else top_ytick_bottom + 0.5
+    ax_top.set_yticks([top_ytick_bottom, top_ytick_top])
+    # ax_top.yaxis.set_major_locator(plt.MaxNLocator(2))
     # slants
     d = .5  # proportion of vertical to horizontal extent of the slanted line
     kwargs = dict(marker=[(-1, -d), (1, d)], markersize=4,
