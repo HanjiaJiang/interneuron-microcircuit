@@ -694,11 +694,11 @@ def main():
     scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    # scan.wrap_fr_mean()
-    # scan.wrap_fr_by_group()
-    # scan.wrap_fr_median()
-    # scan.wrap_ai()
-    # scan.wrap_contributions()
+    scan.wrap_fr_mean()
+    scan.wrap_fr_by_group()
+    scan.wrap_fr_median()
+    scan.wrap_ai()
+    scan.wrap_contributions()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])

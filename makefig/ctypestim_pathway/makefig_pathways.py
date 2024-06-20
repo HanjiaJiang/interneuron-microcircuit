@@ -108,20 +108,21 @@ h1 = 3*(panel_height_inch+label_space_height_inch)-alpha*label_space_height_inch
 h2 = 2*(panel_height_inch+label_space_height_inch)-alpha*label_space_height_inch
 h3 = (panel_height_inch+label_space_height_inch)-alpha*label_space_height_inch
 h4 = 0.25
-w1 = -0.2
+w0 = 0.2
+w1 = -0.3
 label_text_positions = [
     [
-     ((1.5+gamma)*label_space_width_inch, h1),
+     ((1.5+gamma)*label_space_width_inch + w0, h1),
      (panel_width_inch + 0.5*ctypestim_width_inch + w1, h1-h4),
      (panel_width_inch + 1.5*ctypestim_width_inch + w1, h1-h4)
     ],
     [
-     ((1.5+gamma)*label_space_width_inch, h2),
+     ((1.5+gamma)*label_space_width_inch + w0, h2),
      (panel_width_inch + 0.5*ctypestim_width_inch + w1, h2-h4),
      (panel_width_inch + 1.5*ctypestim_width_inch + w1, h2-h4)
     ],
     [
-     ((1.5+gamma)*label_space_width_inch, h3),
+     ((1.5+gamma)*label_space_width_inch + w0, h3),
      (panel_width_inch + 0.5*ctypestim_width_inch + w1, h3-h4),
      (panel_width_inch + 1.5*ctypestim_width_inch + w1, h3-h4)
     ],
@@ -172,12 +173,12 @@ def some_matplotlib_figure(
             #plt.axis('off')
             if isinstance(label_names, list) and isinstance(label_positions, list):
                 try:
-                    panel_label(label_names[i][j], label_positions[i][j], size=30)
+                    panel_label(label_names[i][j], label_positions[i][j], size=35)
                 except:
                     pass
             if isinstance(label_text, list) and isinstance(label_text_positions, list):
                 try:
-                    panel_label(label_text[i][j], label_text_positions[i][j], size=20, bold=False)
+                    panel_label(label_text[i][j], label_text_positions[i][j], size=25, bold=False)
                 except:
                     pass
             if isinstance(subtitle_names, list) and isinstance(subtitle_positions, list):

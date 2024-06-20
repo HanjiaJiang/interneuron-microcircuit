@@ -150,8 +150,9 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         legends = define_legends(0) if stp ==0 else define_legends(1)
         legends_i = legends[str(target)] if str(target)in legends else {"pri": None, "sec": None, "ter": None}
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
-            xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
-            ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
+            xlims, ylims = (None, None), (None, None)
+            # xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
+            # ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
             ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
             ylims = (0.89, 1.05) if stp > 0 and target == 6 and ctype == "Exc" else ylims
             plotctypestim(
