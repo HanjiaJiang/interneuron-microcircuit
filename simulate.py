@@ -57,12 +57,12 @@ def run(seed):
 
     # Save parameters and code actually used
     save_data = True if helper.on_pc or not os.path.exists("instance") else False
+    helper_functions.save_params(
+        [network.net_dict, network.sim_dict, network.stim_dict],
+        ["net_dict.json", "sim_dict.json", "stim_dict.json"],
+        network.sim_dict["data_path"],
+    )
     if save_data:
-        helper_functions.save_params(
-            [network.net_dict, network.sim_dict, network.stim_dict],
-            ["net_dict.json", "sim_dict.json", "stim_dict.json"],
-            network.sim_dict["data_path"],
-        )
         helper_functions.save_code(network.sim_dict["data_path"])
 
     # Build the network

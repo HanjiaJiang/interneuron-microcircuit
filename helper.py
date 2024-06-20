@@ -275,17 +275,39 @@ class Helper:
             self.Ks_static["VIP"] += int(sys.argv[4])
             self.Ks_stp["VIP"] += int(sys.argv[4])
             conn = int(sys.argv[5])
-            if conn in [2, 3, 4, 6]:
+            pre_index = self.net_dict["populations"].index("L4_SOM")
+            post_index = self.net_dict["populations"].index("L4_PV")
+            # if conn in [2, 3, 4, 6, 7, 8]:
+            #     self.use_stp = True
+            if conn == 2:
                 self.use_stp = True
-            if conn == 3:
+            elif conn == 3:
+                self.use_stp = True
                 self.stp_KO = {"E": "SOM"}
             elif conn == 4:
+                self.use_stp = True
                 self.stp_KO = {"PV": "SOM"}
-            elif conn == 5 or conn == 6:
+            elif conn == 5:
                 # 50 % L4 SOM=>PV
-                pre_index = self.net_dict["populations"].index("L4_SOM")
-                post_index = self.net_dict["populations"].index("L4_PV")
                 self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
+            elif conn == 6:
+                # 50 % L4 SOM=>PV and STP
+                self.use_stp = True
+                self.net_dict["conn_probs"][post_index][pre_index] *= 0.5
+            elif conn == 7:
+                self.use_stp = True
+                self.stp_KO = {"PV": "E"}
+                print("conn == 7")
+            elif conn == 8:
+                self.use_stp = True
+                self.stp_KO = {"PV": ["E", "SOM"]}
+            elif conn == 9:
+                self.use_stp = True
+                self.stp_KO = {"SOM": "PV"}
+                print("conn == 7")
+            elif conn == 10:
+                self.use_stp = True
+                self.stp_KO = {"PV": "SOM", "SOM": "PV"}
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.ctype_stim = int(sys.argv[7])
         else:
@@ -301,9 +323,15 @@ class Helper:
         print("Use STP.")
         stp = STP(self.network, "STP/stp.json", self.network.sim_dict["data_path"])
         for key, value in self.stp_KO.items():
-            if key in self.net_dict["stp_dict"] and value in self.net_dict["stp_dict"][key]:
-                del self.net_dict["stp_dict"][key][value]
-                print(f"set_stp(): {key}=>{value} is excluded.")
+            if key in self.net_dict["stp_dict"]:
+                if isinstance(value, str) and value in self.net_dict["stp_dict"][key]:
+                    del self.net_dict["stp_dict"][key][value]
+                    print(f"set_stp(): {key}=>{value} is excluded.")
+                elif isinstance(value, list):
+                    for x in value:
+                        if isinstance(x, str) and x in self.net_dict["stp_dict"][key]:
+                            del self.net_dict["stp_dict"][key][x]
+                            print(f"set_stp(): {key}=>{x} is excluded.")
         stpwfit = STPwfit(self.network, Analysis(self.network, load=False))
         os.system("> use_stp.out")
 
