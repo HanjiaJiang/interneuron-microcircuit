@@ -59,14 +59,17 @@ subtitle_height_top = figure_size_inch[1] - 0.3
 subtitle_height_bottom = phi + 0.1
 shift = 0.05 if name_root == "ctypestim_l23_thbest" else 0.1
 if name_root == "ctypestim_l23":
-    text_static = "Static synapses\n(Base)"
-    text_stp = "STP\n(Base-STP)"
+    text_static = "Base"
+    text_stp = "Base-STP"
+    subtitle_size = 8
 elif name_root == "ctypestim_l23_thbest":
     text_static = "Static synapses\n(TC-adjusted)"
     text_stp = "STP\n(TC-adjusted-STP)"
+    subtitle_size = 6
 else:
     text_static = "Static synapses"
     text_stp = "STP"
+    subtitle_size = 8
 subtitles = [
     [
         {text_static:     (0.4+shift,     subtitle_height_top)},
@@ -120,7 +123,7 @@ def some_matplotlib_figure(
 
     function_a(label_names, size=12, bold=True, ha="left", va="center")
     function_a(label_text, size=8, bold=False, ha="left", va="center")
-    function_a(subtitles, size=6, bold=False, ha="center", va="center")
+    function_a(subtitles, size=subtitle_size, bold=False, ha="center", va="center")
 
     fname = os.path.join(name_root, 'master_figure')
     plt.savefig("%s.pdf" % fname)

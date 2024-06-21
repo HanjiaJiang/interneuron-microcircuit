@@ -1,7 +1,7 @@
 MODULE = "ctype_mod"
 
-RBG_SOM_PLUS = [0, 150]
-RBG_VIP_PLUS = [0, -150]
+RBG_SOM_PLUS = [0, 175]
+RBG_VIP_PLUS = [0]
 CONN = [2, 4] # 1: Static, 2: STP, 3: KO Exc=>SOM, 4: KO PV=>SOM, 5: 50% Static, 6: 50% STP
 SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
 CTYPE_STIM = 1
