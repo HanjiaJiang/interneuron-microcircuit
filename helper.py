@@ -60,17 +60,12 @@ class Helper:
         # tweak connectivity
         if tweak_shallow:
             # based on RMSE of PSTH peak amplitutdes in L2/3 and L4
-            # self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.8, vip_factor=0.2)  # result with percentage
-            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.8, vip_factor=0.5)  # result without percentage
+            self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.2)
         if tweak_deep:
             # based on RMSE of PSTH peak amplitutdes in L5 and L6
             self.tweak_deep(pv_factor=0.5, som_factor=0.6, l5_factor=1.0, l6_factor=1.2)
         if tweak_tc:
-            # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.2, 1.2, 1.2) # shallow-percentage (582) + time-amplitude
-            # self.tweak_tc(1.0, 1.6, 1.0, 1.1, 1.3, 1.3, 1.3) # shallow-percentage (582) + time
-            # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.3, 1.3, 1.3) # shallow-percentage (582) + time (limited)
-            # self.tweak_tc(1.0, 1.5, 1.0, 1.2, 1.8, 1.8, 1.8) # shallow-no-percentage (585) + time-amplitude
-            self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.4, 1.4, 1.4) # shallow-no-percentage (585) + time ***
+            self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.2, 1.2, 1.2)
         # set module-relevant parameters
         self.module = "default"
         self.use_stp = use_stp

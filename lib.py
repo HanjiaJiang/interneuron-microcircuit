@@ -35,14 +35,14 @@ def define_filter(df, stp, data_type):
             if data_type == "secondary":
                 dict_filter = {
                     "0": {"conn": 3},
-                    "1": {"rbg_som_plus": 150, "rbg_vip_plus": 0, "conn": 2},
+                    "1": {"rbg_som_plus": 175, "rbg_vip_plus": 0, "conn": 2},
                     "3": {"rbg_som_plus": -400},
                     "4": {"conn": 4},
                     "6": {"conn": 6}
                 }
             else:
                 dict_filter = {
-                    "1": {"rbg_som_plus": 150, "rbg_vip_plus": 0, "conn": 4}
+                    "1": {"rbg_som_plus": 175, "rbg_vip_plus": 0, "conn": 4}
                 }
         dict_out = dict_filter[target] if target in dict_filter else {}
     return dict_out
