@@ -10,7 +10,7 @@
 # Copy necessary files for simulation
 root_folder="/home/jiang/git/interneuron-microcircuit-hj"
 rsync -auv $root_folder/model $root_folder/analysis $root_folder/biology $root_folder/conn \
-  $root_folder/STP $root_folder/makefig $root_folder/*.py $root_folder/*.csv .
+  $root_folder/STP $root_folder/*.py $root_folder/*.csv .
 
 # Initiate Snakemake workflow
 snakemake --unlock
