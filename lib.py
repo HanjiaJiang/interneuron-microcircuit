@@ -29,7 +29,7 @@ def define_filter(df, stp, data_type):
                 }
             else:
                 dict_filter = {
-                    "1": {"rbg_som_plus": 0, "rbg_vip_plus": -50}
+                    # "1": {"rbg_som_plus": 0, "rbg_vip_plus": -50}
                 }
         else:
             if data_type == "secondary":
@@ -153,15 +153,15 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
             xlims, ylims = (None, None), (None, None)
             # xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
             # ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
-            ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
-            ylims = (0.89, 1.05) if stp > 0 and target == 6 and ctype == "Exc" else ylims
+            # ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
+            # ylims = (0.89, 1.05) if stp > 0 and target == 6 and ctype == "Exc" else ylims
             plotctypestim(
                 xs, ys, target_in, ctypes, colors, xlims=xlims, ylims=ylims, err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
                 suffix=f"_{ctype}",
-                ax_position=[0.37, 0.18, 0.53, 0.55],
+                ax_position=[0.4, 0.18, 0.5, 0.55],
                 label_pri=legends_i["pri"],
                 label_sec=legends_i["sec"],
                 label_ter=legends_i["ter"],
@@ -332,8 +332,11 @@ def plotctypestim(
     set_frame_invisible(ax)
     ax.set_position(ax_position)
     ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
-    if auto_ylims[1] - auto_ylims[0] < 0.5:
+    ylim_span = auto_ylims[1] - auto_ylims[0]
+    if ylim_span < 0.5:
         ax.yaxis.set_major_locator(ticker.MultipleLocator(0.1))
+    if ylim_span < 0.25:
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.05))
     # ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%0.1f'))
     set_frame_thickness(ax)
     # Set broken axis
