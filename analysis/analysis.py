@@ -59,6 +59,7 @@ class Analysis:
             self.wrap_raster((stop + 400, stop + 600.0))
         if self.stim_dict["ctype_stims"]["n_repeat"] > 0:
             self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"])
+        self.handle_grids()
         self.save_results()
         if self.save_data:
             self.make_heatmaps()
@@ -73,21 +74,41 @@ class Analysis:
         newcmp = ListedColormap(vals)
         return newcmp
 
-    def make_heatmaps(self):
-        """Make heatmaps for connection probability, PSC, and STP weight modification."""
-        subtypes = self.populations["subtype"].values.tolist()
+    def handle_grids(self):
         # Connection probability
-        prob_grid = np.concatenate(
+        self.prob_grid = np.concatenate(
             (
                 self.net_dict["conn_probs"],
                 np.array([self.stim_dict["conn_probs_th"]]).T,
             ),
             axis=1,
         )
+        # PSC
+        self.weight_grid = copy.deepcopy(self.network.psc_means)
+        self.weight_grid[self.prob_grid == 0.0] = 0.0
+        # STP weight scaling
+        if "w_mod_stp" in self.net_dict:
+            w_mod_stp = self.net_dict["w_mod_stp"]
+            w_mod_stp = np.concatenate(
+                (
+                    np.array(w_mod_stp),
+                    # Thalamic input; only compensating for U
+                    np.array([[2.5, 1.43, 1.0, 1.0, 2.5, 1.43, 20.0, 2.5, 1.43, 1.0, 2.5, 1.43, 1.0]]).T,
+                ),
+                axis=1,
+            )
+            w_mod_stp[w_mod_stp==1] = 0
+            self.w_mod_stp = w_mod_stp
+            self.rdict["results_stpwmod"] = pd.DataFrame(data=w_mod_stp, columns=self.net_dict["populations"] + ["Eth"])
+
+    def make_heatmaps(self):
+        """Make heatmaps for connection probability, PSC, and STP weight modification."""
+        subtypes = self.populations["subtype"].values.tolist()
+        # Connection probability
         formatter = lambda x, pos: f"{100*x:.1f}"
         cmap = self.make_cmap()
         plots.plotgrid(
-            prob_grid,
+            self.prob_grid,
             subtypes + [r"$\mathrm{Exc_{th}}$"],
             subtypes[::-1],
             "Connection probability (%)",
@@ -104,10 +125,7 @@ class Analysis:
             alpha=None,
             flags="biology/biology_conn-flags.csv",
         )
-
         # PSC
-        self.weight_grid = copy.deepcopy(self.network.psc_means)
-        self.weight_grid[prob_grid == 0.0] = 0.0
         if not self.has_stp:
             plots.plotgrid(
                 self.weight_grid,
@@ -120,39 +138,10 @@ class Analysis:
                 pname="psc_static",
                 spath=self.path,
             )
-
-        # STP weight modification (scaling factors)
+        # STP weight scaling
         if "w_mod_stp" in self.net_dict:
-            w_mod_stp = self.net_dict["w_mod_stp"]
-            w_mod_stp = np.concatenate(
-                (
-                    np.array(w_mod_stp),
-                    # Thalamic input; only compensating for U
-                    np.array(
-                        [
-                            [
-                                2.5,
-                                1.43,
-                                1.0,
-                                1.0,
-                                2.5,
-                                1.43,
-                                20.0,
-                                2.5,
-                                1.43,
-                                1.0,
-                                2.5,
-                                1.43,
-                                1.0,
-                            ]
-                        ]
-                    ).T,
-                ),
-                axis=1,
-            )
-            w_mod_stp[w_mod_stp==1] = 0
             plots.plotgrid(
-                w_mod_stp,
+                self.w_mod_stp,
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 None,  # scaling factor has no unit
@@ -219,6 +208,7 @@ class Analysis:
             "results_pop": copy.deepcopy(self.populations),
             "results_lyr": copy.deepcopy(self.layers),
             "results_frs": {},
+            "results_stpwmod": {},
         }
         # Suffix for plot filenames
         if isinstance(suffix, str):
