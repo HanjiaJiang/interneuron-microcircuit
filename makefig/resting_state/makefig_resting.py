@@ -3,7 +3,10 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
 
+#name_root = 'resting_state_ax2'
 name_root = 'resting_state_tc'
+#name_root = 'resting_state_best2'
+#name_root = 'resting_state_best3'
 
 # cm per inch
 cm_per_inch = 2.54
@@ -22,6 +25,18 @@ figure_size_inch = (figure_size_cm[0]/cm_per_inch + border_width, figure_size_cm
 # calculate figure left and bottom boundaries in cm
 figure_left_side = -(w_raster_fr + w_corr_cvisi)
 figure_bottom_side = -(h_panel + h_space)
+
+# label text
+if name_root == "resting_state":
+    text_static = "Model with static synapses (Base)"
+    text_stp = "Model with STP (Base-STP)"
+elif name_root == "resting_state_tc":
+    text_static = "Model with static synapses (TC-adjusted)"
+    text_stp = "Model with STP (TC-adjusted-STP)"
+else:
+    text_static = "Model with static synapses"
+    text_stp = "Model with STP"
+
 
 #####################################
 def panel_label(s,pos, size=12, bold=True):
@@ -80,7 +95,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[0,0])
     plt.axis('off')
     panel_label('A', panel_label_pos)
-    panel_label('Model with static synapses (TC-adjusted)', panel_title_pos, size=8, bold=False)
+    panel_label(text_static, panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[0,1])
     plt.axis('off')
@@ -95,7 +110,7 @@ def some_matplotlib_figure(
     plt.subplot(gs[1,0])
     plt.axis('off')
     panel_label('B', panel_label_pos)
-    panel_label('Model with STP (TC-adjusted-STP)', panel_title_pos, size=8, bold=False)
+    panel_label(text_stp, panel_title_pos, size=8, bold=False)
 
     plt.subplot(gs[1,1])
     plt.axis('off')
