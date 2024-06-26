@@ -99,7 +99,9 @@ class Analysis:
             )
             w_mod_stp[w_mod_stp==1] = 0
             self.w_mod_stp = w_mod_stp
-            self.rdict["results_stpwmod"] = pd.DataFrame(data=w_mod_stp, columns=self.net_dict["populations"] + ["Eth"])
+            df_stpwmod = pd.DataFrame(data=w_mod_stp, columns=self.net_dict["populations"] + ["Eth"])
+            df_stpwmod["populations"] = self.net_dict["populations"]
+            self.rdict["results_stpwmod"] = df_stpwmod
 
     def make_heatmaps(self):
         """Make heatmaps for connection probability, PSC, and STP weight modification."""

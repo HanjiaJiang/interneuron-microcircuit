@@ -101,6 +101,33 @@ class Scan:
         else:
             print("{} reading empty!".format(key))
 
+    def wrap_stpwmod(self):
+        if "stpwmod" not in self.results or self.results["stpwmod"] is None:
+            print("wrap_stpwmod(): No data!")
+            return
+        df = self.results["stpwmod"].copy()
+        df.to_csv(os.path.join(self.rdir, "wrap_stpwmod.csv"), index=False)
+        df_mean = df.groupby(["populations"]).mean().reset_index()
+        df_plot = keep_df_numbers(df_mean).drop(columns=self.svar_names)
+        subtypes = self.populations["subtype"].values.tolist()
+        # plot
+        plots.plotgrid(
+            df_plot.values,
+            subtypes + [r"$\mathrm{Exc_{th}}$"],
+            subtypes[::-1],
+            None,  # scaling factor has no unit
+            bounds=(0.5, 100.0),
+            anno_exclude=0.0,
+            anno_round=2,
+            anno_size=4,
+            figsize=(3.4, 3.4),
+            cmap="Greens",
+            pname="w_mod_stp",
+            spath=self.rdir,
+            logscale=True,
+            plot_pad=0.3,
+        )
+
     def get_mean_sd_sem(self, df_in, group_variables, data_variables):
         df_out = df_in.groupby(group_variables).mean().reset_index()
         for variable in data_variables:
@@ -672,7 +699,7 @@ class Scan:
             vmin=3.0, vmax=6.0, dimensions=dimension_dict,
             value_unit="ms", ylabelpad=10, tickinterval=2)
 
-def keep_df_numbers(df_in, group_cols):
+def keep_df_numbers(df_in, group_cols=[]):
     """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
     df_out = df_in.select_dtypes(include=["number"])
     for col in group_cols:
@@ -692,6 +719,7 @@ def main():
     scan.load(inputs, "results_pop-ter.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
+    scan.load(inputs, "results_stpwmod.csv")
 
     # Ground state
     scan.wrap_fr_mean()
@@ -699,6 +727,9 @@ def main():
     scan.wrap_fr_median()
     scan.wrap_ai()
     scan.wrap_contributions()
+
+    # STP weight scaling
+    scan.wrap_stpwmod()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])

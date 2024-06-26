@@ -4,7 +4,7 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE THE NAME OF THE COMPOSITE FIGURE TO BE GENERATED ##########
-composite_figure_name_root = 'stp-abc'
+composite_figure_name_root = 'stp_abc'
 
 ########## GIVE PANEL FILE NAMES ##########
 file_a1 = {"name": "stpfit_L23E-L4E", "width": 1.7, "height": 1.7}

@@ -18,7 +18,7 @@ for file in "$directory"/*; do
     mkdir -p $snake
     rsync -a $file $snake/Snakefile
     rsync -a snakemake/*.json snakemake/*.sh $snake
-    rsync -a model analysis biology conn STP makefig *.py *.csv $snake
+    rsync -a model analysis biology conn STP *.py *.csv $snake
   fi
 done
 
