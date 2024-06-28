@@ -60,10 +60,10 @@ class Analysis:
         if self.stim_dict["ctype_stims"]["n_repeat"] > 0:
             self.ctype_stim.calc_ctype_stim(self.stim_dict["ctype_stims"])
         self.handle_grids()
+        self.calc_stp_steady_weight()
         self.save_results()
         if self.save_data:
             self.make_heatmaps()
-        self.calc_stp_steady_weight()
 
     def make_cmap(self):
         N = 256
@@ -211,6 +211,8 @@ class Analysis:
             "results_lyr": copy.deepcopy(self.layers),
             "results_frs": {},
             "results_stpwmod": {},
+            "results_stprsw": {},
+            "results_stpflags": {},
         }
         # Suffix for plot filenames
         if isinstance(suffix, str):
@@ -513,9 +515,16 @@ class Analysis:
             w_mod_stp = np.ones(arr.shape)
         mask = (arr==0)&(weight_grid!=0)&(w_mod_stp==1)
         arr[mask] = weight_grid[mask]
+        # record for parameter scan case
+        df_arr = pd.DataFrame(data=arr, columns=self.net_dict["populations"])
+        df_arr["populations"] = self.net_dict["populations"]
+        self.rdict["results_stprsw"] = df_arr
         # make flags for *
         flags = np.zeros(arr.shape)
         flags[mask] = 1
+        df_flags = pd.DataFrame(data=flags, columns=self.net_dict["populations"])
+        df_flags["populations"] = self.net_dict["populations"]
+        self.rdict["results_stpflags"] = df_flags
         # plot
         plots.plotgrid(
             arr,

@@ -101,6 +101,33 @@ class Scan:
         else:
             print("{} reading empty!".format(key))
 
+    def wrap_stprsw(self):
+        if "stprsw" not in self.results or "stpflags" not in self.results \
+            or self.results["stpwmod"] is None or self.results["stpflags"] is None:
+            print("wrap_stpwmod(): No data!")
+            return
+        df_rsw = self.results["stprsw"].copy()
+        df_flags = self.results["stpflags"].copy()
+        df_rsw[df_rsw==0] = np.nan
+        df_rsw_mean = df_rsw.groupby(["populations"]).mean().reset_index()
+        df_rsw_plot = keep_df_numbers(df_rsw_mean).drop(columns=self.svar_names)
+        df_flags_mean = df_flags.groupby(["populations"]).mean().reset_index()
+        df_flags_plot = keep_df_numbers(df_flags_mean).drop(columns=self.svar_names)
+        # plot
+        subtypes = self.populations["subtype"].values.tolist()
+        plots.plotgrid(
+            df_rsw_plot.values,
+            subtypes,
+            subtypes[::-1],
+            "PSC (pA)",
+            bounds=(-750, 750),
+            anno_round=1,
+            anno_size=2.5,
+            pname="psc_stp",
+            spath=self.rdir,
+            flags=df_flags_plot.values,
+        )
+
     def wrap_stpwmod(self):
         if "stpwmod" not in self.results or self.results["stpwmod"] is None:
             print("wrap_stpwmod(): No data!")
@@ -109,8 +136,8 @@ class Scan:
         df.to_csv(os.path.join(self.rdir, "wrap_stpwmod.csv"), index=False)
         df_mean = df.groupby(["populations"]).mean().reset_index()
         df_plot = keep_df_numbers(df_mean).drop(columns=self.svar_names)
-        subtypes = self.populations["subtype"].values.tolist()
         # plot
+        subtypes = self.populations["subtype"].values.tolist()
         plots.plotgrid(
             df_plot.values,
             subtypes + [r"$\mathrm{Exc_{th}}$"],
@@ -720,6 +747,8 @@ def main():
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
     scan.load(inputs, "results_stpwmod.csv")
+    scan.load(inputs, "results_stprsw.csv")
+    scan.load(inputs, "results_stpflags.csv")
 
     # Ground state
     scan.wrap_fr_mean()
@@ -728,8 +757,9 @@ def main():
     scan.wrap_ai()
     scan.wrap_contributions()
 
-    # STP weight scaling
+    # STP synaptic weights
     scan.wrap_stpwmod()
+    scan.wrap_stprsw()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])

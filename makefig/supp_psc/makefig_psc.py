@@ -4,7 +4,7 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-name_root = 'psc'
+name_root = 'supp_psc'
 
 ########## GIVE PANEL FILE NAMES ##########
 plot_width_inch, plot_height_inch = 3.3, 3.3
