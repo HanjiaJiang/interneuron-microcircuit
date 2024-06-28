@@ -89,7 +89,7 @@ class STPwfit:
         print(f"Original model firing rates:\n{self.stat_frs}")
 
         # Get ISI data
-        self.get_all_isi()
+        # self.get_all_isi()
 
         # Fit (must use network, which has STP)
         self.loop_projections(
@@ -231,9 +231,9 @@ class STPwfit:
         spk_ts_ = np.round(spk_ts_, decimals=1)
 
         # print and save spikes
-        tmp_str = "spikes: " + ", ".join([f"{t:.1f}" for t in spk_ts_])
-        print(tmp_str)
-        self.log += tmp_str + "\n"
+        # tmp_str = "spikes: " + ", ".join([f"{t:.1f}" for t in spk_ts_])
+        # print(tmp_str)
+        # self.log += tmp_str + "\n"
 
         # iterate until desired closeness reached
         for i in range(self.itr_dict["itr_limit"]):
@@ -261,19 +261,20 @@ class STPwfit:
 
             # get resultant weight
             stp_steady_weight = self.get_weight_record(wr)
-            tmp_str = "{}. step, static, initial, steady={:.1f}, {:.1f}, {:.1f}, {:.1f}\n".format(
-                i, step, stat_weight, stp["weight"], stp_steady_weight
-            )
-            self.log += tmp_str
+            # tmp_str = "{}. step, static, initial, steady={:.1f}, {:.1f}, {:.1f}, {:.1f}\n".format(
+            #     i, step, stat_weight, stp["weight"], stp_steady_weight
+            # )
+            # self.log += tmp_str
 
             # modify initial weight according to result
             deviation = stat_weight - stp_steady_weight
             if abs(deviation) < step:
                 step *= 0.5
             if abs(deviation) < self.itr_dict["dev_cri"]:
-                tmp_str = "deviation={:.2}".format(deviation) + "\n"
-                print(tmp_str)
-                self.log += tmp_str
+                if save_log:
+                    tmp_str = "deviation={:.2}".format(deviation) + "\n"
+                    print(tmp_str)
+                    self.log += tmp_str
                 break
             stp["weight"] += np.sign(deviation) * step
 
@@ -287,6 +288,7 @@ class STPwfit:
                 )
                 print(tmp_str)
                 self.log += tmp_str
+                os.system(f"> STPwfit_expired_{pre_type}=>{post_idx}.txt")
 
         return stp["weight"]
 
