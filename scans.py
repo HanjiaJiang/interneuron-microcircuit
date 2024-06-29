@@ -102,6 +102,7 @@ class Scan:
             print("{} reading empty!".format(key))
 
     def wrap_stprsw(self):
+        """Plot the resting-state synaptic weights for STP model version."""
         if "stprsw" not in self.results or "stpflags" not in self.results \
             or self.results["stpwmod"] is None or self.results["stpflags"] is None:
             print("wrap_stpwmod(): No data!")
@@ -120,12 +121,13 @@ class Scan:
             subtypes,
             subtypes[::-1],
             "PSC (pA)",
-            bounds=(-750, 750),
+            bounds=(-400, 400),
             anno_round=1,
             anno_size=2.5,
             pname="psc_stp",
             spath=self.rdir,
             flags=df_flags_plot.values,
+            cmap_light_factor=0.35,
         )
 
     def wrap_stpwmod(self):

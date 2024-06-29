@@ -134,11 +134,12 @@ class Analysis:
                 subtypes + [r"$\mathrm{Exc_{th}}$"],
                 subtypes[::-1],
                 "PSC (pA)",
-                bounds=(-750, 750),
+                bounds=(-400, 400),
                 anno_round=1,
                 anno_size=2.5,
                 pname="psc_static",
                 spath=self.path,
+                cmap_light_factor=0.35,
             )
         # STP weight scaling
         if "w_mod_stp" in self.net_dict:

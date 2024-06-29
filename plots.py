@@ -25,6 +25,7 @@ import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.colors as mplcolors
+from matplotlib.colors import ListedColormap
 import matplotlib.patches as patches
 import matplotlib.ticker as ticker
 from scipy.signal import savgol_filter
@@ -647,6 +648,7 @@ def plotgrid(
     anno_round=0,
     anno_size=5,
     cmap="RdBu",
+    cmap_light_factor=0.0,
     figsize=(3.3, 3.3),
     alpha=0.5,
     cbar_shrink=0.65,
@@ -681,6 +683,11 @@ def plotgrid(
         cmap_ = cmap
     else:
         cmap_ = mpl.colormaps["binary"]
+    # lighten the colormap with a factor between 0 (no change) and 1 (white)
+    if cmap_light_factor > 0 and cmap_light_factor < 1:
+        arr = cmap_(np.linspace(0, 1, 256))
+        arr += (np.ones(arr.shape) - arr) * cmap_light_factor
+        cmap_ = ListedColormap(arr)
     cmap_.set_bad(color="white")
     cx = plt.imshow(
         data,
