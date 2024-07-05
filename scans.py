@@ -140,12 +140,13 @@ class Scan:
         df_plot = keep_df_numbers(df_mean).drop(columns=self.svar_names)
         # plot
         subtypes = self.populations["subtype"].values.tolist()
+        formatter = lambda x, pos: f"{x:.1f}"
         plots.plotgrid(
             df_plot.values,
             subtypes + [r"$\mathrm{Exc_{th}}$"],
             subtypes[::-1],
             None,  # scaling factor has no unit
-            bounds=(0.5, 100.0),
+            bounds=(0.3, 30.0),
             anno_exclude=0.0,
             anno_round=2,
             anno_size=4,
@@ -153,8 +154,10 @@ class Scan:
             cmap="Greens",
             pname="w_mod_stp",
             spath=self.rdir,
+            cbar_fmt=formatter,
             logscale=True,
             plot_pad=0.3,
+            cmap_light_factor=0.35,
         )
 
     def get_mean_sd_sem(self, df_in, group_variables, data_variables):
