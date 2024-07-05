@@ -271,7 +271,7 @@ class STPwfit:
             if abs(deviation) < step:
                 step *= 0.5
             if abs(deviation) < self.itr_dict["dev_cri"]:
-                if save_log:
+                if self.save_log:
                     tmp_str = "deviation={:.2}".format(deviation) + "\n"
                     print(tmp_str)
                     self.log += tmp_str
