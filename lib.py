@@ -28,9 +28,7 @@ def define_filter(df, stp, data_type):
                     "6": {"conn": 5}
                 }
             else:
-                dict_filter = {
-                    # "1": {"rbg_som_plus": 0, "rbg_vip_plus": -50}
-                }
+                dict_filter = {}
         else:
             if data_type == "secondary":
                 dict_filter = {
@@ -60,13 +58,14 @@ def save_ctypestim_stats(stats_list, labels, save_path):
             float_format="%.4f")
 
 def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_groupby=[],
-    xlims_secondary=(None, None), ylims_secondary=(None, None), disable_legend=False,
-    ax_position=None, plot_secondary=True):
+    xlims_secondary=(None, None), ylims_secondary=(None, None), plot_secondary=True,
+    secondary_ax=None, secondary_legend=True):
     """Wrap function for the results and plots of cell-type-specific stimulation."""
     df_primary = results["pop"]
     if "ctypestim-target" not in df_primary:
         print("wrap_ctypestim(): No cell-type-specific stimulation data.")
         return
+    print("Running wrap_ctypestim() ...")
     # Headers for firing rate
     col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
     # Headers for stimulation level
@@ -75,15 +74,12 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
     filter_1 = define_filter(None, stp, "primary")
     data_primary, df_stats_primary = get_ctypestim_data(
         results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_1)
-    filter_2 = define_filter(results["pop"], stp, "secondary")
+    filter_2 = define_filter(results["pop"], stp, "secondary") if plot_secondary else {}
     data_sec, df_stats_sec = get_ctypestim_data(
         results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_2)
-    filter_3 = define_filter(results["pop"], stp, "tertiary")
+    filter_3 = define_filter(results["pop"], stp, "tertiary") if plot_secondary else {}
     data_ter, df_stats_ter = get_ctypestim_data(
         results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_3)
-    if not plot_secondary:
-        data_sec = []
-        data_ter = []
     # Save statistical test results
     stats_list = [df_stats_primary, df_stats_sec, df_stats_ter]
     labels = ["primary", "secondary", "tertiary"]
@@ -154,11 +150,11 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
         )
         # Make plot for secondary data
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
-        if disable_legend or str(target) not in legends:
+        if not secondary_legend or str(target) not in legends:
             legends_i = {"pri": None, "sec": None, "ter": None}
         else:
             legends_i = legends[str(target)]
-        ax_position = [0.4, 0.18, 0.5, 0.55] if ax_position is None else ax_position
+        secondary_ax = [0.4, 0.18, 0.5, 0.55] if secondary_ax is None else secondary_ax
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
             plotctypestim(
                 xs, ys, target_in, ctypes, colors,
@@ -167,7 +163,7 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
                 suffix=f"_{ctype}",
-                ax_position=ax_position,
+                secondary_ax=secondary_ax,
                 label_pri=legends_i["pri"],
                 label_sec=legends_i["sec"],
                 label_ter=legends_i["ter"],
@@ -268,7 +264,7 @@ def plotctypestim(
     font_size=5, label_pad=1,
     keep=["Exc", "PV", "SOM", "VIP"],
     suffix="",
-    ax_position=[0.35, 0.18, 0.55, 0.75],
+    secondary_ax=[0.35, 0.18, 0.55, 0.75],
     label_pri=None,
     label_sec=None,
     label_ter=None,
@@ -336,7 +332,7 @@ def plotctypestim(
     ax.set_ylabel("$r_\mathrm{norm}$", fontsize=font_size, labelpad=label_pad)
     ax.tick_params(axis="both", labelsize=font_size, pad=1)
     set_frame_invisible(ax)
-    ax.set_position(ax_position)
+    ax.set_position(secondary_ax)
     ax.xaxis.set_major_locator(ticker.MultipleLocator(xs[-1]/2))
     ylim_span = auto_ylims[1] - auto_ylims[0]
     if ylim_span < 0.5:
