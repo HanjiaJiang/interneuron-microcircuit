@@ -202,6 +202,7 @@ def plot_th_heatmap_d3(
         plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
+# Not using
 def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
     len_A = len(set(df[var_names[0]]))
     len_B = len(set(df[var_names[1]]))

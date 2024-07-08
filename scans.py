@@ -35,8 +35,8 @@ class Scan:
         # Copy a simulation for reference
         if not self.on_pc:
             os.system(f"cp -pr {self.scan_dirs[0]} result")
-        # Copy a raster plot
-        os.system(f"cp {self.rdir}/{os.path.basename(self.scan_dirs[0])}/plotraster* {self.rdir}")
+            # Copy a raster plot
+            os.system(f"cp {self.rdir}/{os.path.basename(self.scan_dirs[0])}/plotraster* {self.rdir}")
 
     def load_timer(self):
         """Load timer data and print statistics."""
@@ -61,6 +61,7 @@ class Scan:
         """Load result data from scanned directories."""
         # File name
         key = fn.split(".")[0].split("_")[1]
+        print(f"Running load() ... ({key})")
         # Load all-data file if exists
         if os.path.isfile(fn):
             self.results[key] = pd.read_csv(fn)
@@ -97,9 +98,8 @@ class Scan:
                 self.results[key] = copy.deepcopy(read)
         # Save all to one .csv file
         if isinstance(self.results[key], pd.DataFrame):
+            print(f"load(): Save all data to {fn}!")
             self.results[key].to_csv(fn, index=False)
-        else:
-            print("{} reading empty!".format(key))
 
     def wrap_stprsw(self):
         """Plot the resting-state synaptic weights for STP model version."""
@@ -112,6 +112,7 @@ class Scan:
         if len(df_rsw) == 0 or len(df_flags) == 0:
             print("wrap_stprsw(): No data!")
             return
+        print("Running wrap_stprsw() ...")
         df_rsw[df_rsw==0] = np.nan
         df_rsw_mean = df_rsw.groupby(["populations"]).mean().reset_index()
         df_rsw_plot = keep_df_numbers(df_rsw_mean).drop(columns=self.svar_names)
@@ -137,6 +138,7 @@ class Scan:
         if "stpwmod" not in self.results or self.results["stpwmod"] is None:
             print("wrap_stpwmod(): No data!")
             return
+        print("Running wrap_stpwmod() ...")
         df = self.results["stpwmod"].copy()
         df.to_csv(os.path.join(self.rdir, "wrap_stpwmod.csv"), index=False)
         df_mean = df.groupby(["populations"]).mean().reset_index()
@@ -181,6 +183,7 @@ class Scan:
         columns = self.svar_names
         if "seed" not in self.results["pop"] or "pC_per_s_exc" not in self.results["pop"]:
             return
+        print("Running wrap_contributions() ...")
         df = keep_df_numbers(self.results["pop"], columns + ["seed"])
         save_path = os.path.join(self.rdir, "wrap_contributions")
         os.system(f"mkdir -p {save_path}")
@@ -204,6 +207,7 @@ class Scan:
         if "frs" not in self.results or self.results["frs"] is None:
             print("wrap_fr_median(): No data for frs!")
             return
+        print("Running wrap_fr_median() ...")
         # keep only "number" columns + specified column(s)
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
@@ -233,6 +237,7 @@ class Scan:
         if "frs" not in self.results or self.results["frs"] is None:
             print("wrap_fr_mean(): No data for frs!")
             return
+        print("Running wrap_fr_mean() ...")
         df_ = keep_df_numbers(self.results["frs"], ["layer", "subtype"])
         df = df_.groupby(["layer", "subtype"]).mean().reset_index()
         # data
@@ -256,6 +261,7 @@ class Scan:
         if "pop" not in self.results or self.results["pop"] is None:
             print("wrap_fr_by_group(): No data for pop!")
             return
+        print("Running wrap_fr_by_group() ...")
         df_ = keep_df_numbers(self.results["pop"], ["layer", "subtype"])
         # calculate by group
         groupby_names = [self.svar_names[i] for i in groupby]
@@ -284,6 +290,7 @@ class Scan:
         if "lyr" not in self.results:
             print("wrap_ai(): No data for lyr!")
             return
+        print("Running wrap_ai() ...")
         # Data
         df_lyr = self.results["lyr"]
         df_ = keep_df_numbers(df_lyr, ["layer"])
@@ -324,6 +331,7 @@ class Scan:
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_psth(): No data for tha-psth!")
             return
+        print("Running wrap_psth() ...")
         df = self.results["tha-psth"]
         xs = sorted(list(set(df["time"])))
         cols = list(filter(lambda k: "L" in k, df.columns))
@@ -360,6 +368,7 @@ class Scan:
 
     def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0,
         percentage=True, seed_average_at="before"):
+        print("Running heatmap_rmse() ...")
         # Prepare data
         df = copy.deepcopy(self.results['pop'])
         df = keep_df_numbers(df, [data_name, criteria])
@@ -454,6 +463,7 @@ class Scan:
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_th_heatmap(): No data for tha-psth!")
             return
+        print("Running wrap_th_heatmap() ...")
         df = copy.deepcopy(self.results["tha-psth"])
         populations = self.populations["populations"].values.tolist()
         tfl = pd.read_csv("biology/biology_psth-layer.csv")
@@ -546,12 +556,11 @@ def main():
     # Prepare
     inputs = sys.argv[5:]
     svar_names = sys.argv[1:5]
+    os.environ["XDG_SESSION_TYPE"] = "xcb"
 
     # Initialize and load
-    scan = Scan(inputs=sys.argv[5:], svar_names=sys.argv[1:5])
+    scan = Scan(inputs=inputs, svar_names=svar_names)
     scan.load(inputs, "results_pop.csv")
-    scan.load(inputs, "results_pop-sec.csv")
-    scan.load(inputs, "results_pop-ter.csv")
     scan.load(inputs, "results_lyr.csv")
     scan.load(inputs, "results_frs.csv")
     scan.load(inputs, "results_stpwmod.csv")
@@ -563,7 +572,7 @@ def main():
     scan.wrap_fr_by_group()
     scan.wrap_fr_median()
     scan.wrap_ai()
-    scan.wrap_contributions()
+    # scan.wrap_contributions()
 
     # STP synaptic weights
     scan.wrap_stpwmod()
@@ -573,7 +582,7 @@ def main():
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
-    if "paradox" in scan.svar_names:
+    if "e2e_factor" in scan.svar_names:
         extra_groupby = scan.svar_names[:3]
     else:
         extra_groupby = []
@@ -594,14 +603,8 @@ def main():
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
         value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
     )
-
     scan.wrap_psth(groupby=[0, 1, 2])
 
-    # makefig
-    try:
-        os.system("rsync -a result/*.png result/*.eps makefig")
-    except:
-        pass
 
 if __name__ == "__main__":
     main()
