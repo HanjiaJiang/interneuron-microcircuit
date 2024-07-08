@@ -104,8 +104,8 @@ class Scan:
     def wrap_stprsw(self):
         """Plot the resting-state synaptic weights for STP model version."""
         if "stprsw" not in self.results or "stpflags" not in self.results \
-            or self.results["stpwmod"] is None or self.results["stpflags"] is None:
-            print("wrap_stpwmod(): No data!")
+            or len(self.results["stprsw"]) == 0 or len(self.results["stpflags"]) == 0:
+            print("wrap_stprsw(): No data!")
             return
         df_rsw = self.results["stprsw"].copy()
         df_flags = self.results["stpflags"].copy()
@@ -138,6 +138,8 @@ class Scan:
         df.to_csv(os.path.join(self.rdir, "wrap_stpwmod.csv"), index=False)
         df_mean = df.groupby(["populations"]).mean().reset_index()
         df_plot = keep_df_numbers(df_mean).drop(columns=self.svar_names)
+        if "seed" in df_plot.columns:
+            df_plot = df_plot.drop(columns=["seed"])
         # plot
         subtypes = self.populations["subtype"].values.tolist()
         formatter = lambda x, pos: f"{x:.1f}"
