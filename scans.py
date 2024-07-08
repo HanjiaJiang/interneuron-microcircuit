@@ -318,172 +318,6 @@ class Scan:
             suffix=suffix_ai,
         )
 
-    def get_ctypestim_data(self, key, col_lvl, col_fr):
-        if key not in self.results or self.results[key] is None:
-            return [], []
-        df_in = self.results[key]
-        df_stats = pd.DataFrame(data=dict(stimulated=[], observed=[], level=[], diff=[], p=[], p_greater=[], p_less=[]))
-        data = {}
-        for levels, group in df_in.groupby(["ctype_stim"]):
-            # get group data (numbers only)
-            df_tmp = keep_df_numbers(group, [])
-            # X values: stimulation levels
-            xs = group[col_lvl].iloc[0].values
-            # Y values: average firing rates in response to stimulation
-            ys = df_tmp.groupby(["pop_idx"]).mean().reset_index()[col_fr].values
-            # Code for stimulation
-            ctype_stim = levels[0]
-            # Get target index from data (not necessarily equal to ctype_stim)
-            target = int(group["ctypestim-target"].iloc[0])
-            # Save data
-            dict_target = {}
-            dict_target["target"] = target
-            dict_target["xs"] = xs
-            dict_target["ys"] = ys
-            dict_target["sem"] = df_tmp.groupby(["pop_idx"]).sem().reset_index()[col_fr].values
-            # Do statistical tests
-            sig_data = np.zeros(ys.shape)
-            for a, (levels_b, group_b) in enumerate(df_tmp.groupby(["pop_idx"])):
-                pop = levels_b[0]
-                for i, col in enumerate(col_fr):
-                    values = group_b[col].values
-                    if i==0:
-                        p, p_greater, p_less = 10.0, 10.0, 10.0
-                    else:
-                        t, p = scipy.stats.ttest_1samp(values, 1.0)
-                        t, p_greater = scipy.stats.ttest_1samp(values, 1.0, alternative="greater")
-                        t, p_less = scipy.stats.ttest_1samp(values, 1.0, alternative="less")
-                    stimulated = self.populations["populations"][target]
-                    observed = self.populations["populations"][pop]
-                    dict_tmp = dict(stimulated=[stimulated], observed=[observed], level=[col_fr.index(col)], diff=[np.mean(values)-1.0], p=[p], p_greater=[p_greater], p_less=[p_less])
-                    df_stats = pd.concat((df_stats, pd.DataFrame(data=dict_tmp)), axis=0)
-                    sig_data[a, i] = p
-            dict_target["p"] = sig_data
-            data[str(int(ctype_stim))] = dict_target
-        return data, df_stats
-
-    def define_inset(self):
-        inset_locs = [
-            [(0.65, 0.2, 0.3, 0.2)], [(0.11, 0.69, 0.3, 0.2)], [0], [(0.15, 0.78, 0.3, 0.2)],
-            [(0.3, 0.15, 0.3, 0.2)], [0], [(0.3, 0.15, 0.3, 0.2)]
-            ]
-        right_arrow = r"$\rightarrow$"
-        up_arrow = r"$\uparrow$"
-        down_arrow = r"$\downarrow$"
-        rbg = "$r_\mathrm{bg}$"
-        if self.stp == 0:
-            inset_ctypes = [None, ["VIP"], None, ["Exc"], None, None, ["Exc"]]
-            ter_l23_pv_string = f"{rbg}{down_arrow} (VIP)"
-        else:
-            inset_ctypes = [["Exc"], ["VIP"], None, ["Exc"], ["SOM"], None, ["Exc"]]
-            ter_l23_pv_string = f"{rbg}{up_arrow} (SOM), Static PV{right_arrow}SOM"
-        inset_legends = [
-            [{"pri": "Original", "sec": f"Static\nExc{right_arrow}SOM", "ter": ""}],
-            [{"pri": "Original", "sec": f"{rbg}{up_arrow} (SOM)", "ter": ter_l23_pv_string}],
-            [{"pri": "Original", "sec": "", "ter": ""}],
-            [{"pri": "Original", "sec": f"{rbg}{down_arrow} (SOM)", "ter": ""}],
-            [{"pri": "Original", "sec": f" Static PV{right_arrow}SOM", "ter": ""}],
-            [{"pri": "Original", "sec": "", "ter": ""}],
-            [{"pri": "Original", "sec": f" 50% SOM{right_arrow}PV", "ter": ""}],
-            ]
-        return inset_locs, inset_ctypes, inset_legends
-
-    def wrap_ctypestim(self):
-        """Wrap function for the results and plots of cell-type-specific stimulation."""
-        # define insets
-        inset_locs, inset_ctypes, inset_legends = self.define_inset()
-        # Load primary data (df)
-        df_primary = self.results["pop"]
-        if "ctype_stim" not in df_primary or df_primary["ctype_stim"].values[0] < 0:
-            print("wrap_ctypestim(): No cell-type-specific stimulation data.")
-            return
-        # Headers for firing rate
-        col_fr = list(filter(lambda k: "ctypestim_frs-norm_" in k, df_primary.columns))
-        # Headers for stimulation level
-        col_lvl = list(filter(lambda k: "ctypestim_levels_" in k, df_primary.columns))
-        # Load primary data (plot)
-        data_primary, df_stats_primary = self.get_ctypestim_data("pop", col_lvl, col_fr)
-        # Load secondary data (plot)
-        data_sec, df_stats_sec = self.get_ctypestim_data("pop-sec", col_lvl, col_fr)
-        # Load tertiary data (plot)
-        data_ter, df_stats_ter = self.get_ctypestim_data("pop-ter", col_lvl, col_fr)
-        # Save statistical test results
-        df_stats_primary.to_csv(os.path.join(self.rdir, f"ctypestim_stats.csv"), index=False, float_format="%.4f")
-        df_level8 = df_stats_primary[df_stats_primary["level"]==8]
-        df_level8.to_csv(os.path.join(self.rdir, f"ctypestim_stats_level8.csv"), index=False, float_format="%.4f")
-        # Plot
-        for i, (key, value) in enumerate(data_primary.items()):
-            # The target (actually stimulated population) index
-            target = value["target"]
-            # Set additional elements in the plot
-            # 1. inset cell types and positions for different cases
-            inset_loc = inset_locs[target] if target < len(inset_locs) else 0
-            inset_ctype = inset_ctypes[target] if target < len(inset_ctypes) else None
-            inset_legend = inset_legends[target] if target < len(inset_legends) else None
-            # Set populations of interest
-            if target in [0, 1, 2, 3]:
-                poi = [0, 1, 2, 3]
-            else:
-                poi = [4, 5, 6]
-            # Get primary data
-            xs = value["xs"]
-            ys = value["ys"][poi]
-            target_in = poi.index(target)
-            err_data = value["sem"][poi]
-            sig_data = value["p"][poi]
-            # Get secondary data
-            if key in data_sec and isinstance(inset_ctypes[i], list):
-                ys_sec = data_sec[key]["ys"][poi]
-                err_sec = data_sec[key]["sem"][poi]
-                sig_sec = data_sec[key]["p"][poi]
-            else:
-                ys_sec = None
-                err_sec = None
-                sig_sec = None
-            # Get tertiary data
-            if key in data_ter and isinstance(inset_ctypes[i], list):
-                ys_ter = data_ter[key]["ys"][poi]
-                err_ter = data_ter[key]["sem"][poi]
-                sig_ter = data_ter[key]["p"][poi]
-            else:
-                ys_ter = None
-                err_ter = None
-                sig_ter = None
-            # Celltype tags and colors
-            ctypes = self.populations["subtype"][poi].values.tolist()
-            colors = self.populations["colors"][poi].values.tolist()
-            # Tweak labeling
-            layer_label = "L2/3" if target < 4 else "L4"
-            stp_str = "_static" if self.stp == 0 else "_stp"
-            pname = f"ctype_stim_{key}" + stp_str
-            # Make plot
-            plots.plotctypestim(
-                xs, ys, target_in, ctypes, colors, err_data=err_data,
-                pname=pname, llabel=layer_label, spath=self.rdir,
-                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
-                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
-            )
-            # Make plot with broken axis
-            os.system(f"mkdir -p {os.path.join(self.rdir, 'broken_axis')}")
-            plots.plotctypestim(
-                xs, ys, target_in, ctypes, colors, err_data=err_data,
-                pname=pname, llabel=layer_label, spath=os.path.join(self.rdir, "broken_axis"),
-                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
-                ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
-                broken_axis=True
-            )
-            # Make plot with significance
-            os.system(f"mkdir -p {os.path.join(self.rdir, 'significance')}")
-            plots.plotctypestim(
-                xs, ys, target_in, ctypes, colors, err_data=err_data, sig_data=sig_data,
-                pname=pname, llabel=layer_label, spath=os.path.join(self.rdir, "significance"),
-                inset_loc=inset_loc, inset_ctype=inset_ctype, inset_legend=inset_legend,
-                ys_sec=ys_sec, err_sec=err_sec, sig_sec=sig_sec, ys_ter=ys_ter,
-                err_ter=err_ter, sig_ter=sig_ter,
-                mark_significance=True
-            )
-
-
     def wrap_psth(self, groupby=[0, 1, 2]):
         """Wrap function for the PSTH result of thalamic stimulation."""
         # Load data
@@ -524,45 +358,8 @@ class Scan:
             ys_ctype = df_tmp[cols_ctype].values.T
             plots.plotpsthgrand(xs, ys_ctype, colors[:4], cols_ctype, suffix=suffix, spath=save_path_grand, cri_df=tfg)
 
-    def wrap_latency(self, groupby=[0, 1, 2]):
-        """Wrap function for the latency result of thalamic stimulation."""
-        # Load data
-        if "tha-lat" not in self.results or self.results["tha-lat"] is None:
-            print("wrap_latency(): No data for tha-lat!")
-            return
-        df = self.results["tha-lat"]
-        xs = sorted(list(set(df["time"])))
-        cols = ["L23_Exc", "L4_Exc", "L5_Exc", "L6_Exc"]
-        colors = ["#FFAABB", "#77AADD", "black", "black"]
-        # Plot
-        groupby = [self.svar_names[x] for x in groupby]
-        save_path = os.path.join(self.rdir, "th-latency")
-        os.system(f"mkdir -p {save_path}")
-        for levels, group in df.groupby(groupby):
-            df_tmp = group.groupby(["time"]).sum().reset_index()
-            ys = df_tmp[cols].values.T
-            suffix = "_static" if self.stp == 0 else "_stp"
-            # Add levels to suffix
-            suffix += "_"
-            for level in levels:
-                suffix += str(level) + '-'
-            suffix = suffix[:-1]
-            plots.plotthlatency(
-                xs,
-                ys,
-                ["L2/3", "L4", "L5", "L6"],
-                colors,
-                spath=save_path,
-                suffix=suffix,
-                ylims=(0.0, 0.2),
-            )
-        # Calculate peak gaps
-        df = pd.read_csv("results_pop.csv")
-        df_peak_gap = df[["populations", "th-latency_peak_gap"]]
-        df_mean = df_peak_gap.groupby(["populations"]).mean().reset_index()
-        df_mean.to_csv("latency_peak_gaps.csv", index=False, float_format="%.2f")
-
-    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0, percentage=True, seed_average_at="before"):
+    def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0,
+        percentage=True, seed_average_at="before"):
         # Prepare data
         df = copy.deepcopy(self.results['pop'])
         df = keep_df_numbers(df, [data_name, criteria])
@@ -650,7 +447,8 @@ class Scan:
                 df_out = pd.concat((df_out, df_max), axis=0)
         return df_out
 
-    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0), value_filter=None, dimension_dict=None):
+    def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0),
+        value_filter=None, dimension_dict=None):
         """Wrap function for the thalamic data heatmap."""
         # Load data
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
@@ -795,14 +593,9 @@ def main():
     scan.wrap_th_heatmap(
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
         value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
-        #dimension_dict={svar_names[0]: "time_factor", svar_names[1]: "weight_factor", svar_names[2]: "delay_factor"}
     )
 
     scan.wrap_psth(groupby=[0, 1, 2])
-
-    # Thalamic stimulation: latency
-    #scan.load(inputs, "results_tha-lat.csv")
-    #scan.wrap_latency()
 
     # makefig
     try:
