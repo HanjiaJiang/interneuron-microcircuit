@@ -12,13 +12,13 @@ from lib import wrap_ctypestim
 class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
 
-    def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"], on_pc=False):
+    def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"]):
         self.svar_names = svar_names
         self.results = {}
         self.populations = pd.read_csv("populations.csv")
         self.rdir = "result"
-        self.on_pc = on_pc if os.cpu_count() > 10 else True
-        self.stp = 0
+        self.on_pc = True if os.cpu_count() <= 10 else False
+        self.stp = 1 if os.path.isfile("use_stp.out") else 0
         self.load_scan_dirs(inputs)
         self.load_timer()
 
@@ -29,14 +29,10 @@ class Scan:
         self.scan_dirs = []
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
-        # Figure out if STP is used
-        if os.path.isfile("use_stp.out"):
-            self.stp = 1
         # Copy a simulation for reference
         if not self.on_pc:
-            os.system(f"cp -pr {self.scan_dirs[0]} result")
-            # Copy a raster plot
-            os.system(f"cp {self.rdir}/{os.path.basename(self.scan_dirs[0])}/plotraster* {self.rdir}")
+            os.system(f"cp -pr instance result")
+            os.system(f"cp instance/*/plotraster* {self.rdir}")
 
     def load_timer(self):
         """Load timer data and print statistics."""
@@ -58,16 +54,16 @@ class Scan:
         print(self.timers.std())
 
     def load(self, out_paths, fn):
-        """Load result data from scanned directories."""
+        """Load results with a specific file name (key) from scanned directories."""
         # File name
         key = fn.split(".")[0].split("_")[1]
         print(f"Running load() ... ({key})")
-        # Load all-data file if exists
+        # Load all-data file if already exists
         if os.path.isfile(fn):
             self.results[key] = pd.read_csv(fn)
             print(f"Read directly from all-data file {fn}.")
             return
-        # Load by files
+        # Load data by files in directories
         self.results[key] = None
         for out_path in out_paths:
             # Get paths of different result files
@@ -81,15 +77,17 @@ class Scan:
             else:
                 print("load(): basename error!")
                 return
+            # Read values from files in individual simulations
             try:
                 read = pd.read_csv(result_path)
             except:
                 print(f"Failed reading {result_path}, dropping out.")
                 self.results[key] = None
                 break
+            # Add values of scanned variables to the data
             for name, value in zip(self.svar_names, svar_values[:len(self.svar_names)]):
                 read[name] = float(value)
-            # Concatenate
+            # Concatenate data across simulations
             if isinstance(self.results[key], pd.DataFrame):
                 self.results[key] = pd.concat(
                     [self.results[key], read], ignore_index=True
@@ -572,7 +570,7 @@ def main():
     # scan.wrap_contributions()
 
     # RMSE heatmap
-    # scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
+    scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
     if "e2e_factor" in scan.svar_names:
