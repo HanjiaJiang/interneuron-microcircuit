@@ -13,19 +13,19 @@ class Scan:
     """The class for collecting and analyzing data from simulation workflows."""
 
     def __init__(self, inputs=None, svar_names=["stp", "thalamus", "ctype_stim", "seed"]):
+        # Names of scanned variables
         self.svar_names = svar_names
+        # Cache for results
         self.results = {}
+        # Populations and their parameters
         self.populations = pd.read_csv("populations.csv")
+        # Name of the directory where results are saved
         self.rdir = "result"
+        # Flag for "on PC"
         self.on_pc = True if os.cpu_count() <= 10 else False
+        # Flag for STP
         self.stp = 1 if os.path.isfile("use_stp.out") else 0
-        self.load_scan_dirs(inputs)
-        self.load_timer()
-
-    def load_scan_dirs(self, inputs):
-        """Load names of scanned directories."""
-        assert isinstance(inputs, list), "inputs is not a list!"
-        # Save all scan directories
+        # Names of all scan directories
         self.scan_dirs = []
         for input in inputs:
             self.scan_dirs.append(input.replace(".out", ""))
@@ -33,6 +33,7 @@ class Scan:
         if not self.on_pc:
             os.system(f"cp -pr instance result")
             os.system(f"cp instance/*/plotraster* {self.rdir}")
+        self.load_timer()
 
     def load_timer(self):
         """Load timer data and print statistics."""
@@ -563,11 +564,11 @@ def main():
     scan.load(inputs, "results_frs.csv")
 
     # Ground state
-    # scan.wrap_fr_mean()
-    # scan.wrap_fr_by_group()
-    # scan.wrap_fr_median()
-    # scan.wrap_ai()
-    # scan.wrap_contributions()
+    scan.wrap_fr_mean()
+    scan.wrap_fr_by_group()
+    scan.wrap_fr_median()
+    scan.wrap_ai()
+    scan.wrap_contributions()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
