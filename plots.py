@@ -417,7 +417,6 @@ def plotctypestim(
         gap = 1 - ax_span - ax_top_span
         # new ylims for main plot
         new_main_top = y_bottom + ax_span*(y_top - y_bottom)
-        print(f"new_main_top={new_main_top}")
         ax.set_ylim((y_bottom, new_main_top))
         bbox = ax.get_position()
         # new position and legend for main plot

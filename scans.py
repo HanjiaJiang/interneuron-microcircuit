@@ -104,11 +104,14 @@ class Scan:
     def wrap_stprsw(self):
         """Plot the resting-state synaptic weights for STP model version."""
         if "stprsw" not in self.results or "stpflags" not in self.results \
-            or len(self.results["stprsw"]) == 0 or len(self.results["stpflags"]) == 0:
+            or self.results["stprsw"] is None or self.results["stpflags"] is None:
             print("wrap_stprsw(): No data!")
             return
         df_rsw = self.results["stprsw"].copy()
         df_flags = self.results["stpflags"].copy()
+        if len(df_rsw) == 0 or len(df_flags) == 0:
+            print("wrap_stprsw(): No data!")
+            return
         df_rsw[df_rsw==0] = np.nan
         df_rsw_mean = df_rsw.groupby(["populations"]).mean().reset_index()
         df_rsw_plot = keep_df_numbers(df_rsw_mean).drop(columns=self.svar_names)
