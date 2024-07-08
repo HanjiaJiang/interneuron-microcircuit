@@ -59,7 +59,9 @@ def save_ctypestim_stats(stats_list, labels, save_path):
             os.path.join(save_path, f"ctypestim_stats_{labels[i]}_level8.csv"), index=False,
             float_format="%.4f")
 
-def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_groupby=[]):
+def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_groupby=[],
+    xlims_secondary=(None, None), ylims_secondary=(None, None), disable_legend=False,
+    ax_position=None, plot_secondary=True):
     """Wrap function for the results and plots of cell-type-specific stimulation."""
     df_primary = results["pop"]
     if "ctypestim-target" not in df_primary:
@@ -79,12 +81,17 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
     filter_3 = define_filter(results["pop"], stp, "tertiary")
     data_ter, df_stats_ter = get_ctypestim_data(
         results, "pop", col_lvl, col_fr, populations, extra_groupby, filter_positive=filter_3)
+    if not plot_secondary:
+        data_sec = []
+        data_ter = []
     # Save statistical test results
     stats_list = [df_stats_primary, df_stats_sec, df_stats_ter]
     labels = ["primary", "secondary", "tertiary"]
     save_ctypestim_stats(stats_list, labels, rdir)
     # Define ylims
     ylims_main = define_ylims()
+    # Define legends
+    legends = define_legends(0) if stp == 0 else define_legends(1)
     # Plot
     for i, (key, value) in enumerate(data_primary.items()):
         # The target (actually stimulated population) index
@@ -131,37 +138,36 @@ def wrap_ctypestim(results, rdir, ctypes_in, colors_in, stp, populations, extra_
             figsize=(3.2, 0.2), fontsize="x-small"
         )
         # Make plot for primary data
-        ylims_a = ylims_main[str(target)] if str(target) in ylims_main else (None, None)
+        ylims = ylims_main[str(target)] if str(target) in ylims_main else (None, None)
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
             pname=pname, spath=rdir,
-            ylims=ylims_a,
+            ylims=ylims,
         )
         # Make plot with broken axis
         os.system(f"mkdir -p {os.path.join(rdir, 'broken_axis')}")
         plotctypestim(
             xs, ys, target_in, ctypes, colors, err_data=err_data,
             pname=pname, spath=os.path.join(rdir, "broken_axis"),
-            ylims=ylims_a,
+            ylims=ylims,
             broken_axis=True
         )
         # Make plot for secondary data
         os.system(f"mkdir -p {os.path.join(rdir, 'secondary')}")
-        legends = define_legends(0) if stp ==0 else define_legends(1)
-        legends_i = legends[str(target)] if str(target)in legends else {"pri": None, "sec": None, "ter": None}
+        if disable_legend or str(target) not in legends:
+            legends_i = {"pri": None, "sec": None, "ter": None}
+        else:
+            legends_i = legends[str(target)]
+        ax_position = [0.4, 0.18, 0.5, 0.55] if ax_position is None else ax_position
         for ctype in ["Exc", "PV", "SOM", "VIP"]:
-            xlims, ylims = (None, None), (None, None)
-            # xlims = (-50, 550) if stp > 0 and ctype == "VIP" else (None, None)
-            # ylims = (0.7, 1.15) if stp > 0 and ctype == "VIP" else (None, None)
-            # ylims = (0.89, 1.01) if stp == 0 and target == 4 and ctype == "SOM" else ylims
-            # ylims = (0.89, 1.05) if stp > 0 and target == 6 and ctype == "Exc" else ylims
             plotctypestim(
-                xs, ys, target_in, ctypes, colors, xlims=xlims, ylims=ylims, err_data=err_data,
+                xs, ys, target_in, ctypes, colors,
+                xlims=xlims_secondary, ylims=ylims_secondary, err_data=err_data,
                 pname=pname, spath=os.path.join(rdir, "secondary"),
                 ys_sec=ys_sec, err_sec=err_sec, ys_ter=ys_ter, err_ter=err_ter,
                 keep=[ctype],
                 suffix=f"_{ctype}",
-                ax_position=[0.4, 0.18, 0.5, 0.55],
+                ax_position=ax_position,
                 label_pri=legends_i["pri"],
                 label_sec=legends_i["sec"],
                 label_ter=legends_i["ter"],

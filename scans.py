@@ -568,29 +568,41 @@ def main():
     scan.load(inputs, "results_stpflags.csv")
 
     # Ground state
-    scan.wrap_fr_mean()
-    scan.wrap_fr_by_group()
-    scan.wrap_fr_median()
-    scan.wrap_ai()
+    # scan.wrap_fr_mean()
+    # scan.wrap_fr_by_group()
+    # scan.wrap_fr_median()
+    # scan.wrap_ai()
     # scan.wrap_contributions()
 
     # STP synaptic weights
-    scan.wrap_stpwmod()
-    scan.wrap_stprsw()
+    # scan.wrap_stpwmod()
+    # scan.wrap_stprsw()
 
     # RMSE heatmap
-    scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
+    # scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
 
     # Cell-type-specific stimulation
     if "e2e_factor" in scan.svar_names:
         extra_groupby = scan.svar_names[:3]
+        ylims_secondary = (0.96, 1.06)
+        disable_legend = True
+        ax_position = [0.37, 0.18, 0.53, 0.72]
+        plot_secondary = False
     else:
         extra_groupby = []
+        ylims_secondary = (None, None)
+        disable_legend = False
+        ax_position = None
+        plot_secondary = True
     wrap_ctypestim(
         scan.results, scan.rdir,
         scan.populations["subtype"],  scan.populations["colors"], scan.stp,
         scan.populations["populations"],
         extra_groupby=extra_groupby,
+        ylims_secondary=ylims_secondary,
+        disable_legend=disable_legend,
+        ax_position=ax_position,
+        plot_secondary=plot_secondary,
     )
 
     # Thalamic stimulation: PSTH
