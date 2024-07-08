@@ -134,6 +134,7 @@ class Scan:
         )
 
     def wrap_stpwmod(self):
+        """Plot the average weight scaling factors for STP model version."""
         if "stpwmod" not in self.results or self.results["stpwmod"] is None:
             print("wrap_stpwmod(): No data!")
             return
@@ -167,6 +168,7 @@ class Scan:
         )
 
     def get_mean_sd_sem(self, df_in, group_variables, data_variables):
+        """Helper function to get statistics with specified grouping and data variables."""
         df_out = df_in.groupby(group_variables).mean().reset_index()
         for variable in data_variables:
             if variable not in df_in:
@@ -176,6 +178,7 @@ class Scan:
         return df_out
 
     def wrap_contributions(self):
+        """Plot the average recurrent and background inputs in terms of pA."""
         if "pop" not in self.results or self.results["pop"] is None:
             print("wrap_contributions(): No data for pop!")
             return
@@ -193,7 +196,6 @@ class Scan:
             df_seedavg_list.append(df_seedavg)
             levels_str = "-".join(np.array(levels).astype(str).tolist())
             df_seedavg.to_csv(os.path.join(save_path, f"df_seedavg_{levels_str}.csv"), index=False)
-
             save_path = os.path.join(self.rdir, "wrap_contributions")
             os.system(f"mkdir -p {save_path}")
             plots.plot_contributions(
@@ -202,7 +204,7 @@ class Scan:
                 figure_size=(2, 1.5), save_path=save_path, suffix=levels_str)
 
     def wrap_fr_median(self):
-        """Wrap function for firing rate median plot."""
+        """Make box plots for firing rate."""
         if "frs" not in self.results or self.results["frs"] is None:
             print("wrap_fr_median(): No data for frs!")
             return
@@ -232,7 +234,7 @@ class Scan:
         )
 
     def wrap_fr_mean(self):
-        """Wrap function for firing rate mean plot."""
+        """Make bar plots for mean firing rates (all)."""
         if "frs" not in self.results or self.results["frs"] is None:
             print("wrap_fr_mean(): No data for frs!")
             return
@@ -256,7 +258,7 @@ class Scan:
         )
 
     def wrap_fr_by_group(self, groupby=[0, 1, 2, 3]):
-        """Wrap function for firing rate mean plot."""
+        """Make barplots for mean firing rates (by group)."""
         if "pop" not in self.results or self.results["pop"] is None:
             print("wrap_fr_by_group(): No data for pop!")
             return
@@ -285,7 +287,7 @@ class Scan:
             )
 
     def wrap_ai(self):
-        """Wrap function for AI state calculation and plotting."""
+        """Do calculation and plotting for asynchronous irregular state."""
         if "lyr" not in self.results:
             print("wrap_ai(): No data for lyr!")
             return
@@ -325,7 +327,7 @@ class Scan:
         )
 
     def wrap_psth(self, groupby=[0, 1, 2]):
-        """Wrap function for the PSTH result of thalamic stimulation."""
+        """Plot PSTH for thalamic stimulation."""
         # Load data
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_psth(): No data for tha-psth!")
@@ -367,6 +369,7 @@ class Scan:
 
     def heatmap_rmse(self, poi=None, data_name='fr_data_mu', criteria='fr_cri_mu', vmax=1.0,
         percentage=True, seed_average_at="before"):
+        """Do heatmaps for RMSE of population firing rates."""
         print("Running heatmap_rmse() ...")
         # Prepare data
         df = copy.deepcopy(self.results['pop'])
@@ -410,6 +413,7 @@ class Scan:
         )
 
     def get_rmse_df(self, df_in, columns_primary, criteria_primary, poi, columns_second=None, criteria_second=None, percentage=True, suffix=""):
+        """Helper function to calculate RMSE."""
         # copy DataFrame contents
         df_rmse = df_in.copy()
         # get primary columns and criteria by poi
@@ -444,6 +448,7 @@ class Scan:
         return df_rmse
 
     def calc_peak(self, df_in, groupby_list, variable_list):
+        """Helper function to calculate response peaks."""
         df_out = None
         for levels, group in df_in.groupby(groupby_list):
             df_max = pd.DataFrame(group.max()).T
@@ -457,7 +462,7 @@ class Scan:
 
     def wrap_th_heatmap(self, poi=None, seed_average_at="waveform", peak_time_filter=(0.0, 50.0),
         value_filter=None, dimension_dict=None):
-        """Wrap function for the thalamic data heatmap."""
+        """Do heatmaps for thalamic stimulation."""
         # Load data
         if "tha-psth" not in self.results or self.results["tha-psth"] is None:
             print("wrap_th_heatmap(): No data for tha-psth!")
@@ -544,7 +549,7 @@ class Scan:
             value_unit="ms", ylabelpad=10, tickinterval=2)
 
 def keep_df_numbers(df_in, group_cols=[]):
-    """Create a new DataFrame object from the old one, keeping only numbers and specified grouping variables."""
+    """Create a new DataFrame object from the given one, keeping only numbers and specified grouping variables."""
     df_out = df_in.select_dtypes(include=["number"])
     for col in group_cols:
         if col not in df_out.columns:
@@ -613,8 +618,8 @@ def main():
     scan.load(inputs, "results_stpwmod.csv")
     scan.load(inputs, "results_stprsw.csv")
     scan.load(inputs, "results_stpflags.csv")
-    # scan.wrap_stpwmod()
-    # scan.wrap_stprsw()
+    scan.wrap_stpwmod()
+    scan.wrap_stprsw()
 
 if __name__ == "__main__":
     main()
