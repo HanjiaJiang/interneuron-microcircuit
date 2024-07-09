@@ -27,16 +27,15 @@ from analysis.analysis import Analysis
 from helper import Helper
 import helper as helper_functions
 
-RUN_SIM = True
+RUN_SIM = True         # Run a simulation or just analysis with existing data
 
-USE_STP = False  # Turn on/off STP
-THALAMUS = False  # Turn on/off thalamic input
-CTYPE_STIM = -1  # Turn on/off cell-type-specific stimulation
+USE_STP = False        # Turn on/off STP
+THALAMUS = False       # Turn on/off thalamic input
+CTYPE_STIM = -1        # Turn on/off cell-type-specific stimulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
 SEEDS = [1]
-# SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
-# SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+# SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]  # example for multiple seeds
 MULTIPLE_SEED = (len(SEEDS) > 1)
 
 def run(seed):
@@ -48,11 +47,6 @@ def run(seed):
         network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3300},
         Ks_stp={"Exc": 5000, "PV": 6800, "SOM": 2400, "VIP": 3600},
-        # Ks_static={"Exc": 4900, "PV": 6700, "SOM": 2400, "VIP": 3300},
-        # Ks_stp={"Exc": 4900, "PV": 6700, "SOM": 2200, "VIP": 3300},
-        # tweak_shallow=True,
-        # tweak_deep=True,
-        # tweak_tc=True,
     )
 
     # Save parameters and code actually used
@@ -66,18 +60,18 @@ def run(seed):
         helper_functions.save_code(network.sim_dict["data_path"])
 
     # Build the network
-    prebuild = time.time()
+    t_prebuild = time.time()
     network.build()
-    postbuild = time.time()
+    t_postbuild = time.time()
 
     # Run simulation
     if RUN_SIM:
         network.simulate()
-    postsim = time.time()
+    t_postsim = time.time()
 
     # Save real time factor
     spath = os.path.join(network.sim_dict["data_path"], "timers.csv")
-    helper_functions.save_rtf(postbuild - prebuild, postsim - postbuild, network.sim_dict["t_sim"], spath)
+    helper_functions.save_rtf(t_postbuild - t_prebuild, t_postsim - t_postbuild, network.sim_dict["t_sim"], spath)
 
     # Do data analysis
     analysis = Analysis(network, save_data=save_data, run_sim=RUN_SIM, multiple_seed=MULTIPLE_SEED, save_frs=helper.save_frs)
@@ -86,6 +80,7 @@ def run(seed):
     # Clean spike recording data after analysis is done
     helper_functions.clean(network.sim_dict["data_path"], network.net_dict["rec_dev"])
 
+    # Copy a simulation instance for reference
     if not os.path.exists("instance"):
         os.system("mkdir -p instance")
         os.system(f"cp -r {network.sim_dict['data_path']} instance")
@@ -93,12 +88,13 @@ def run(seed):
     return analysis
 
 if __name__ == "__main__":
-    # Run simulations for different seeds
+    # Run simulations with specified seed(s)
     objects = []
     for i, seed in enumerate(SEEDS):
         object = run(seed)
         objects.append(object)
         static_folder = os.path.join(object.sim_dict["data_path"], "static")
+        # Remove STP data (except the last simulation) in case of multiple seeds
         if os.path.isdir(static_folder) and i != len(SEEDS)-1:
             print("Removing STP data...")
             os.system(f"rm -rf {static_folder}")
@@ -112,8 +108,8 @@ if __name__ == "__main__":
         for i, object in enumerate(objects):
             seed = object.sim_dict["master_seed"]
             file_name = os.path.join(data_path, f"{key}_{seed}.csv")
+            # drop out if file does not exist (not multiple_seed case)
             if not os.path.isfile(file_name):
-                print(f"{file_name} does not exist! Dropping out.")
                 df = None
                 break
             df_seed = pd.read_csv(file_name)
