@@ -305,6 +305,15 @@ class Helper:
                 self.stp_KO = {"PV": "SOM", "SOM": "PV"}
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.ctype_stim = int(sys.argv[7])
+        elif module == "tc_adjusted":
+            # modifications for the TC-adjusted model version
+            self.thalamus = True
+            self.use_stp = bool(int(sys.argv[3]))
+            if bool(int(sys.argv[4])):
+                self.tweak_shallow(exc_factor=0.5, pv_factor=1.0, som_factor=0.7, vip_factor=0.2)
+            if bool(int(sys.argv[5])):
+                self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.2, 1.2, 1.2)
+            self.sim_dict["master_seed"] = int(sys.argv[6])
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))

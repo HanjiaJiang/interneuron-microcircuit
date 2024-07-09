@@ -12,7 +12,7 @@ import plots
 from plots import set_frame_invisible
 
 def define_filter(df, stp, data_type):
-    """This function defines the data filter used in ctypestim figures."""
+    """Define the data filter used in ctypestim figures."""
     # The filter will not take effect, if the key(s) is not in the target df.
     if data_type == "primary":
         conn = 1 if stp == 0 else 2
@@ -46,6 +46,7 @@ def define_filter(df, stp, data_type):
     return dict_out
 
 def save_ctypestim_stats(stats_list, labels, save_path):
+    """Save statistics from the ctypestim results."""
     for i, stats in enumerate(stats_list):
         if not isinstance(stats, pd.DataFrame):
             continue
@@ -173,9 +174,7 @@ def define_ylims():
     ylims_main = {
         "0": (-0.1, 3.1), "1": (-0.1, 2.1), "2": (-0.1, 2.1), "3": (-0.1, 2.1),
         "4": (-0.1, 2.1), "5": (-0.1, 2.1), "6": (-0.1, 2.1)
-        # "0": (-0.2, 5.6), "1": (0.2, 1.6), "2": (0, 2.7), "3": (0.1, 1.9),
-        # "4": (0.9, 1.8), "5": (0, 2.1), "6": (0.5, 3.0)
-        }
+    }
     return ylims_main
 
 def define_legends(stp):
@@ -198,8 +197,6 @@ def define_legends(stp):
     }
     return legends
 
-EPS_ON = True
-
 def set_frame_thickness(ax_in, lw=0.5):
     plt.setp(ax_in.spines.values(), lw=lw)
     ax_in.tick_params(width=lw)
@@ -214,12 +211,10 @@ def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_w
     gap = 1 - ax_span - ax_top_span
     # new ylims for main plot
     new_main_top = y_bottom + ax_span*(y_top - y_bottom)
-    print(f"new_main_top={new_main_top}")
     ax.set_ylim((y_bottom, new_main_top))
     bbox = ax.get_position()
     # new position and legend for main plot
     ax.set_position([bbox.x0, bbox.y0, bbox.width, bbox.height*ax_span])
-    # ax.legend(frameon=False, fontsize=legend_fontsize, bbox_to_anchor=[0.5, 1.4], loc='center')
     # new position for top plot
     ax_top.set_position([bbox.x0, bbox.y1-bbox.height*(ax_top_span-gap), bbox.width, bbox.height*ax_top_span])
     # xlims and ylims for top plot
@@ -242,7 +237,6 @@ def set_broken_axis(xs, ys, err_data, colors, ax, ax_top, font_size, main_line_w
     top_ytick_top = np.floor(top_panel_top)
     top_ytick_top = top_ytick_top if top_ytick_top > top_ytick_bottom else top_ytick_bottom + 0.5
     ax_top.set_yticks([top_ytick_bottom, top_ytick_top])
-    # ax_top.yaxis.set_major_locator(plt.MaxNLocator(2))
     # slants
     d = .5  # proportion of vertical to horizontal extent of the slanted line
     kwargs = dict(marker=[(-1, -d), (1, d)], markersize=4,
@@ -350,8 +344,7 @@ def plotctypestim(
     pname = os.path.join(spath, f"{pname}")
     pname += suffix
     plt.savefig(pname + ".png", dpi=400)
-    if EPS_ON:
-        plt.savefig(pname + ".eps", dpi=400)
+    plt.savefig(pname + ".eps", dpi=400)
     plt.close()
 
 # make stand-alone legend panel
@@ -363,7 +356,6 @@ def make_legend(
         marker = "o"
         markersize = 1.8
         label_str = "L2/3 " + ctype if target < 4 else "L4 " + ctype
-        # ax.plot([], [], color=colors[i], linewidth=main_line_width, label=label_str)
         ax.errorbar(
             [], [], yerr=[], color=colors[i],
             linewidth=main_line_width, linestyle="-",
@@ -379,8 +371,7 @@ def make_legend(
     # Save
     pname_ = os.path.join(spath, pname)
     plt.savefig(pname_ + ".png", dpi=400)
-    if EPS_ON:
-        plt.savefig(pname_ + ".eps", dpi=400)
+    plt.savefig(pname_ + ".eps", dpi=400)
     plt.close()
 
 def wrap_ttest_1samp(df, col_fr, shape, populations, target, label="none"):
