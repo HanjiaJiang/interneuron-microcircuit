@@ -1,0 +1,41 @@
+MODULE = "tc_adjusted"
+
+STP = [1]
+ADJUST_L23 = [0]
+ADJUST_TC = [0]
+SEED = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+
+WEIGHT_RECORD = 1
+
+# Rules
+localrules: all, touch
+
+rule all:
+    input: expand('scans/{a}_{b}_{c}_{d}.out', a=STP, b=ADJUST_L23, c=ADJUST_TC, d=SEED)
+    shell:
+        '''
+        mkdir -p result
+        python scans.py stp adjust_l23 adjust_tc seed_in {input}
+        '''
+
+rule simulate:
+    input: 'scans/{a}_{b}_{c}_{d}/touched'
+    output: 'scans/{a}_{b}_{c}_{d}.out'
+    params: module=MODULE, finish='scans/{a}_{b}_{c}_{d}.fin', wr=WEIGHT_RECORD
+    shell:
+        '''
+        if [[ -f {params.finish} ]] || [[ -f "results_pop.csv" ]]; then
+          echo "Simulation already done."
+        else
+          python simulate.py {input} {params.module} {wildcards.a} {wildcards.b} {wildcards.c} {wildcards.d} {params.wr}
+        fi
+        > {params.finish}
+        > {output}
+        '''
+
+rule touch:
+    output: touch(expand('scans/{a}_{b}_{c}_{d}/touched', a=STP, b=ADJUST_L23, c=ADJUST_TC, d=SEED))
+    shell:
+       '''
+       echo {output}
+       '''

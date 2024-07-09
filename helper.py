@@ -314,11 +314,19 @@ class Helper:
             if bool(int(sys.argv[5])):
                 self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.2, 1.2, 1.2)
             self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.weight_record = bool(int(sys.argv[7]))
+        elif module == "gs":
+            # ground state
+            self.use_stp = bool(int(sys.argv[3]))
+            self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.weight_record = bool(int(sys.argv[7]))
+            self.save_frs = True
         else:
             self.use_stp = bool(int(sys.argv[3]))
             self.thalamus = bool(int(float(sys.argv[4])))
             self.ctype_stim = int(float(sys.argv[5]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
+            self.weight_record = bool(int(sys.argv[7]))
             self.save_frs = True
         self.set_default_module()
         os.system(f"mkdir -p {self.network.sim_dict['data_path']}")
