@@ -71,3 +71,7 @@ rsync -au $source_vpm $target_vpm
 cd $target_vpm
 python makefig_vpm.py
 cd $pwd
+
+# Connection probability
+source_conn_prob="snake_gs-static/instance/*/conn_probs.eps"
+rsync -au $source_conn_prob $target_root
