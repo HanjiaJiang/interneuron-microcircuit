@@ -305,7 +305,7 @@ class Helper:
                 self.stp_KO = {"PV": "SOM", "SOM": "PV"}
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.ctype_stim = int(sys.argv[7])
-        elif module == "tc_adjusted":
+        elif self.module == "tc_adjusted":
             # modifications for the TC-adjusted model version
             self.thalamus = True
             self.use_stp = bool(int(sys.argv[3]))
@@ -315,7 +315,7 @@ class Helper:
                 self.tweak_tc(1.0, 1.5, 1.0, 1.1, 1.2, 1.2, 1.2)
             self.sim_dict["master_seed"] = int(sys.argv[6])
             self.weight_record = bool(int(sys.argv[7]))
-        elif module == "gs":
+        elif self.module == "gs":
             # ground state
             self.use_stp = bool(int(sys.argv[3]))
             self.sim_dict["master_seed"] = int(sys.argv[6])
