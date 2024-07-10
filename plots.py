@@ -31,7 +31,6 @@ import matplotlib.ticker as ticker
 from scipy.signal import savgol_filter
 from matplotlib.ticker import FuncFormatter
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-import seaborn as sns
 
 EPS_ON = True
 
@@ -200,32 +199,6 @@ def plot_th_heatmap_d3(
     plt.savefig(pname + ".png", dpi=400)
     if EPS_ON:
         plt.savefig(pname + ".eps", dpi=400)
-    plt.close()
-
-# Not using
-def plot_rbg_heatmap(df, var_names, file_name, spath, vmax):
-    len_A = len(set(df[var_names[0]]))
-    len_B = len(set(df[var_names[1]]))
-    # Plot
-    figsize = (len_B*6, len_A*3)
-    fig, axs = plt.subplots(len_A, len_B, sharex=True, sharey=True, figsize=figsize)
-    # Try flatten, otherwise 1-dimensional
-    try:
-        axs_flat = axs.flatten()
-    except:
-        axs_flat = None
-    for i, (levels, group) in enumerate(df.groupby(var_names[0:2])):
-        df_pivot = group.pivot(index=var_names[2], columns=var_names[3], values='RMSE')
-        if axs_flat is None:
-            ax = axs
-        else:
-            ax = axs_flat[i]
-        sns.heatmap(df_pivot, vmin=0., vmax=vmax, cmap='RdBu_r', ax=ax, annot=True, fmt='.2f')
-        ax.set_title(f'{var_names[0]}={levels[0]}\n{var_names[1]}={levels[1]}')
-    plt.tight_layout()
-    plt.savefig(os.path.join(spath, file_name) + '.png')
-    if EPS_ON:
-        plt.savefig(os.path.join(spath, file_name) + '.eps')
     plt.close()
 
 def plot_rbg_heatmaps(
