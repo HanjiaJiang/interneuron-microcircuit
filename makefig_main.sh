@@ -75,3 +75,7 @@ cd $pwd
 # Connection probability
 source_conn_prob="snake_gs-static/instance/*/conn_probs.eps"
 rsync -au $source_conn_prob $target_root
+
+# Copy
+rsync -au "$target_rs/resting_state.eps" "$target_tc_psth/thalamic_psth.eps" "$target_stp/stp_abc.eps" "$target_vpm/vpm_fit.eps" $target_root
+# rsync -au "$target_ctype/*.eps" "$target_ctype_pathway/pathways.eps" .
