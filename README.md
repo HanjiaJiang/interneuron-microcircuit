@@ -84,7 +84,6 @@ Note that the longer tasks of ```ctypestim-static```, ```ctypestim-stp```, and `
 - numpy
 - pandas
 - scipy
-- seaborn
 
 ## Acknowledgments
 
