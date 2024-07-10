@@ -499,7 +499,7 @@ class Scan:
         if seed_average_at == "waveform":
             print("Take seed-average at waveform!")
             df = df.groupby(self.svar_names[:3] + ["time"]).mean().reset_index()
-            df.to_csv("result_tha-psth_averaged.csv", index=False)
+            df.to_csv("results_tha-psth_averaged.csv", index=False)
 
         # calculate peaks for data in POI
         df_peak = self.calc_peak(df, self.svar_names, populations_poi)
@@ -570,10 +570,11 @@ def main():
 
     # Ground state
     scan.wrap_fr_mean()
-    scan.wrap_fr_by_group()
     scan.wrap_fr_median()
     scan.wrap_ai()
-    scan.wrap_contributions()
+    if len(inputs) < 200:
+        scan.wrap_fr_by_group()
+        scan.wrap_contributions()
 
     # RMSE heatmap
     scan.heatmap_rmse(poi=[0, 1, 2, 3, 4, 5, 6])
@@ -612,7 +613,8 @@ def main():
         poi=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12],
         value_filter={svar_names[0]: (1.0, 1.5), svar_names[2]: (1.0, 1.5)},
     )
-    scan.wrap_psth(groupby=[0, 1, 2])
+    if len(inputs) < 200:
+        scan.wrap_psth(groupby=[0, 1, 2])
 
     # STP synaptic weights
     scan.load(inputs, "results_stpwmod.csv")

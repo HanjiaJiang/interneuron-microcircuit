@@ -7,7 +7,7 @@ import os
 composite_figure_name_root = 'stp_abc'
 
 ########## GIVE PANEL FILE NAMES ##########
-file_a1 = {"name": "stpfit_L23E-L4E", "width": 1.7, "height": 1.7}
+file_a1 = {"name": "stpfit_L4E-L23E", "width": 1.7, "height": 1.7}
 file_a2 = {"name": "stpfit_L5E-L6E", "width": 1.7, "height": 1.7}
 file_a3 = {"name": "stpfit_E-PV", "width": 1.7, "height": 1.7}
 file_a4 = {"name": "stpfit_E-SOM", "width": 1.7, "height": 1.7}

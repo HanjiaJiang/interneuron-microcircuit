@@ -10,13 +10,10 @@ mkdir -p $target_root
 # resting state
 source_rs_static="snake_gs-static/result/*.eps"
 source_rs_stp="snake_gs-stp/result/*.eps"
-source_rs_stp_wr="snake_gs-stp/result/w_mod_stp.eps"
 target_rs="$target_root/resting_state"
 target_rs_best1="$target_rs/resting_state"
-target_stp="$target_root/STP"
 mkdir -p $target_rs $target_rs_best1 $target_stp
 rsync -au $source_rs_static $source_rs_stp $target_rs_best1
-rsync -au $source_rs_stp_wr $target_stp
 cd $target_rs
 python makefig_resting.py
 cd $pwd
@@ -28,21 +25,49 @@ cd $pwd
 # target_ctype="$target_root/ctypestim_new"
 # target_ctype_l23="$target_ctype/ctypestim_l23"
 # target_ctype_l4="$target_ctype/ctypestim_l4"
-# mkdir -p $target_ctype $target_ctype_l23 $target_ctype_l4
+# target_ctype_pathway="$target_root/ctypestim_pathway"
+# mkdir -p $target_ctype $target_ctype_l23 $target_ctype_l4 $target_ctype_pathway
 # rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l23
 # rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l4
+# rsync -au $source_ctype_c $target_ctype_pathway
+# cd $target_ctype
+# python makefig_l23.py
+# python makefig_l4.py
+# cd $target_ctype_pathway
+# python makefig_pathways.py
+# cd $pwd
 
 # thalamic stimulation
 source_tc_a="snake_tc-static_psth-a/result/psth_static.eps"
 source_tc_b="snake_tc-static_psth-b/result/psth_static.eps"
 source_tc_c="snake_tc-static_psth-c/result/psth_static.eps"
 source_tc_d="snake_tc-stp_psth-c/result/psth_stp.eps"
+source_tc_e="snake_shallow/result/plot_th_heatmap_fr_0-1-2-3.eps"
+source_tc_f="snake_tc/result/plot_th_heatmap_t_0-1-2-4-5-6-7-8-9-10-11-12.eps"
 target_tc_psth="$target_root/psth"
 mkdir -p $target_tc_psth
 rsync -au $source_tc_a "$target_tc_psth/psth_static_original.eps"
 rsync -au $source_tc_b "$target_tc_psth/psth_static_shallow.eps"
 rsync -au $source_tc_c "$target_tc_psth/psth_static_tc.eps"
 rsync -au $source_tc_d "$target_tc_psth/psth_stp_tc.eps"
+rsync -au $source_tc_e $source_tc_f $target_tc_psth
 cd $target_tc_psth
 python makefig_th.py
+cd $pwd
+
+# STP
+source_stp="STP/*.eps"
+source_rs_stp_wr="snake_gs-stp/result/w_mod_stp.eps"
+target_stp="$target_root/STP"
+rsync -au $source_stp $source_rs_stp_wr $target_stp
+cd $target_stp
+python makefig_stp.py
+cd $pwd
+
+# VPM fit
+source_vpm="biology/vpm/*.eps"
+target_vpm="$target_root/vpm_fit"
+rsync -au $source_vpm $target_vpm
+cd $target_vpm
+python makefig_vpm.py
 cd $pwd
