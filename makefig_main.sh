@@ -4,7 +4,7 @@
 pwd=$PWD
 
 # define root target directory
-target_root="makefig"
+target_root="$pwd/makefig"
 mkdir -p $target_root
 
 # resting state
@@ -19,23 +19,24 @@ python makefig_resting.py
 cd $pwd
 
 # ctypestim
-# source_ctype_a="snake_ctype*/result/ctypestim_legend*.eps"
-# source_ctype_b="snake_ctype*/result/broken_axis/*.eps"
-# source_ctype_c="snake_ctype*/result/secondary/*.eps"
-# target_ctype="$target_root/ctypestim_new"
-# target_ctype_l23="$target_ctype/ctypestim_l23"
-# target_ctype_l4="$target_ctype/ctypestim_l4"
-# target_ctype_pathway="$target_root/ctypestim_pathway"
-# mkdir -p $target_ctype $target_ctype_l23 $target_ctype_l4 $target_ctype_pathway
-# rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l23
-# rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l4
-# rsync -au $source_ctype_c $target_ctype_pathway
-# cd $target_ctype
-# python makefig_l23.py
-# python makefig_l4.py
-# cd $target_ctype_pathway
-# python makefig_pathways.py
-# cd $pwd
+source_ctype_a="snake_ctype*/result/ctypestim_legend*.eps"
+source_ctype_b="snake_ctype*/result/broken_axis/*.eps"
+source_ctype_c="snake_ctype*/result/secondary/*.eps"
+target_ctype="$target_root/ctypestim_new"
+target_ctype_l23="$target_ctype/ctypestim_l23"
+target_ctype_l4="$target_ctype/ctypestim_l4"
+target_ctype_pathway="$target_root/ctypestim_pathway"
+mkdir -p $target_ctype $target_ctype_l23 $target_ctype_l4 $target_ctype_pathway
+rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l23
+rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l4
+rsync -au $source_ctype_c $target_ctype_pathway
+cd $target_ctype
+python makefig_l23.py
+python makefig_l4.py
+cd $pwd
+cd $target_ctype_pathway
+python makefig_pathways.py
+cd $pwd
 
 # thalamic stimulation
 source_tc_a="snake_tc-static_psth-a/result/psth_static.eps"
@@ -78,4 +79,4 @@ rsync -au $source_conn_prob $target_root
 
 # Copy
 rsync -au "$target_rs/resting_state.eps" "$target_tc_psth/thalamic_psth.eps" "$target_stp/stp_abc.eps" "$target_vpm/vpm_fit.eps" $target_root
-# rsync -au "$target_ctype/*.eps" "$target_ctype_pathway/pathways.eps" .
+rsync -au $target_ctype/ctypestim*.eps "$target_ctype_pathway/pathways.eps" $target_root

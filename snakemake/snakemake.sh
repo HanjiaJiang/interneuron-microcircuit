@@ -14,4 +14,4 @@ rsync -auv $root_folder/model $root_folder/analysis $root_folder/biology $root_f
 
 # Initiate Snakemake workflow
 snakemake --unlock
-snakemake --cores 1
+snakemake --cores $(nproc)

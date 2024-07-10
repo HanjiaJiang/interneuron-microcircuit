@@ -4,17 +4,17 @@ import matplotlib.gridspec as gridspec
 import os
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-#name_root = 'ctypestim_l4'
+name_root = 'ctypestim_l4'
 #name_root = 'ctypestim_l4_ax2'
 #name_root = 'ctypestim_l4_thbest'
 #name_root = 'ctypestim_l4_best2'
-name_root = 'ctypestim_l4_best3'
+#name_root = 'ctypestim_l4_best3'
 
 ########## DEFINE PANELS AND THE FIGURE ##########
 pwi, phi = 0.8, 1.4   # plot width inch, plot height inch
 lhi = 0.2             # label (A, B, ...) height inch
 shi_top = 0.2         # subtitle height inch (top)
-shi_bottom = 0.025      # subtitle height inch (bottom) 
+shi_bottom = 0.025      # subtitle height inch (bottom)
 ii = 0.2              # interval inch
 panels_dict = {
     "ctypestim_4_static": {"width": pwi, "height": phi, "position": (0, phi+shi_bottom)},
