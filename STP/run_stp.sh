@@ -2,8 +2,9 @@
 
 echo "Running run_stpfit.sh ..."
 
+python -W ignore stp.py
 python -W ignore stpfit.py
 
-cp plot/*E-PV.png plot/*E-SOM.png plot/*L4E-L23E.png plot/*L5E-L6E.png .
+cp plot/*E-PV.* plot/*E-SOM.* plot/*L4E-L23E.* plot/*L5E-L6E.* .
 
 echo "run_stpfit.sh done!"
