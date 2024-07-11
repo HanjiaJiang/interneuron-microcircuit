@@ -3,8 +3,9 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
 
+name_root = 'resting_state'
 #name_root = 'resting_state_ax2'
-name_root = 'resting_state_tc'
+#name_root = 'resting_state_tc'
 #name_root = 'resting_state_best2'
 #name_root = 'resting_state_best3'
 

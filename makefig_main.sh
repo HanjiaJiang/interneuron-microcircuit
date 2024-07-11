@@ -8,12 +8,12 @@ target_root="$pwd/makefig"
 mkdir -p $target_root
 
 # resting state
-source_rs_static="snake_gs-static/result/*.eps"
-source_rs_stp="snake_gs-stp/result/*.eps"
+source_rs="snake_gs-s*/result/*.eps"
+source_raster="snake_gs-s*/instance/*/plotraster*.eps"
 target_rs="$target_root/resting_state"
 target_rs_best1="$target_rs/resting_state"
 mkdir -p $target_rs $target_rs_best1 $target_stp
-rsync -au $source_rs_static $source_rs_stp $target_rs_best1
+rsync -au $source_rs $source_raster $target_rs_best1
 cd $target_rs
 python makefig_resting.py
 cd $pwd
