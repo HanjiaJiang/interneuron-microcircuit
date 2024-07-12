@@ -13,6 +13,12 @@ from plots import set_frame_invisible
 
 def define_filter(df, stp, data_type):
     """Define the data filter used in ctypestim figures."""
+    if isinstance(df, pd.DataFrame) and "rbg_som_plus" in df.columns:
+        max_rbg_som_plus = df["rbg_som_plus"].values.max()
+        min_rbg_som_plus = df["rbg_som_plus"].values.min()
+    else:
+        max_rbg_som_plus = None
+        min_rbg_som_plus = None
     # The filter will not take effect, if the key(s) is not in the target df.
     if data_type == "primary":
         conn = 1 if stp == 0 else 2
@@ -23,8 +29,8 @@ def define_filter(df, stp, data_type):
         if stp == 0:
             if data_type == "secondary":
                 dict_filter = {
-                    "1": {"rbg_som_plus": 50, "rbg_vip_plus": 0},
-                    "3": {"rbg_som_plus": -200},
+                    "1": {"rbg_som_plus": max_rbg_som_plus, "rbg_vip_plus": 0},
+                    "3": {"rbg_som_plus": min_rbg_som_plus},
                     "6": {"conn": 5}
                 }
             else:
@@ -33,14 +39,14 @@ def define_filter(df, stp, data_type):
             if data_type == "secondary":
                 dict_filter = {
                     "0": {"conn": 3},
-                    "1": {"rbg_som_plus": 175, "rbg_vip_plus": 0, "conn": 2},
-                    "3": {"rbg_som_plus": -400},
+                    "1": {"rbg_som_plus": max_rbg_som_plus, "rbg_vip_plus": 0, "conn": 2},
+                    "3": {"rbg_som_plus": min_rbg_som_plus},
                     "4": {"conn": 4},
                     "6": {"conn": 6}
                 }
             else:
                 dict_filter = {
-                    "1": {"rbg_som_plus": 175, "rbg_vip_plus": 0, "conn": 4}
+                    "1": {"rbg_som_plus": max_rbg_som_plus, "rbg_vip_plus": 0, "conn": 4}
                 }
         dict_out = dict_filter[target] if target in dict_filter else {}
     return dict_out
