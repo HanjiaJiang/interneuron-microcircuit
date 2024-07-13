@@ -2,13 +2,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
+import sys
 
 ########## GIVE DATA FOLDER AND OUTPUT FILE NAME ##########
-name_root = 'ctypestim_l4'
-#name_root = 'ctypestim_l4_ax2'
-#name_root = 'ctypestim_l4_thbest'
-#name_root = 'ctypestim_l4_best2'
-#name_root = 'ctypestim_l4_best3'
+if len(sys.argv) > 1 and sys.argv[1] == "supp":
+    name_roots = [
+        'ctypestim_l4_ax2',
+        'ctypestim_l4_tc',
+        'ctypestim_l4_best2',
+        'ctypestim_l4_best3',
+    ]
+else:
+    name_roots = ['ctypestim_l4']
 
 ########## DEFINE PANELS AND THE FIGURE ##########
 pwi, phi = 0.8, 1.4   # plot width inch, plot height inch
@@ -51,38 +56,12 @@ label_text = [
         {"L4 SOM stimulated": (3.8+shift, label_height)},
     ],
 ]
-subtitle_height_top = figure_size_inch[1] - 0.3
-subtitle_height_bottom = phi + 0.1
-shift = 0.05 if name_root == "ctypestim_l4_thbest" else 0.1
-if name_root == "ctypestim_l4":
-    text_static = "Base"
-    text_stp = "Base-STP"
-    subtitle_size = 8
-elif name_root == "ctypestim_l4_thbest":
-    text_static = "Static synapses\n(TC-adjusted)"
-    text_stp = "STP\n(TC-adjusted-STP)"
-    subtitle_size = 6
-else:
-    text_static = "Static synapses"
-    text_stp = "STP"
-    subtitle_size = 8
-subtitles = [
-    [
-        {text_static:     (0.4+shift,     subtitle_height_top)},
-        {text_stp:        (1.2+shift,     subtitle_height_top)},
-        {text_static:     (1.8+0.4+shift, subtitle_height_top)},
-        {text_stp:        (1.8+1.2+shift, subtitle_height_top)},
-        {text_static:     (3.6+0.4+shift, subtitle_height_top)},
-        {text_stp:        (3.6+1.2+shift, subtitle_height_top)},
-    ]
-]
 
 # get figure dimensions in cm
 cm_per_inch = 2.54
 figure_size_cm = (figure_size_inch[0]*cm_per_inch, figure_size_inch[1]*cm_per_inch)
 figure_left_cm = -figure_size_cm[0]/2
 figure_bottom_cm = -figure_size_cm[1]/2
-
 
 def panel_label(s, pos, size=15, bold=True, transform="figure", ha="left", va="center"):
     ax = plt.gca()
@@ -98,6 +77,9 @@ def panel_label(s, pos, size=15, bold=True, transform="figure", ha="left", va="c
 def some_matplotlib_figure(
         fig_size=(8, 4),             ## figure size (width, height) in inches
         dpi=400,                     ## print resolution
+        subtitles=None,
+        subtitle_size=8,
+        name_root="",
     ):
 
     plt.rcParams['text.usetex'] = True
@@ -153,6 +135,9 @@ def create_composite_figure(name_root,master_file_name,panels_dict,draw_grid=Fal
     file.write("\n")
     for key, value in panels_dict.items():
         file_path = os.path.join(name_root, key)
+        if not os.path.isfile(file_path + ".eps"):
+            print(f"{file_path + '.eps'} does not exist!")
+            continue
         position_cm = (figure_left_cm+value["position"][0]*cm_per_inch,figure_bottom_cm+value["position"][1]*cm_per_inch)
         file.write(r"    \node[inner sep=-1pt,rectangle,anchor=south west] (inkscape_sketch) at (%.4f,%.4f)" % position_cm)
         file.write("\n")
@@ -172,19 +157,52 @@ def create_composite_figure(name_root,master_file_name,panels_dict,draw_grid=Fal
 
 ########################################
 
-## create a matplotlib master figure and save as pdf (and eps)
-# (this figure defines the layout of the final composite figure)
-master_file_name, fig_size_out = some_matplotlib_figure(
-    fig_size=figure_size_inch,
-)
+def run_all():
+    for name_root in name_roots:
+        if not os.path.isdir(name_root):
+            continue
+        subtitle_height_top = figure_size_inch[1] - 0.3
+        shift = 0.05 if name_root == "ctypestim_l4_tc" else 0.1
+        if name_root == "ctypestim_l4":
+            text_static = "Base"
+            text_stp = "Base-STP"
+            subtitle_size = 8
+        elif name_root == "ctypestim_l4_tc":
+            text_static = "Static synapses\n(TC-adjusted)"
+            text_stp = "STP\n(TC-adjusted-STP)"
+            subtitle_size = 6
+        else:
+            text_static = "Static synapses"
+            text_stp = "STP"
+            subtitle_size = 8
+        subtitles = [
+            [
+                {text_static:     (0.4+shift,     subtitle_height_top)},
+                {text_stp:        (1.2+shift,     subtitle_height_top)},
+                {text_static:     (1.8+0.4+shift, subtitle_height_top)},
+                {text_stp:        (1.8+1.2+shift, subtitle_height_top)},
+                {text_static:     (3.6+0.4+shift, subtitle_height_top)},
+                {text_stp:        (3.6+1.2+shift, subtitle_height_top)},
+            ]
+        ]
 
-## create the composite figure
-create_composite_figure(
-    name_root,
-    master_file_name,
-    panels_dict,
-    fig_size=fig_size_out
-)
+        ## create a matplotlib master figure and save as pdf (and eps)
+        # (this figure defines the layout of the final composite figure)
+        master_file_name, fig_size_out = some_matplotlib_figure(
+            fig_size=figure_size_inch,
+            subtitles=subtitles,
+            subtitle_size=subtitle_size,
+        )
 
-## clean files
-os.system("rm *.log *.aux  *.dvi")
+        ## create the composite figure
+        create_composite_figure(
+            name_root,
+            master_file_name,
+            panels_dict,
+            fig_size=fig_size_out
+        )
+
+        ## clean files
+        os.system("rm *.log *.aux  *.dvi")
+
+run_all()

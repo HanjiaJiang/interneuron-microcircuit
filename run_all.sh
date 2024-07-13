@@ -1,7 +1,11 @@
 #!/bin/bash
 
 # Unzip
-unzip snakes.zip
+echo "File to unzip?"
+read file_unzip
+if [ -f "$file_unzip" ]; then
+  unzip "$file_unzip"
+fi
 
 # Get current working directory
 pwd=$PWD
