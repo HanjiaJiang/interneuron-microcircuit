@@ -83,7 +83,7 @@ Extra notes:
 
 - Some simulation tasks are very large and might require high-performance computing (HPC) resources. An example script for running simulation workflows with HPC resources are provided: [snakemake/snakemake_hpc.sh](snakemake/snakemake_hpc.sh). The user might need to edit this script depending on the resources available. See [snakemake/README.md](snakemake/README.md).
 
-- [snakes_main.zip](snakes_main.zip) and [snakes_supp.zip](snakes_supp.zip) are the raw data of the simulation results in the article. The user can decompress them and then run [run_all.sh](run_all.sh), which will directly create individual figure panels without running simulations. Then run ```bash makefig_main.sh``` (for main article) and ```bash makefig_supp.sh``` (for supplementary material) to compile the complete figures.
+- [snakes_main.zip](snakes_main.zip) and [snakes_supp.zip](snakes_supp.zip) are the raw data of the simulation results in the article. The user can decompress them and then run ```bash run_all.sh```, which will directly create individual figure panels without running simulations. Then run ```bash makefig_main.sh``` (for main article) and ```bash makefig_supp.sh``` (for supplementary material) to compile the complete figures.
 
 ## Software dependencies
 - NEST (>= 3.3)
