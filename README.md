@@ -18,7 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Microcircuit model with interneurons
 
-This code implements and simulates a model of mouse barrel cortex with three types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and vasoactive intestinal peptide-expressing (VIP) cells. This code is a supplementary material for the publication [A Layered Microcircuit Model of Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific Short-Term Plasticity](https://www.biorxiv.org/content/10.1101/2023.10.26.563698v1) and produces all the results and figures in the article. If you use this code, please cite the publication.
+This code implements and simulates a model of mouse barrel cortex with three types of inhibitory interneuron: parvalbumin- (PV), somatostatin- (SOM), and vasoactive intestinal peptide-expressing (VIP) cells. This code is a supplementary material for the publication [A Layered Microcircuit Model of Somatosensory Cortex with Three Interneuron Types and Cell-Type-Specific Short-Term Plasticity](https://doi.org/10.1101/2023.10.26.563698) and produces all the results and figures in the article. If you use this code, please cite the publication.
 
 Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 
@@ -28,7 +28,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 |-------------------|-------------------|
 | [analysis](./analysis/)    | functions for data analysis |
 | [biology](./biology/)    | biological data for figures and comparisons|
-| [figures](./figures/)    | folder to collect result figures |
+| [makefig](./makefig/)    | folder to create the result figures |
 | [model](./model/)   | functions and parameters for main model |
 | [snakemake](./snakemake/)   | template folder for simulation workflows |
 | [STP](./STP/)   | functions and parameters for synaptic short-term plasticity (STP) |
@@ -38,10 +38,14 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 | [simulate.py](simulate.py)   | Python main script for simulation |
 | [helper.py](helper.py) | helper functions for model building |
 | [plots.py](plots.py) | plot functions |
-| [deploy_snakes.sh](deploy_snakes.sh) | bash script to create simulation workflows |
-| [run_figures.sh](run_figures.sh) | bash script to collect result figures |
+| [scans.py](scans.py) | functions to run analyses for simulation workflows |
+| [lib.py](lib.py) | functions to help analyses for simulation workflows |
+| [deploy_main.sh](deploy_snakes.sh) | bash script to create simulation workflows |
+| [run_all.sh](run_figures.sh) | bash script to run all generated simulation workflows |
 | [environment.yml](environment.yml) | file specifying software dependencies |
 | [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis and figures (in vivo criteria, colors, etc.) |
+| [snakes_main.zip](snakes_main.zip), [snakes_supp.zip](snakes_supp.zip) | raw data of completed simulations |
+
 
 ## How to run
 
@@ -49,15 +53,10 @@ This code runs under the Linux environment. For a simulation, run ```python simu
 
 This code also includes the simulation workflows to generate the results and figures in the publication. These are the steps to run the simulation workflows:
 
-- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for these simulation tasks:
-  ```gs-static```, ```gs-stp```,
-  ```th-static```, ```th-stp```,
-  ```ctypestim-static```, ```ctypestim-stp```, ```ctypestim-l4```,
-  ```wr-stp```.
-  For each, a folder with the name ```snake_<task>``` is created (e.g. ```snake_gs-static```).
+- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for the simulation tasks. For each, a folder with the name ```snake_<task>``` will be created (e.g., ```snake_gs-static```, ```snake_gs-stp```).
 
     ```bash
-    bash deploy_snakes.sh
+    bash deploy_main.sh
     ```
 
 - Enter each folder created in the first step, and initiate the Snakemake workflow.
@@ -68,13 +67,23 @@ This code also includes the simulation workflows to generate the results and fig
     cd ..
     ```
 
-- After all workflows are finished, collect the generated figures to [figures](./figures/).
+- Or, the user can run this bash script for all workflows. It goes through all generated workflows (folders which look like ```snake_<task>```) and run them one by one.
 
     ```bash
-    bash run_figures.sh
+    bash run_all.sh
     ```
 
-Note that the longer tasks of ```ctypestim-static```, ```ctypestim-stp```, and ```ctypestim-l4``` might require high-performance computing (HPC) resources. An example script for running simulation workflows with such resources are provided: [snakemake/snakemake_hpc.sh](snakemake/snakemake_hpc.sh). Users might need to change this script depending on the resources available to them. See [snakemake/README.md](snakemake/README.md).
+- After all workflows are finished, create figures with this script. The figures will be saved in the  [makefig](./makefig/) folder.
+
+    ```bash
+    bash makefig_main.sh
+    ```
+
+Extra notes:
+
+- Some simulation tasks are very large and might require high-performance computing (HPC) resources. An example script for running simulation workflows with HPC resources are provided: [snakemake/snakemake_hpc.sh](snakemake/snakemake_hpc.sh). The user might need to edit this script depending on the resources available. See [snakemake/README.md](snakemake/README.md).
+
+- [snakes_main.zip](snakes_main.zip) and [snakes_supp.zip](snakes_supp.zip) are the raw data of the simulation results in the article. The user can decompress them and then run [run_all.sh](run_all.sh), which will directly generate individual figure panels without running simulations. Then run [makefig_main.sh](makefig_main.sh) (for main article) and [makefig_supp.sh](makefig_supp.sh) (for supplementary material) to generate the complete figures.
 
 ## Software dependencies
 - NEST (>= 3.3)
@@ -87,7 +96,7 @@ Note that the longer tasks of ```ctypestim-static```, ```ctypestim-stp```, and `
 
 ## Acknowledgments
 
-This project received funding from the European Union’s Horizon 2020 Framework Programme for Research and Innovation under Specific Grant Agreement No. 945539 (Human Brain Project SGA3).
+This project received funding from the European Union’s Horizon 2020 Framework Programme for Research and Innovation under Specific Grant Agreement No. 945539 (Human Brain Project SGA3) and the European Union’s Horizon Europe Programme under the Specific Grant Agreement No. 101147319 (EBRAINS 2.0 Project).
 
 ## License
 
