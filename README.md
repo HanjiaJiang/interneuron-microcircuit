@@ -28,7 +28,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 |-------------------|-------------------|
 | [analysis](./analysis/)    | functions for data analysis |
 | [biology](./biology/)    | biological data for figures and comparisons|
-| [makefig](./makefig/)    | folder to create the result figures |
+| [makefig](./makefig/)    | folder where the result figures are created |
 | [model](./model/)   | functions and parameters for main model |
 | [snakemake](./snakemake/)   | template folder for simulation workflows |
 | [STP](./STP/)   | functions and parameters for synaptic short-term plasticity (STP) |
@@ -41,7 +41,7 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 | [scans.py](scans.py) | functions to run analyses for simulation workflows |
 | [lib.py](lib.py) | functions to help analyses for simulation workflows |
 | [deploy_main.sh](deploy_snakes.sh) | bash script to create simulation workflows |
-| [run_all.sh](run_figures.sh) | bash script to run all generated simulation workflows |
+| [run_all.sh](run_all.sh) | bash script to run all created simulation workflows |
 | [environment.yml](environment.yml) | file specifying software dependencies |
 | [layers.csv](layers.csv), [populations.csv](populations.csv) | specifications for data analysis and figures (in vivo criteria, colors, etc.) |
 | [snakes_main.zip](snakes_main.zip), [snakes_supp.zip](snakes_supp.zip) | raw data of completed simulations |
@@ -51,23 +51,23 @@ Corresponding author: Han-Jia Jiang h.jiang@fz-juelich.de
 
 This code runs under the Linux environment. For a simulation, run ```python simulate.py```. Model options are available in [simulate.py](simulate.py) (e.g. ```USE_STP = True```). Results and plots will be saved to the path specified in [model/sim_dict.json](model/sim_dict.json) (the path is ```scans/test/``` by default).
 
-This code also includes the simulation workflows to generate the results and figures in the publication. These are the steps to run the simulation workflows:
+This code also includes the simulation workflows to create the results and figures in the publication. These are the steps to run the simulation workflows:
 
-- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for the simulation tasks. For each, a folder with the name ```snake_<task>``` will be created (e.g., ```snake_gs-static```, ```snake_gs-stp```).
+- Create [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows for the simulation tasks. For each task, a folder with the name ```snake_<task>``` will be created (e.g., ```snake_gs-static```, ```snake_gs-stp```).
 
     ```bash
     bash deploy_main.sh
     ```
 
-- Enter each folder created in the first step, and initiate the Snakemake workflow.
+- Enter each folder created in the first step, and initiate the Snakemake workflow. For example:
 
     ```bash
-    cd snake_<task>
+    cd snake_gs-static
     bash snakemake.sh
     cd ..
     ```
 
-- Or, the user can run this bash script for all workflows. It goes through all generated workflows (folders which look like ```snake_<task>```) and run them one by one.
+- Or, the user can execute a script to run all workflows. It goes through all created workflows (folders which look like ```snake_<task>```) and run them one by one.
 
     ```bash
     bash run_all.sh
@@ -83,7 +83,7 @@ Extra notes:
 
 - Some simulation tasks are very large and might require high-performance computing (HPC) resources. An example script for running simulation workflows with HPC resources are provided: [snakemake/snakemake_hpc.sh](snakemake/snakemake_hpc.sh). The user might need to edit this script depending on the resources available. See [snakemake/README.md](snakemake/README.md).
 
-- [snakes_main.zip](snakes_main.zip) and [snakes_supp.zip](snakes_supp.zip) are the raw data of the simulation results in the article. The user can decompress them and then run [run_all.sh](run_all.sh), which will directly generate individual figure panels without running simulations. Then run [makefig_main.sh](makefig_main.sh) (for main article) and [makefig_supp.sh](makefig_supp.sh) (for supplementary material) to generate the complete figures.
+- [snakes_main.zip](snakes_main.zip) and [snakes_supp.zip](snakes_supp.zip) are the raw data of the simulation results in the article. The user can decompress them and then run [run_all.sh](run_all.sh), which will directly create individual figure panels without running simulations. Then run ```bash makefig_main.sh``` (for main article) and ```bash makefig_supp.sh``` (for supplementary material) to compile the complete figures.
 
 ## Software dependencies
 - NEST (>= 3.3)
