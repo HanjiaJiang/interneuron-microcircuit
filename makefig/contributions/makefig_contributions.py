@@ -8,10 +8,10 @@ composite_figure_name_root = 'supp_recurrent_background_inputs'
 
 ########## GIVE PANEL FILE NAMES ##########
 #file_a = 'plot_contributions'
-file_a = 'fr_intra=1_inter=1'
-file_b = 'fr_intra=0_inter=1'
-file_c = 'fr_intra=1_inter=0'
-file_d = 'fr_intra=0_inter=0'
+file_a = 'fr_0.0,1.0,1.0,0.0'
+file_b = 'fr_0.0,0.0,1.0,0.0'
+file_c = 'fr_0.0,1.0,0.0,0.0'
+file_d = 'fr_0.0,0.0,0.0,0.0'
 
 ########## GIVE PANEL DIMENSIONS in inch (width, height) ##########
 # The code is more reliable if we use the original panel file dimensions here.

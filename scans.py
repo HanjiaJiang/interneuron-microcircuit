@@ -275,15 +275,18 @@ class Scan:
         os.system(f"mkdir -p {spath}")
         df_by_group.to_csv(os.path.join(spath, "wrap_fr_by_group.csv"), index=False)
         for levels, group in df_by_group.groupby(groupby_names):
+            ymax = group["fr_data_mu"].values.max()
             plots.plotfr(
                 group,
                 self.populations["colors"].values,
                 dkey="fr_data_mu",
                 dekey="fr_data_se",
-                ckey="fr_cri_mu",
-                cekey="fr_cri_se",
+                ckey=None,
+                cekey=None,
                 spath=spath,
                 suffix=f"_{','.join([str(x) for x in levels])}",
+                ylims=(-0.02*ymax, 1.02*ymax),
+                ytick_interval=None,
             )
 
     def wrap_ai(self):
