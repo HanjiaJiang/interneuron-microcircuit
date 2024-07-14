@@ -356,7 +356,7 @@ class Network:
                     "delay": nest.math.redraw(
                         nest.random.lognormal(mean=d_mu_ln, std=d_sigma_ln),
                         min=nest.resolution,
-                        max=np.Inf,
+                        max=np.inf,
                     ),
                 }
                 # Assign STP if specified
@@ -458,7 +458,7 @@ class Network:
                     "delay": nest.math.redraw(
                         nest.random.lognormal(mean=d_mu_ln, std=d_sigma_ln),
                         min=nest.resolution,
-                        max=np.Inf,
+                        max=np.inf,
                     ),
                 }
             )
