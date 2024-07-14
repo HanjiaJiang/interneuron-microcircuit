@@ -19,17 +19,20 @@ python makefig_resting.py
 cd $pwd
 
 # ctypestim
-source_ctype_a="snake_ctype*/result/ctypestim_legend*.eps"
-source_ctype_b="snake_ctype*/result/broken_axis/*.eps"
-source_ctype_c="snake_ctype*/result/secondary/*.eps"
 target_ctype="$target_root/ctypestim_new"
 target_ctype_l23="$target_ctype/ctypestim_l23"
 target_ctype_l4="$target_ctype/ctypestim_l4"
 target_ctype_pathway="$target_root/ctypestim_pathway"
 mkdir -p $target_ctype $target_ctype_l23 $target_ctype_l4 $target_ctype_pathway
-rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l23
-rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l4
-rsync -au $source_ctype_c $target_ctype_pathway
+declare -a arr=("0" "1" "2" "3" "4" "5" "6")
+for tmp in "${arr[@]}"; do
+  source_ctype_a="snake_ctype*_$tmp/result/ctypestim_legend*.eps"
+  source_ctype_b="snake_ctype*_$tmp/result/broken_axis/*.eps"
+  source_ctype_c="snake_ctype*_$tmp/result/secondary/*.eps"
+  rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l23
+  rsync -au $source_ctype_a $source_ctype_b $source_ctype_c $target_ctype_l4
+  rsync -au $source_ctype_c $target_ctype_pathway
+done
 cd $target_ctype
 python makefig_l23.py
 python makefig_l4.py
