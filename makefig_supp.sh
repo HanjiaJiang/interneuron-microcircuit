@@ -84,5 +84,5 @@ python makefig_contributions.py
 cd $pwd
 
 # Copy
-rsync -au $target_psc/*.eps $target_rbg/*.eps $target_connections/supp*.eps \
+rsync -au $target_rs/resting_state_*.eps $target_psc/*.eps $target_rbg/*.eps $target_connections/supp*.eps \
     $target_ctype/ctypestim*.eps $target_ctype/paradox.eps $target_root
