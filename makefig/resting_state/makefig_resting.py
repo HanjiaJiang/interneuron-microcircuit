@@ -2,12 +2,17 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
+import sys
 
-name_root = 'resting_state'
-#name_root = 'resting_state_ax2'
-#name_root = 'resting_state_tc'
-#name_root = 'resting_state_best2'
-#name_root = 'resting_state_best3'
+if len(sys.argv) > 1 and sys.argv[1] == "supp":
+    name_roots = [
+        'resting_state_ax2',
+        'resting_state_tc',
+        'resting_state_best2',
+        'resting_state_best3',
+    ]
+else:
+    name_roots = ['resting_state']
 
 # cm per inch
 cm_per_inch = 2.54
@@ -26,18 +31,6 @@ figure_size_inch = (figure_size_cm[0]/cm_per_inch + border_width, figure_size_cm
 # calculate figure left and bottom boundaries in cm
 figure_left_side = -(w_raster_fr + w_corr_cvisi)
 figure_bottom_side = -(h_panel + h_space)
-
-# label text
-if name_root == "resting_state":
-    text_static = "Model with static synapses (Base)"
-    text_stp = "Model with STP (Base-STP)"
-elif name_root == "resting_state_tc":
-    text_static = "Model with static synapses (TC-adjusted)"
-    text_stp = "Model with STP (TC-adjusted-STP)"
-else:
-    text_static = "Model with static synapses"
-    text_stp = "Model with STP"
-
 
 #####################################
 def panel_label(s,pos, size=12, bold=True):
@@ -72,7 +65,10 @@ def some_matplotlib_figure(
         font_size=20,                ## font size
         dpi=400,                     ## print resolution
         panel_label_pos=(0.05,0.9),  ## x-/y- positions of panel labels (in units of axis size)
-        panel_title_pos=(0.2,0.9)
+        panel_title_pos=(0.2,0.9),
+        name_root="test",
+        text_static="static",
+        text_stp="STP",
     ):
     '''
     Creates some matplotlib figure and saves the result as pdf.
@@ -129,7 +125,7 @@ def some_matplotlib_figure(
     return fname, fig_size
 
 #####################################
-def create_composite_figure(master_file_name,ext_file_names,pos_ext_figure,draw_grid=False,fig_size_in=(10,10)):
+def create_composite_figure(name_root,master_file_name,ext_file_names,pos_ext_figure,draw_grid=False,fig_size_in=(10,10)):
 
     file = open('%s.tex' % name_root , 'w')
     file.write(r"\documentclass{article}")
@@ -177,11 +173,6 @@ def create_composite_figure(master_file_name,ext_file_names,pos_ext_figure,draw_
     return 0
 
 ########################################
-
-## create a matplotlib master figure and save as pdf (and eps)
-# (this figure defines the layout of the final composite figure)
-master_file_name, fig_size_out =  some_matplotlib_figure(fig_size=figure_size_inch)
-
 ## name of external file
 ext_file_names = [
     'plotraster_10000,10200_static',
@@ -206,14 +197,43 @@ pos_ext_figure = {
     'cvisi_stp': (figure_left_side+2.0*w_raster_fr+1.5*w_corr_cvisi, figure_bottom_side+0.5*h_panel),
     }
 
-## create the composite figure
-create_composite_figure(
-    master_file_name,
-    ext_file_names,
-    pos_ext_figure,
-    draw_grid=False,
-    fig_size_in=fig_size_out
-)
+def run_all():
+    for name_root in name_roots:
+        if not os.path.isdir(name_root):
+            continue
 
-## clean files
-os.system("rm *~ *.log *.aux  *.dvi")
+        # label text
+        if name_root == "resting_state":
+            text_static = "Model with static synapses (Base)"
+            text_stp = "Model with STP (Base-STP)"
+        elif name_root == "resting_state_tc":
+            text_static = "Model with static synapses (TC-adjusted)"
+            text_stp = "Model with STP (TC-adjusted-STP)"
+        else:
+            text_static = "Model with static synapses"
+            text_stp = "Model with STP"
+
+        ## create a matplotlib master figure and save as pdf (and eps)
+        # (this figure defines the layout of the final composite figure)
+        master_file_name, fig_size_out = \
+            some_matplotlib_figure(
+                fig_size=figure_size_inch,
+                name_root=name_root,
+                text_static=text_static,
+                text_stp=text_stp,
+            )
+
+        ## create the composite figure
+        create_composite_figure(
+            name_root,
+            master_file_name,
+            ext_file_names,
+            pos_ext_figure,
+            draw_grid=False,
+            fig_size_in=fig_size_out,
+        )
+
+        ## clean files
+        os.system("rm *~ *.log *.aux  *.dvi")
+
+run_all()
