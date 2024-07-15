@@ -2,7 +2,7 @@
 
 # Unzip
 if [ -f "snakes_main.zip" ]; then
-  unzip "snakes_main.zip"
+  unzip -o "snakes_main.zip"
 fi
 if [ -f "snakes_supp.zip" ]; then
   unzip -o "snakes_supp.zip"
