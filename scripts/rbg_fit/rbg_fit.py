@@ -1,3 +1,8 @@
+"""
+This script is used to gather data from results_pop_*.csv to create an overall RMSE heatmap.
+Put the name of the data folder (which contains the .csv files) as the first argument (sys.argv[1]) to run.
+plots.py is synchronized with the main code.
+"""
 import os
 import sys
 import copy
