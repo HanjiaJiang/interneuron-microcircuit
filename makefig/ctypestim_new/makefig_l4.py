@@ -150,6 +150,9 @@ def create_composite_figure(name_root,master_file_name,panels_dict,draw_grid=Fal
 
     file.close()
 
+    ## generate pdf of composite figure using pdflatex
+    os.system('pdflatex %s.tex' % name_root)
+
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (name_root,name_root,name_root))
 

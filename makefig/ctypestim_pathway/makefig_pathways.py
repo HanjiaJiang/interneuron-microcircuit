@@ -97,7 +97,7 @@ panels_width_dict = {
 
 # set label positions
 label_space_width_inch = 0.2
-alpha = 0.5
+alpha = 0.6
 label_positions = [
     [(0.5*label_space_width_inch, 3*(panel_height_inch+label_space_height_inch)-alpha*label_space_height_inch), (0,0), (0,0)],
     [(0.5*label_space_width_inch, 2*(panel_height_inch+label_space_height_inch)-alpha*label_space_height_inch), (0,0), (0,0)],
@@ -238,7 +238,7 @@ def create_composite_figure(composite_figure_name_root,master_file_name,panels_p
     file.close()
 
     ## generate pdf of composite figure using pdflatex
-    #os.system('pdflatex %s.tex' % composite_figure_name_root)
+    os.system('pdflatex %s.tex' % composite_figure_name_root)
 
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (composite_figure_name_root,composite_figure_name_root,composite_figure_name_root))

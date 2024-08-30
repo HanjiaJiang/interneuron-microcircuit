@@ -65,7 +65,7 @@ def some_matplotlib_figure(
         fig_size=(8, 4),             ## figure size (width, height) in inches
         font_size=20,                ## font size
         dpi=400,                     ## print resolution
-        panel_label_pos=(0.05,0.98),  ## x-/y- positions of panel labels (in units of axis size)
+        panel_label_pos=(0.05,0.97),  ## x-/y- positions of panel labels (in units of axis size)
         panel_title_pos=(0.6,0.86)
     ):
     '''
@@ -188,6 +188,9 @@ def create_composite_figure(composite_figure_name_root,master_file_name,ext_file
     file.write("\n")
 
     file.close()
+
+    ## generate pdf of composite figure using pdflatex
+    os.system('pdflatex %s.tex' % composite_figure_name_root)
 
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (composite_figure_name_root,composite_figure_name_root,composite_figure_name_root))

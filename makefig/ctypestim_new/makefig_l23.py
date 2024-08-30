@@ -45,7 +45,7 @@ final_panel_shrink = 1.0
 figure_size_inch = (8*pwi+3*ii, 2*phi+shi_top+shi_bottom+lhi)
 
 ########## SET PANEL LABELS ##########
-label_height = figure_size_inch[1] - 0.1
+label_height = figure_size_inch[1] - 0.12
 shift = 0.05
 label_names = [
     [
@@ -156,6 +156,9 @@ def create_composite_figure(name_root,master_file_name,panels_dict,draw_grid=Fal
     file.write("\n")
 
     file.close()
+
+    ## generate pdf of composite figure using pdflatex
+    os.system('pdflatex %s.tex' % name_root)
 
     ## generate eps of composite figure
     os.system('latex %s.tex; dvips -o %s.eps %s.dvi' % (name_root,name_root,name_root))
