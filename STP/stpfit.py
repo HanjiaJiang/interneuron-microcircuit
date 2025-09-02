@@ -353,9 +353,9 @@ class STPfit:
         # Get labels
         exp_label = "Experiment"
         sim_label = raw_label = "Simulation"
-        if self.subtracted:
-            exp_label += "\n(subtracted)"
-            sim_label += "\n(subtracted)"
+        #if self.subtracted:
+        #    exp_label += "\n(subtracted)"
+        #    sim_label += "\n(subtracted)"
 
         # Subtraction
         vs_subtracted = np.concatenate(
@@ -409,14 +409,7 @@ class STPfit:
                     mask_ = (
                         ts_ < self.spk_ts[-1][n_pulse - 1] + interval + self.delay * 2
                     )
-                    plt.plot(
-                        ts_[mask_],
-                        vs_[mask_],
-                        color="grey",
-                        zorder=1,
-                        label=raw_label,
-                        lw=1,
-                    )
+
             # Plot
             if self.verify:
                 if self.subtracted:
@@ -437,13 +430,18 @@ class STPfit:
         if self.verify:
             xs = ts_peaks
             ys = self.exp_data["psp"]
-            plt.scatter(xs[: len(ys)], ys, color="r", label=exp_label, s=2, zorder=3)
-            loc = "upper right" if self.post_type == "PV" else "upper left"
+            xs_ = np.array(xs[: len(ys)])
+            ys_ = np.array(ys)
+            xs_ = xs_[ys_!=0]
+            ys_ = ys_[ys_!=0]
+            plt.scatter(xs_, ys_, color="r", label=exp_label, s=2, zorder=3)
+            loc=None
+            #loc = "upper right" if self.post_type == "PV" else "upper left"
             handles, labels = ax.get_legend_handles_labels()
-            plt.legend(handles[::-1], labels[::-1], frameon=False, fontsize=4, loc=loc)
+            plt.legend(handles[::-1], labels[::-1], frameon=False, fontsize='xx-small', loc=loc)
             ax.spines["right"].set_visible(False)
             ax.spines["top"].set_visible(False)
-            plt.ylabel("Relative voltage", fontsize="xx-small", labelpad=1)
+            plt.ylabel("Relative voltage", fontsize="xx-small", labelpad=0.5)
             # if "L4E" in self.conn_name.split("-")[0]:
                 # plt.figtext(0.0, 1.0, "A", ha="left", va="top")
                 # plt.ylabel("Relative voltage", fontsize="xx-small")
@@ -455,13 +453,8 @@ class STPfit:
             conn_name = conn_name.replace("L6", "L6 ")
             conn_name = conn_name.replace("E", "Exc")
             plt.title(
-                conn_name
-                + "\nU={:.2f}, F={:.0f} ms, D={:.0f} ms".format(
-                    self.syn_dict["U"],
-                    self.syn_dict["tau_fac"],
-                    self.syn_dict["tau_rec"],
-                ),
-                fontsize="xx-small",
+                conn_name,
+                fontsize="small",
             )
             plt.xlabel("Time (ms)", fontsize="xx-small", labelpad=1)
             plt.xticks(fontsize="xx-small")
