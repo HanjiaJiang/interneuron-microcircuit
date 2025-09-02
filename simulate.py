@@ -30,11 +30,11 @@ import helper as helper_functions
 RUN_SIM = True         # Run a simulation or just analysis with existing data
 
 USE_STP = False        # Turn on/off STP
-THALAMUS = False       # Turn on/off thalamic input
+THALAMUS = True       # Turn on/off thalamic input
 CTYPE_STIM = -1        # Turn on/off cell-type-specific stimulation
 WEIGHT_RECORD = False  # Turn on/off weight recording for synapses
 
-SEEDS = [1]
+SEEDS = [2]
 # SEEDS = [55, 56, 57, 58, 59, 60, 61, 62, 63, 64]  # example for multiple seeds
 MULTIPLE_SEED = (len(SEEDS) > 1)
 
@@ -47,6 +47,7 @@ def run(seed):
         network, USE_STP, THALAMUS, CTYPE_STIM, seed, WEIGHT_RECORD, conn_file="conn/conn.csv",
         Ks_static={"Exc": 5000, "PV": 6900, "SOM": 2500, "VIP": 3300},
         Ks_stp={"Exc": 5000, "PV": 6800, "SOM": 2400, "VIP": 3600},
+        tweak_shallow=True, tweak_tc=True,
     )
 
     # Save parameters and code actually used

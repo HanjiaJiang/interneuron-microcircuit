@@ -208,19 +208,26 @@ class Network:
                 "parrot_neuron", self.stim_dict["n_thal"]
             )
             #
-            if self.record_thalamus:
+            #if self.record_thalamus:
+                #self.net_dict["rec_dev"].append("thalamus_recorder")
+                #recdict = {
+                #    "record_to": "ascii",
+                #    "label": os.path.join(self.sim_dict["data_path"], "thalamus_recorder"),
+                #}
+                #self.thalamus_recorder = nest.Create("spike_recorder", params=recdict)
+                #nest.Connect(self.thalamic_population, self.thalamus_recorder)
+            #
+            if "thalamic_inhomogeneous" in self.stim_dict and "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
                 self.net_dict["rec_dev"].append("thalamus_recorder")
+                self.thalamic_population_excsom = nest.Create(
+                    "parrot_neuron", self.stim_dict["n_thal"]
+                )#
                 recdict = {
                     "record_to": "ascii",
                     "label": os.path.join(self.sim_dict["data_path"], "thalamus_recorder"),
                 }
                 self.thalamus_recorder = nest.Create("spike_recorder", params=recdict)
-                nest.Connect(self.thalamic_population, self.thalamus_recorder)
-            #
-            if "thalamic_inhomogeneous" in self.stim_dict and "rate_times_excsom" in self.stim_dict["thalamic_inhomogeneous"]:
-                self.thalamic_population_excsom = nest.Create(
-                    "parrot_neuron", self.stim_dict["n_thal"]
-                )#
+                nest.Connect(self.thalamic_population_excsom, self.thalamus_recorder)
             for i, t in enumerate(self.stim_dict["times"]):
                 # Create inhomogeneous generator
                 if "thalamic_inhomogeneous" in self.stim_dict:
