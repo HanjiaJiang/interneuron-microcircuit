@@ -142,7 +142,7 @@ class STPfit:
         subtracted=True,
         verify=False,
         delay=1.0,
-        figsize=(1.7, 1.7),
+        figsize=(2, 1.7),
     ):
         self.syn_dict = syn_dict
         self.conn_name = "-".join([pre_type, post_type])
@@ -438,10 +438,10 @@ class STPfit:
             loc=None
             #loc = "upper right" if self.post_type == "PV" else "upper left"
             handles, labels = ax.get_legend_handles_labels()
-            plt.legend(handles[::-1], labels[::-1], frameon=False, fontsize='xx-small', loc=loc)
+            #plt.legend(handles[::-1], labels[::-1], frameon=False, fontsize='xx-small', loc=loc)
             ax.spines["right"].set_visible(False)
             ax.spines["top"].set_visible(False)
-            plt.ylabel("Relative voltage", fontsize="xx-small", labelpad=0.5)
+            plt.ylabel("Relative voltage", fontsize="small", labelpad=0.5)
             # if "L4E" in self.conn_name.split("-")[0]:
                 # plt.figtext(0.0, 1.0, "A", ha="left", va="top")
                 # plt.ylabel("Relative voltage", fontsize="xx-small")
@@ -453,12 +453,17 @@ class STPfit:
             conn_name = conn_name.replace("L6", "L6 ")
             conn_name = conn_name.replace("E", "Exc")
             plt.title(
-                conn_name,
+                conn_name
+                + "\nU={:.2f}, F={:.0f} ms, D={:.0f} ms".format(
+                    self.syn_dict["U"],
+                    self.syn_dict["tau_fac"],
+                    self.syn_dict["tau_rec"],
+                ),
                 fontsize="small",
             )
-            plt.xlabel("Time (ms)", fontsize="xx-small", labelpad=1)
-            plt.xticks(fontsize="xx-small")
-            plt.yticks(fontsize="xx-small")
+            plt.xlabel("Time (ms)", fontsize="small", labelpad=1)
+            plt.xticks(fontsize="x-small")
+            plt.yticks(fontsize="x-small")
             # plt.tight_layout(pad=0.5)
             ax.set_position([0.22, 0.2, 0.72, 0.6])
             pname = f"plot/stpfit_{self.conn_name}"
